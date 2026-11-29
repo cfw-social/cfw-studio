@@ -1,0 +1,285 @@
+{
+  "breakdown_version": 1,
+  "video": {
+    "duration_s": 21.0,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "word_count": 65,
+    "wpm": 193.74,
+    "speech_span_share": 0.96,
+    "orientation": "portrait",
+    "shot_count": 7,
+    "cut_count": 6,
+    "cuts_per_10s": 2.86,
+    "mean_shot_s": 3.0
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "start_s": 0.0,
+      "end_s": 3.2,
+      "len_s": 3.2,
+      "motion_mean": 0.0,
+      "static": true,
+      "speech_words": 11,
+      "speech_share": 0.86,
+      "shot_type": "fullframe_presenter",
+      "made_with": "illustration",
+      "confidence": 0.8,
+      "camera_move": "static",
+      "shot_size": "medium",
+      "presenter_visible": true,
+      "media_kind": "none",
+      "on_screen_text": [],
+      "text_animates": false,
+      "narrative_job": "grab_attention",
+      "transition_in": "hard_cut",
+      "flags": [
+        "none"
+      ]
+    },
+    {
+      "id": "S02",
+      "start_s": 3.2,
+      "end_s": 6.2,
+      "len_s": 3.0,
+      "motion_mean": 0.0,
+      "static": true,
+      "speech_words": 8,
+      "speech_share": 0.81,
+      "shot_type": "split_presenter_media",
+      "made_with": "illustration",
+      "confidence": 0.8,
+      "camera_move": "static",
+      "shot_size": "n/a",
+      "presenter_visible": true,
+      "media_kind": "app_screen",
+      "on_screen_text": [],
+      "text_animates": false,
+      "narrative_job": "add_information",
+      "transition_in": "hard_cut",
+      "flags": [
+        "none"
+      ]
+    },
+    {
+      "id": "S03",
+      "start_s": 6.2,
+      "end_s": 9.2,
+      "len_s": 3.0,
+      "motion_mean": 0.0,
+      "static": true,
+      "speech_words": 9,
+      "speech_share": 0.77,
+      "shot_type": "media_only",
+      "made_with": "illustration",
+      "confidence": 0.8,
+      "camera_move": "static",
+      "shot_size": "n/a",
+      "presenter_visible": false,
+      "media_kind": "app_screen",
+      "on_screen_text": [],
+      "text_animates": false,
+      "narrative_job": "show_evidence",
+      "transition_in": "hard_cut",
+      "flags": [
+        "none"
+      ]
+    },
+    {
+      "id": "S04",
+      "start_s": 9.2,
+      "end_s": 12.2,
+      "len_s": 3.0,
+      "motion_mean": 0.0,
+      "static": true,
+      "speech_words": 13,
+      "speech_share": 0.76,
+      "shot_type": "split_presenter_media",
+      "made_with": "illustration",
+      "confidence": 0.8,
+      "camera_move": "static",
+      "shot_size": "n/a",
+      "presenter_visible": true,
+      "media_kind": "app_screen",
+      "on_screen_text": [],
+      "text_animates": false,
+      "narrative_job": "add_information",
+      "transition_in": "hard_cut",
+      "flags": [
+        "none"
+      ]
+    },
+    {
+      "id": "S05",
+      "start_s": 12.2,
+      "end_s": 15.2,
+      "len_s": 3.0,
+      "motion_mean": 0.0,
+      "static": true,
+      "speech_words": 8,
+      "speech_share": 0.78,
+      "shot_type": "media_only",
+      "made_with": "illustration",
+      "confidence": 0.8,
+      "camera_move": "static",
+      "shot_size": "n/a",
+      "presenter_visible": false,
+      "media_kind": "app_screen",
+      "on_screen_text": [],
+      "text_animates": false,
+      "narrative_job": "show_evidence",
+      "transition_in": "hard_cut",
+      "flags": [
+        "none"
+      ]
+    },
+    {
+      "id": "S06",
+      "start_s": 15.2,
+      "end_s": 18.2,
+      "len_s": 3.0,
+      "motion_mean": 0.0,
+      "static": true,
+      "speech_words": 9,
+      "speech_share": 0.8,
+      "shot_type": "split_presenter_media",
+      "made_with": "illustration",
+      "confidence": 0.8,
+      "camera_move": "static",
+      "shot_size": "n/a",
+      "presenter_visible": true,
+      "media_kind": "app_screen",
+      "on_screen_text": [],
+      "text_animates": false,
+      "narrative_job": "add_information",
+      "transition_in": "hard_cut",
+      "flags": [
+        "none"
+      ]
+    },
+    {
+      "id": "S07",
+      "start_s": 18.2,
+      "end_s": 21.0,
+      "len_s": 2.8,
+      "motion_mean": 0.0,
+      "static": true,
+      "speech_words": 7,
+      "speech_share": 0.65,
+      "shot_type": "fullframe_presenter",
+      "made_with": "illustration",
+      "confidence": 0.8,
+      "camera_move": "static",
+      "shot_size": "medium",
+      "presenter_visible": true,
+      "media_kind": "none",
+      "on_screen_text": [],
+      "text_animates": false,
+      "narrative_job": "call_to_action",
+      "transition_in": "hard_cut",
+      "flags": [
+        "none"
+      ]
+    }
+  ],
+  "pattern": {
+    "beat_table": [
+      {
+        "beat": "hook",
+        "shots": [
+          "S01"
+        ],
+        "start_s": 0.0,
+        "end_s": 3.2,
+        "job": "grab_attention"
+      },
+      {
+        "beat": "item_1",
+        "shots": [
+          "S02",
+          "S03"
+        ],
+        "start_s": 3.2,
+        "end_s": 9.2,
+        "job": "add_information"
+      },
+      {
+        "beat": "item_2",
+        "shots": [
+          "S04",
+          "S05"
+        ],
+        "start_s": 9.2,
+        "end_s": 15.2,
+        "job": "add_information"
+      },
+      {
+        "beat": "item_3",
+        "shots": [
+          "S06"
+        ],
+        "start_s": 15.2,
+        "end_s": 18.2,
+        "job": "add_information"
+      },
+      {
+        "beat": "close",
+        "shots": [
+          "S07"
+        ],
+        "start_s": 18.2,
+        "end_s": 21.0,
+        "job": "call_to_action"
+      }
+    ],
+    "item_pattern": [
+      "split_presenter_media",
+      "media_only"
+    ],
+    "visuals_per_10s": 3.33,
+    "fullframe_moments": [
+      "S01",
+      "S07"
+    ],
+    "works_because": [
+      "numbered_items",
+      "list_promise",
+      "fast_cuts"
+    ]
+  },
+  "layout": {
+    "presenter_card": {
+      "x": 0.28,
+      "y": 0.55,
+      "w": 0.44,
+      "h": 0.42
+    },
+    "media_card_split": {
+      "x": 0.08,
+      "y": 0.13,
+      "w": 0.83,
+      "h": 0.38
+    },
+    "media_card_full": {
+      "x": 0.08,
+      "y": 0.16,
+      "w": 0.83,
+      "h": 0.57
+    },
+    "caption_center_y": {
+      "split": 0.55,
+      "media_only": 0.78,
+      "fullframe": 0.72
+    },
+    "palette": [
+      "#2A5D9F",
+      "#E8E4D8",
+      "#2F7A5B",
+      "#9A4A2E",
+      "#F0C070",
+      "#FFFFFF"
+    ]
+  }
+}

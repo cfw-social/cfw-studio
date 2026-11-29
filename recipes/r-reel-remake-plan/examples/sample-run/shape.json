@@ -1,0 +1,8 @@
+{
+  "check": "shape",
+  "tolerance": 0.15,
+  "words": 134,
+  "allowed_min": 115,
+  "allowed_max": 155,
+  "verdict": "PASS"
+}

@@ -1,0 +1,439 @@
+{
+  "manifestFormat": 1,
+  "recipe": "r-reel-remake",
+  "recipeVersion": "2026.11.1",
+  "label": "Reel remake",
+  "deliverable": {
+    "kind": "video",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "durationSec": {
+      "min": 10,
+      "max": 125
+    }
+  },
+  "needs": {
+    "os": [
+      "macos"
+    ],
+    "engines": [
+      "codex",
+      "claude-code"
+    ],
+    "tools": [
+      "ffmpeg",
+      "ffprobe",
+      "python3",
+      "node>=22",
+      "whisper-cpp"
+    ],
+    "providers": []
+  },
+  "inputs": [
+    {
+      "id": "reference_reel",
+      "label": "Reference reel",
+      "kinds": [
+        "video"
+      ],
+      "required": true,
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "A reel whose shape you want to follow, as a video file you have the right to study. Only its shots, beats, pace and layout are used, as numbers and labels.",
+      "constraints": {
+        "durationSec": {
+          "min": 10,
+          "max": 120
+        },
+        "orientation": "any"
+      }
+    },
+    {
+      "id": "topic",
+      "label": "Your topic",
+      "kinds": [
+        "text"
+      ],
+      "required": true,
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "What should YOUR reel be about? One or two sentences, on your brand's own subject."
+    },
+    {
+      "id": "cta",
+      "label": "Call to action",
+      "kinds": [
+        "text"
+      ],
+      "required": false,
+      "count": {
+        "min": 0,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "The closing line the reel should end on. Leave empty to let the script's last beat decide."
+    },
+    {
+      "id": "presenter",
+      "label": "Presenter on camera",
+      "kinds": [
+        "choice"
+      ],
+      "required": false,
+      "count": {
+        "min": 0,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "Will your version show a presenter on camera? Default: yes. With no, only the voice is used.",
+      "choices": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "id": "pages",
+      "label": "Pages you already know",
+      "kinds": [
+        "text"
+      ],
+      "required": false,
+      "count": {
+        "min": 0,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "Web addresses (https only) of public pages you want shown in the reel, one per line. Leave empty to let the bot find pages and open them first."
+    },
+    {
+      "id": "presenter_clip",
+      "label": "Your own presenter clip",
+      "kinds": [
+        "video"
+      ],
+      "required": false,
+      "count": {
+        "min": 0,
+        "max": 1
+      },
+      "neededAt": {
+        "step": "narrate"
+      },
+      "prompt": "A video of yourself speaking the script, with your voice. When you give one, the bot does not use HeyGen. Leave empty to use your HeyGen avatar."
+    },
+    {
+      "id": "avatar_id",
+      "label": "HeyGen avatar",
+      "kinds": [
+        "text"
+      ],
+      "required": false,
+      "count": {
+        "min": 0,
+        "max": 1
+      },
+      "neededAt": {
+        "step": "narrate"
+      },
+      "prompt": "The HeyGen avatar id of your own avatar, of a person who agreed to be shown. Needed only when you give no presenter clip."
+    },
+    {
+      "id": "voice_id",
+      "label": "HeyGen voice",
+      "kinds": [
+        "text"
+      ],
+      "required": false,
+      "count": {
+        "min": 0,
+        "max": 1
+      },
+      "neededAt": {
+        "step": "narrate"
+      },
+      "prompt": "The HeyGen voice id of your own voice. Needed only when you give no presenter clip."
+    }
+  ],
+  "steps": [
+    {
+      "id": "breakdown_and_script",
+      "label": "Break the reference down and write our script",
+      "weight": 20,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "ffmpeg",
+          "python3",
+          "whisper-cpp"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/01-breakdown-and-script.md",
+      "saves": [
+        {
+          "id": "breakdown",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "breakdown_report",
+          "kind": "text",
+          "preview": true
+        },
+        {
+          "id": "script",
+          "kind": "text",
+          "preview": true
+        },
+        {
+          "id": "overlap",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "shape",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "cleanup",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "words_found",
+          "label": "Words found in the reference transcript"
+        },
+        {
+          "id": "shots_measured",
+          "label": "The shots, frames and storyboard were made"
+        },
+        {
+          "id": "answers_complete",
+          "label": "Every shot has an answer and the breakdown passes its fixed-keys check"
+        },
+        {
+          "id": "script_shape",
+          "label": "The script has the reference's beats and word count"
+        },
+        {
+          "id": "no_shared_run",
+          "label": "The script shares no run of six words with the reference"
+        },
+        {
+          "id": "reference_deleted",
+          "label": "The reference transcript, audio, frames, storyboard and images are deleted and the check passes"
+        }
+      ],
+      "maxCheckRetries": 3,
+      "canAsk": [
+        "reference_reel",
+        "topic"
+      ]
+    },
+    {
+      "id": "plan_and_capture",
+      "label": "Plan our version and capture its pages",
+      "weight": 15,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "python3",
+          "chrome"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/02-plan-and-capture.md",
+      "saves": [
+        {
+          "id": "remake_plan",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "plan",
+          "kind": "text",
+          "preview": true
+        },
+        {
+          "id": "captures",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "plan_valid",
+          "label": "The plan passes its fixed-keys check against the breakdown and the script, and this recipe's page and presenter rules"
+        },
+        {
+          "id": "pages_opened",
+          "label": "Every page the plan names was opened and checked by the bot"
+        },
+        {
+          "id": "captures_receipt",
+          "label": "The capture receipt exists; a failed capture is a warning, not a failure"
+        }
+      ],
+      "maxCheckRetries": 3
+    },
+    {
+      "id": "narrate",
+      "label": "Narrate the script",
+      "weight": 15,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "ffmpeg",
+          "python3",
+          "whisper-cpp"
+        ],
+        "optionalProviders": [
+          "heygen"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/03-narrate.md",
+      "saves": [
+        {
+          "id": "narration",
+          "kind": "video",
+          "preview": false
+        },
+        {
+          "id": "narration_words",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "render_record",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "narration_has_audio",
+          "label": "The narration has a picture and a sound track"
+        },
+        {
+          "id": "narration_canvas",
+          "label": "The narration is 1080x1920 at 30 fps"
+        },
+        {
+          "id": "words_timed",
+          "label": "The narration's words are listed with their times"
+        }
+      ],
+      "maxCheckRetries": 1,
+      "canAsk": [
+        "avatar_id",
+        "voice_id",
+        "presenter_clip"
+      ]
+    },
+    {
+      "id": "assemble",
+      "label": "Build the reel with HyperFrames",
+      "weight": 40,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "ffmpeg",
+          "python3",
+          "node>=22",
+          "npm",
+          "chrome"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/04-assemble.md",
+      "saves": [
+        {
+          "id": "reel",
+          "kind": "video",
+          "preview": true
+        },
+        {
+          "id": "comp_receipt",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "project_built",
+          "label": "build_comp.mjs wrote one composition for each visual of the plan"
+        },
+        {
+          "id": "local_only",
+          "label": "The project passes the local-only check and renders"
+        },
+        {
+          "id": "reel_length",
+          "label": "The reel is as long as the narration, give or take one second"
+        }
+      ],
+      "maxCheckRetries": 2
+    },
+    {
+      "id": "final_checks",
+      "label": "Verify, run the quality gate and deliver",
+      "weight": 10,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "ffmpeg",
+          "python3"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/05-final-checks.md",
+      "saves": [
+        {
+          "id": "final",
+          "kind": "video",
+          "preview": true
+        },
+        {
+          "id": "qa_report",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "verify",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "verify_passed",
+          "label": "Every save exists and verify_outputs.py printed PASS"
+        },
+        {
+          "id": "qa_gate",
+          "label": "The reel passes the b-qa-gate checks"
+        },
+        {
+          "id": "looks_answered",
+          "label": "Every look was answered yes"
+        },
+        {
+          "id": "delivery",
+          "label": "verify_final.py printed DELIVERY: PASS"
+        }
+      ],
+      "maxCheckRetries": 2
+    }
+  ]
+}

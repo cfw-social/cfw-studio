@@ -1,0 +1,70 @@
+{
+  "receipt_version": 1,
+  "duration_s": 24.4,
+  "plan_duration_s": 21,
+  "stretch": 1.162,
+  "beat_starts_used": true,
+  "visuals": [
+    {
+      "id": "V01",
+      "shot_type": "fullframe_presenter",
+      "start_s": 0,
+      "end_s": 3.8,
+      "presenter": true,
+      "caption_cues": 2
+    },
+    {
+      "id": "V02",
+      "shot_type": "split_presenter_media",
+      "start_s": 3.8,
+      "end_s": 6.85,
+      "presenter": true,
+      "caption_cues": 1
+    },
+    {
+      "id": "V03",
+      "shot_type": "media_only",
+      "start_s": 6.85,
+      "end_s": 9.9,
+      "presenter": false,
+      "caption_cues": 0
+    },
+    {
+      "id": "V04",
+      "shot_type": "split_presenter_media",
+      "start_s": 9.9,
+      "end_s": 13.35,
+      "presenter": true,
+      "caption_cues": 1
+    },
+    {
+      "id": "V05",
+      "shot_type": "media_only",
+      "start_s": 13.35,
+      "end_s": 16.8,
+      "presenter": false,
+      "caption_cues": 0
+    },
+    {
+      "id": "V06",
+      "shot_type": "split_presenter_media",
+      "start_s": 16.8,
+      "end_s": 20,
+      "presenter": true,
+      "caption_cues": 1
+    },
+    {
+      "id": "V07",
+      "shot_type": "fullframe_presenter",
+      "start_s": 20,
+      "end_s": 24.4,
+      "presenter": true,
+      "caption_cues": 2
+    }
+  ],
+  "caption_cues": 7,
+  "caption_cues_not_found_in_narration": 1,
+  "label_cards": 2,
+  "name_grid": false,
+  "presenter": true
+}
