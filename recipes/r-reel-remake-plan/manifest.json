@@ -1,0 +1,255 @@
+{
+  "manifestFormat": 1,
+  "recipe": "r-reel-remake-plan",
+  "recipeVersion": "2026.11.1",
+  "label": "Reel remake plan",
+  "deliverable": {
+    "kind": "document",
+    "aspect": "9:16",
+    "durationSec": {
+      "min": 10,
+      "max": 120
+    }
+  },
+  "needs": {
+    "os": [
+      "macos"
+    ],
+    "engines": [
+      "codex",
+      "claude-code"
+    ],
+    "tools": [
+      "ffmpeg",
+      "python3",
+      "whisper-cpp"
+    ],
+    "providers": []
+  },
+  "inputs": [
+    {
+      "id": "reference_reel",
+      "label": "Reference reel",
+      "kinds": [
+        "video"
+      ],
+      "required": true,
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "A reel whose shape you want to follow, as a video file you have the right to study. Only its shots, beats, pace and layout are used, as numbers and labels.",
+      "constraints": {
+        "durationSec": {
+          "min": 10,
+          "max": 120
+        },
+        "orientation": "any"
+      }
+    },
+    {
+      "id": "topic",
+      "label": "Your topic",
+      "kinds": [
+        "text"
+      ],
+      "required": true,
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "What should YOUR reel be about? One or two sentences, on your brand's own subject."
+    },
+    {
+      "id": "cta",
+      "label": "Call to action",
+      "kinds": [
+        "text"
+      ],
+      "required": false,
+      "count": {
+        "min": 0,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "The closing line the reel should end on. Leave empty to let the script's last beat decide."
+    },
+    {
+      "id": "presenter",
+      "label": "Presenter on camera",
+      "kinds": [
+        "choice"
+      ],
+      "required": false,
+      "count": {
+        "min": 0,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "Will your version have a presenter on camera? Default: yes.",
+      "choices": [
+        "yes",
+        "no"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "breakdown_and_script",
+      "label": "Break the reference down and write our script",
+      "weight": 60,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "ffmpeg",
+          "python3",
+          "whisper-cpp"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/01-breakdown-and-script.md",
+      "saves": [
+        {
+          "id": "breakdown",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "breakdown_report",
+          "kind": "text",
+          "preview": true
+        },
+        {
+          "id": "script",
+          "kind": "text",
+          "preview": true
+        },
+        {
+          "id": "overlap",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "shape",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "cleanup",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "words_found",
+          "label": "Words found in the reference transcript"
+        },
+        {
+          "id": "shots_measured",
+          "label": "The shots, frames and storyboard were made"
+        },
+        {
+          "id": "answers_complete",
+          "label": "Every shot has an answer and the breakdown passes its fixed-keys check"
+        },
+        {
+          "id": "script_shape",
+          "label": "The script has the reference's beats and word count"
+        },
+        {
+          "id": "no_shared_run",
+          "label": "The script shares no run of six words with the reference"
+        },
+        {
+          "id": "reference_deleted",
+          "label": "The reference transcript, audio, frames, storyboard and images are deleted and the check passes"
+        }
+      ],
+      "maxCheckRetries": 3,
+      "canAsk": [
+        "reference_reel",
+        "topic"
+      ]
+    },
+    {
+      "id": "plan_our_version",
+      "label": "Plan our version shot by shot",
+      "weight": 30,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "python3"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/02-plan-our-version.md",
+      "saves": [
+        {
+          "id": "remake_plan",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "plan",
+          "kind": "text",
+          "preview": true
+        },
+        {
+          "id": "scene_plan",
+          "kind": "json",
+          "preview": false
+        },
+        {
+          "id": "captures",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "plan_valid",
+          "label": "The plan passes its fixed-keys check against the breakdown and the script"
+        },
+        {
+          "id": "scene_plan_valid",
+          "label": "The scene plan passes the b-broll-sync check (skipped, with a note, when node is missing)"
+        },
+        {
+          "id": "captures_receipt",
+          "label": "The capture receipt exists; a failed capture is a warning, not a failure"
+        }
+      ],
+      "maxCheckRetries": 3
+    },
+    {
+      "id": "final_checks",
+      "label": "Verify every save",
+      "weight": 10,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "python3"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/03-final-checks.md",
+      "saves": [
+        {
+          "id": "verify",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "verify_passed",
+          "label": "Every save exists and verify_outputs.py printed PASS"
+        }
+      ],
+      "maxCheckRetries": 1
+    }
+  ]
+}

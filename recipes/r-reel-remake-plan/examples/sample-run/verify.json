@@ -1,0 +1,89 @@
+{
+  "check": "verify",
+  "verdict": "PASS",
+  "shape_tolerance": 0.15,
+  "overlap_limit": 6,
+  "checks": [
+    {
+      "id": "save_breakdown.json",
+      "status": "PASS"
+    },
+    {
+      "id": "save_breakdown_report.md",
+      "status": "PASS"
+    },
+    {
+      "id": "save_remake_plan.json",
+      "status": "PASS"
+    },
+    {
+      "id": "save_plan.md",
+      "status": "PASS"
+    },
+    {
+      "id": "save_script.md",
+      "status": "PASS"
+    },
+    {
+      "id": "save_scene_plan.json",
+      "status": "PASS"
+    },
+    {
+      "id": "save_overlap.json",
+      "status": "PASS"
+    },
+    {
+      "id": "save_shape.json",
+      "status": "PASS"
+    },
+    {
+      "id": "save_cleanup.json",
+      "status": "PASS"
+    },
+    {
+      "id": "save_captures.json",
+      "status": "PASS"
+    },
+    {
+      "id": "breakdown_schema",
+      "status": "PASS"
+    },
+    {
+      "id": "plan_schema",
+      "status": "PASS"
+    },
+    {
+      "id": "script_shape",
+      "status": "PASS"
+    },
+    {
+      "id": "shape_receipt",
+      "status": "PASS"
+    },
+    {
+      "id": "overlap_receipt",
+      "status": "PASS"
+    },
+    {
+      "id": "cleanup_receipt",
+      "status": "PASS"
+    },
+    {
+      "id": "overlap_limit",
+      "status": "PASS"
+    },
+    {
+      "id": "captures_receipt",
+      "status": "PASS"
+    },
+    {
+      "id": "reference_gone",
+      "status": "PASS"
+    },
+    {
+      "id": "scene_plan_validator",
+      "status": "PASS"
+    }
+  ],
+  "scene_plan_validator": "ok"
+}

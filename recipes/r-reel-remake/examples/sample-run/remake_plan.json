@@ -1,0 +1,181 @@
+{
+  "plan_version": 1,
+  "mirrors": {
+    "breakdown_shot_count": 7,
+    "breakdown_duration_s": 21.0
+  },
+  "duration_s": 21.0,
+  "presenter": "yes",
+  "pages": [
+    {
+      "id": "V02",
+      "url": "http://127.0.0.1:8765/repo.html"
+    },
+    {
+      "id": "V03",
+      "url": "http://127.0.0.1:8765/repo.html"
+    },
+    {
+      "id": "V04",
+      "url": "http://127.0.0.1:8765/docs.html"
+    },
+    {
+      "id": "V05",
+      "url": "http://127.0.0.1:8765/docs.html"
+    },
+    {
+      "id": "V06",
+      "url": "http://127.0.0.1:8765/tagnest.html"
+    }
+  ],
+  "visuals": [
+    {
+      "id": "V01",
+      "start_s": 0.0,
+      "end_s": 3.2,
+      "mirrors_beat": "hook",
+      "shot_type": "fullframe_presenter",
+      "media_source": "own_footage",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 0.6,
+          "words": [
+            "messy",
+            "folders"
+          ],
+          "pill": "messy"
+        },
+        {
+          "t": 1.9,
+          "words": [
+            "two",
+            "free",
+            "tools"
+          ],
+          "pill": "free"
+        }
+      ]
+    },
+    {
+      "id": "V02",
+      "start_s": 3.2,
+      "end_s": 6.2,
+      "mirrors_beat": "item_1",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": "e-page-scroll",
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 4.0,
+          "words": [
+            "sorts",
+            "each",
+            "file"
+          ],
+          "pill": "sorts"
+        }
+      ]
+    },
+    {
+      "id": "V03",
+      "start_s": 6.2,
+      "end_s": 9.2,
+      "mirrors_beat": "item_1",
+      "shot_type": "media_only",
+      "media_source": "screen_capture",
+      "effect": "e-page-scroll",
+      "label": {
+        "ordinal": "One",
+        "name_words": 1
+      },
+      "caption_cues": []
+    },
+    {
+      "id": "V04",
+      "start_s": 9.2,
+      "end_s": 12.2,
+      "mirrors_beat": "item_2",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": "e-page-scroll",
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 10.4,
+          "words": [
+            "dry",
+            "run"
+          ],
+          "pill": "dry"
+        }
+      ]
+    },
+    {
+      "id": "V05",
+      "start_s": 12.2,
+      "end_s": 15.2,
+      "mirrors_beat": "item_2",
+      "shot_type": "media_only",
+      "media_source": "screen_capture",
+      "effect": "e-page-scroll",
+      "label": {
+        "ordinal": "Two",
+        "name_words": 2
+      },
+      "caption_cues": []
+    },
+    {
+      "id": "V06",
+      "start_s": 15.2,
+      "end_s": 18.2,
+      "mirrors_beat": "item_3",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": "e-page-scroll",
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 16.2,
+          "words": [
+            "tag",
+            "any",
+            "file"
+          ],
+          "pill": "tag"
+        }
+      ]
+    },
+    {
+      "id": "V07",
+      "start_s": 18.2,
+      "end_s": 21.0,
+      "mirrors_beat": "close",
+      "shot_type": "fullframe_presenter",
+      "media_source": "own_footage",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 18.8,
+          "words": [
+            "follow",
+            "along"
+          ],
+          "pill": "follow"
+        },
+        {
+          "t": 19.9,
+          "words": [
+            "one",
+            "more",
+            "tip"
+          ],
+          "pill": null
+        }
+      ]
+    }
+  ]
+}

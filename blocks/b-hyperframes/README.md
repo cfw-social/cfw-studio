@@ -166,7 +166,7 @@ Result of the run: an H.264 file, 360 by 640, 30 frames, 1.0 s, about 8 KB. A `-
 
 - Proven on one machine only: macOS, Apple silicon. Linux and native Windows: not proven. The code uses `HOME` and `USERPROFILE` and `shutil.which`, which should work on all three, but no run is recorded.
 - The install on Linux or Windows would fetch different optional packages. Not observed.
-- One tiny composition was rendered through the wrapper. No reel recipe has been run through this block.
+- One tiny composition was rendered through the wrapper. One full reel, `r-reel-remake`'s sample run (14 sub-compositions, a 61.8 s presenter clip, 1080x1920, 1854 frames), was rendered through it on 2026-11-28 on the same kind of machine: about 125 s for the render, 55 contrast warnings from validate, and the local-only check passed.
 - `--format mov` was run once. Other formats of HyperFrames (webm, gif, png sequence) are not exposed here.
 - Rendering uses one worker, so it is slower than the package's default.
 - `hyperframes validate` runs the page in a browser. It runs only after the check has passed.

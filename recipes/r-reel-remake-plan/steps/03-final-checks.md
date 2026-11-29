@@ -1,0 +1,39 @@
+# Final checks
+
+Check every save of the earlier steps. Read `_shared.md` first.
+
+This step has no reference material either. It reads the earlier saves from `prior/`.
+
+## You receive
+
+- `prior/breakdown.json`, `prior/breakdown_report.md`, `prior/script.md`, `prior/overlap.json`, `prior/shape.json`, `prior/cleanup.json` (from step 1) and `prior/remake_plan.json`, `prior/plan.md`, `prior/scene_plan.json`, `prior/captures.json` (from step 2).
+
+## You must produce
+
+- `saves/verify.json`: the final check, with one row per check.
+
+## How
+
+```bash
+set -eu   # every command in this step stops the step if it fails
+mkdir -p work saves
+case "${RECIPE_DIR:-}:${BLOCKS_DIR:-}" in /*:/*) ;; *) echo "RECIPE_DIR and BLOCKS_DIR must be set to absolute paths"; exit 1 ;; esac
+RS="$RECIPE_DIR/scripts"
+[ -f "$RS/verify_outputs.py" ] || { echo "the recipe scripts are missing under RECIPE_DIR"; exit 1; }
+[ -f "$BLOCKS_DIR/b-broll-sync/scripts/validate-scene-plan.js" ] || { echo "b-broll-sync is missing under BLOCKS_DIR"; exit 1; }
+for f in breakdown.json remake_plan.json script.md scene_plan.json overlap.json shape.json cleanup.json captures.json; do
+  [ -s "prior/$f" ] || { echo "prior/$f is missing or empty; run the earlier steps first"; exit 1; }
+done
+```
+
+### Verify every save
+
+```bash
+python3 "$RS/verify_outputs.py" --out saves/verify.json --blocks-dir "$BLOCKS_DIR" --effects-dir "$RECIPE_DIR/../../effects"
+```
+
+It checks that every save exists and is not empty, that both schemas pass (the plan against the breakdown and the script), that the script still has the reference's shape (the word window is read from `prior/shape.json`, and a window above 15 percent is a FAIL), that the overlap receipt's limit is exactly 6, that the capture receipt is one this recipe wrote (a failed capture is printed as a warning, never a FAIL), that the overlap and clean-up receipts say PASS, and that nothing of the reference remains here. It builds the script's words again from `prior/script.md` and, when node is installed, runs `b-broll-sync`'s `validate-scene-plan.js` on `prior/scene_plan.json`. A refusal from the validator is a FAIL. Without node, it prints a note and writes `skipped` in `verify.json`: that check never passes in silence.
+
+The reference video the person supplied stays in `inputs/`. It is theirs: these steps never change, move or reuse it.
+
+Done when `verify_outputs.py` printed PASS. Report the plan to the person from `prior/plan.md`: the shoot list and the build list. Say that nothing was rendered. If node was missing, say the scene plan was not checked.

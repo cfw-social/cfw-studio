@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "bed_duration": 45.6,
+  "scenes": [
+    {
+      "id": "V01",
+      "start": 0.0,
+      "end": 4.33,
+      "kind": "graphic",
+      "headline": "<span class=\"accent\">FREE</span> EFFECTS",
+      "media_source": "screen_capture",
+      "beat": "hook"
+    },
+    {
+      "id": "V02",
+      "start": 4.33,
+      "end": 7.37,
+      "kind": "graphic",
+      "headline": "YOUR <span class=\"accent\">BOT</span>",
+      "media_source": "graphic_card",
+      "beat": "hook"
+    },
+    {
+      "id": "V03",
+      "start": 7.37,
+      "end": 10.87,
+      "kind": "avatar",
+      "media_source": "own_footage",
+      "beat": "hook"
+    },
+    {
+      "id": "V05",
+      "start": 10.87,
+      "end": 12.53,
+      "kind": "graphic",
+      "headline": "ITEM ONE",
+      "media_source": "effect_sample",
+      "beat": "item_1",
+      "effect": "e-stamp"
+    },
+    {
+      "id": "V06",
+      "start": 12.53,
+      "end": 15.47,
+      "kind": "graphic",
+      "headline": "<span class=\"accent\">HEAVY</span> TITLE",
+      "media_source": "screen_capture",
+      "beat": "item_1"
+    },
+    {
+      "id": "V07",
+      "start": 15.47,
+      "end": 17.87,
+      "kind": "graphic",
+      "headline": "<span class=\"accent\">BOLD</span> CLAIM",
+      "media_source": "effect_sample",
+      "beat": "item_1",
+      "effect": "e-stamp"
+    },
+    {
+      "id": "V08",
+      "start": 17.87,
+      "end": 19.3,
+      "kind": "graphic",
+      "headline": "ITEM TWO",
+      "media_source": "effect_sample",
+      "beat": "item_2",
+      "effect": "e-pullback"
+    },
+    {
+      "id": "V09",
+      "start": 19.3,
+      "end": 21.93,
+      "kind": "graphic",
+      "headline": "CLIP <span class=\"accent\">SHRINKS</span>",
+      "media_source": "screen_capture",
+      "beat": "item_2"
+    },
+    {
+      "id": "V10",
+      "start": 21.93,
+      "end": 23.83,
+      "kind": "graphic",
+      "headline": "POST <span class=\"accent\">FEED</span>",
+      "media_source": "effect_sample",
+      "beat": "item_2",
+      "effect": "e-pullback"
+    },
+    {
+      "id": "V11",
+      "start": 23.83,
+      "end": 24.97,
+      "kind": "graphic",
+      "headline": "ITEM THREE",
+      "media_source": "effect_sample",
+      "beat": "item_3",
+      "effect": "e-countdown-behind"
+    },
+    {
+      "id": "V12",
+      "start": 24.97,
+      "end": 27.67,
+      "kind": "graphic",
+      "headline": "FLIP <span class=\"accent\">CLOCK</span>",
+      "media_source": "screen_capture",
+      "beat": "item_3"
+    },
+    {
+      "id": "V13",
+      "start": 27.67,
+      "end": 30.43,
+      "kind": "graphic",
+      "headline": "EVERY <span class=\"accent\">SECOND</span>",
+      "media_source": "effect_sample",
+      "beat": "item_3",
+      "effect": "e-countdown-behind"
+    },
+    {
+      "id": "V14",
+      "start": 30.43,
+      "end": 31.6,
+      "kind": "graphic",
+      "headline": "ITEM FOUR",
+      "media_source": "effect_sample",
+      "beat": "item_4",
+      "effect": "e-scribble-outline"
+    },
+    {
+      "id": "V15",
+      "start": 31.6,
+      "end": 33.57,
+      "kind": "graphic",
+      "headline": "LOOSE <span class=\"accent\">PEN</span>",
+      "media_source": "screen_capture",
+      "beat": "item_4"
+    },
+    {
+      "id": "V16",
+      "start": 33.57,
+      "end": 35.67,
+      "kind": "graphic",
+      "headline": "<span class=\"accent\">DRAWS</span> ITSELF",
+      "media_source": "effect_sample",
+      "beat": "item_4",
+      "effect": "e-scribble-outline"
+    },
+    {
+      "id": "V17",
+      "start": 35.67,
+      "end": 37.77,
+      "kind": "graphic",
+      "headline": "ITEM FIVE",
+      "media_source": "effect_sample",
+      "beat": "item_5",
+      "effect": "e-glass-card"
+    },
+    {
+      "id": "V18",
+      "start": 37.77,
+      "end": 40.7,
+      "kind": "graphic",
+      "headline": "FROSTED <span class=\"accent\">NOTE</span>",
+      "media_source": "screen_capture",
+      "beat": "item_5"
+    },
+    {
+      "id": "V19",
+      "start": 40.7,
+      "end": 45.6,
+      "kind": "avatar",
+      "media_source": "own_footage",
+      "beat": "close"
+    }
+  ]
+}
