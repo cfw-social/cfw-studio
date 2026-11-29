@@ -42,7 +42,7 @@ The names "templates", "recipe library" and "built-in recipes" are proposed and 
 
 ## What's here today, and what isn't
 
-**Now (this repository):** the design, contribution and reporting guides; ten building blocks under [`blocks/`](blocks/) (`b-audio`, `b-broll-sync`, `b-heygen`, `b-hyperframes`, `b-kie-ai`, `b-page-capture`, `b-qa-gate`, `b-reel-breakdown`, `b-reel-premium`, `b-typing-ui`); twelve recipe templates under [`recipes/`](recipes/); and a checked-in effects library under [`effects/`](effects/) with 31 `e-*` effect folders, including the standalone `e-camera-motion`, `e-page-scroll` and `e-selected-card`. Most of the effects are the Python package `fx`. Each effect has `effect.yaml`, `SKILL.md` and a preview. Run and test them as described in [`effects/README.md`](effects/README.md). Recipe templates under `recipes/` are added separately. A recipe refers to a block by the relative path `../../blocks/b-<name>/`.
+**Now (this repository):** the design, contribution and reporting guides; eleven building blocks under [`blocks/`](blocks/) (`b-audio`, `b-broll-sync`, `b-heygen`, `b-hyperframes`, `b-kie-ai`, `b-page-capture`, `b-qa-gate`, `b-reel-breakdown`, `b-reel-premium`, `b-svg-diagram`, `b-typing-ui`); twelve recipe templates under [`recipes/`](recipes/); and a checked-in effects library under [`effects/`](effects/) with 31 `e-*` effect folders, including the standalone `e-camera-motion`, `e-page-scroll` and `e-selected-card`. Most of the effects are the Python package `fx`. Each effect has `effect.yaml`, `SKILL.md` and a preview. Run and test them as described in [`effects/README.md`](effects/README.md). Recipe templates under `recipes/` are added separately. A recipe refers to a block by the relative path `../../blocks/b-<name>/`.
 
 **Planned, not built:**
 
@@ -55,7 +55,7 @@ A folder in this repo is a template. It is not, by itself, something that runs i
 
 ## Roadmap
 
-1. **Done here:** safe repo, docs, effects library, ten building blocks, twelve recipe templates, a setup page.
+1. **Done here:** safe repo, docs, effects library, eleven building blocks, twelve recipe templates, a setup page.
 2. **Done in CFW Social:** the brand recipe library, the save tools, and the bot guide that teaches the loop.
 3. **Next:** post tags, a "Your recipes" page, and a long-form video recipe template.
 4. **Later:** the block and recipe file format.

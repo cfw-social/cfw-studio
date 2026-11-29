@@ -6,7 +6,7 @@ Thank you for improving the templates. This repo holds **templates**: recipes, b
 
 ## What to contribute
 
-The repo holds ten building blocks under `blocks/` and the effects under `effects/`. Recipe templates under `recipes/` are added separately. A recipe refers to a block by the relative path `../../blocks/b-<name>/`.
+The repo holds eleven building blocks under `blocks/` and the effects under `effects/`. Recipe templates under `recipes/` are added separately. A recipe refers to a block by the relative path `../../blocks/b-<name>/`.
 
 - An **effect** under `effects/e-<name>/` — a visual or audio treatment (transition, confetti, fireworks, caption style, overlay, sound effect, or music bed). An effect is a block of `kind: effect` that recipes reference by id. Include a preview of the look or sound.
 - A **block** under `blocks/b-<name>/` — reusable instructions plus supporting scripts, with declared inputs and outputs.

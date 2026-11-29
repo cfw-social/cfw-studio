@@ -1,3 +1,4 @@
 # A block that fewer than two recipes call must be listed here, one line each:
 #   b-name: the reason
 # The rule is skipped while recipes/ holds no r-* folder.
+b-svg-diagram: new in 2026-11-28; no recipe calls it yet. Needs a first recipe (for example an explainer card in r-carousel) before the two-recipe rule can hold.

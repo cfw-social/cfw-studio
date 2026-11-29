@@ -1,0 +1,21 @@
+{
+  "kind": "flowchart",
+  "title": "Order to published post",
+  "desc": "A brand order moves through make, review and publish, with a retry branch on a failed check.",
+  "nodes": [
+    {"id": "order", "label": "Order received", "sub": "From the brand's bot", "ramp": "gray"},
+    {"id": "make", "label": "Make the files", "sub": "Recipe steps run", "ramp": "teal"},
+    {"id": "check", "label": "Quality check", "sub": "Mechanical gate", "ramp": "teal"},
+    {"id": "fix", "label": "Fix and retry", "sub": "One retry only", "ramp": "amber"},
+    {"id": "review", "label": "Owner review", "sub": "Approve or reject", "ramp": "teal"},
+    {"id": "publish", "label": "Publish", "sub": "Scheduled post", "ramp": "gray"}
+  ],
+  "edges": [
+    {"from": "order", "to": "make"},
+    {"from": "make", "to": "check"},
+    {"from": "check", "to": "review", "label": "pass"},
+    {"from": "check", "to": "fix", "label": "fail"},
+    {"from": "review", "to": "publish", "label": "approved"}
+  ],
+  "legend": {"teal": "Automated step", "amber": "Recovery path"}
+}
