@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1056" viewBox="0 0 680 528" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>Order to published post</title>
+<desc>A brand order moves through make, review and publish, with a retry branch on a failed check.</desc>
+<style>
+.th{font-size:14px;font-weight:500;fill:#2C2C2A}
+.ts{font-size:12px;fill:#444441}
+.sub{font-size:12px;fill:#5F5E5A}
+.conn{fill:none;stroke:#5F5E5A;stroke-width:1}
+.leader{fill:none;stroke:#888780;stroke-width:0.5;stroke-dasharray:3 3}
+.axis{fill:none;stroke:#888780;stroke-width:1}
+.arrowhead{fill:#5F5E5A}
+.c-amber .shape{fill:#FAEEDA;stroke:#854F0B;stroke-width:0.5}
+.c-amber .th{fill:#412402}
+.c-amber .sub{fill:#854F0B}
+.c-gray .shape{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:0.5}
+.c-gray .th{fill:#2C2C2A}
+.c-gray .sub{fill:#5F5E5A}
+.c-teal .shape{fill:#E1F5EE;stroke:#0F6E56;stroke-width:0.5}
+.c-teal .th{fill:#04342C}
+.c-teal .sub{fill:#0F6E56}
+@media (prefers-color-scheme: dark){
+.th{fill:#F1EFE8}
+.sub{fill:#B4B2A9}
+.ts{fill:#D3D1C7}
+.conn{stroke:#B4B2A9}
+.leader{stroke:#888780}
+.axis{stroke:#888780}
+.arrowhead{fill:#B4B2A9}
+.c-amber .shape{fill:#412402;stroke:#EF9F27}
+.c-amber .th{fill:#FAC775}
+.c-amber .sub{fill:#EF9F27}
+.c-gray .shape{fill:#2C2C2A;stroke:#B4B2A9}
+.c-gray .th{fill:#F1EFE8}
+.c-gray .sub{fill:#B4B2A9}
+.c-teal .shape{fill:#04342C;stroke:#5DCAA5}
+.c-teal .th{fill:#9FE1CB}
+.c-teal .sub{fill:#5DCAA5}
+}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M1 1L9 5L1 9z"/></marker></defs>
+<g class="c-gray"><rect class="shape" x="266" y="20" width="148" height="44" rx="6"/><text class="th" x="340" y="38" text-anchor="middle">Order received</text><text class="sub" x="340" y="54" text-anchor="middle">From the brand's bot</text></g>
+<g class="c-teal"><rect class="shape" x="266" y="120" width="148" height="44" rx="6"/><text class="th" x="340" y="138" text-anchor="middle">Make the files</text><text class="sub" x="340" y="154" text-anchor="middle">Recipe steps run</text></g>
+<g class="c-teal"><rect class="shape" x="266" y="220" width="148" height="44" rx="6"/><text class="th" x="340" y="238" text-anchor="middle">Quality check</text><text class="sub" x="340" y="254" text-anchor="middle">Mechanical gate</text></g>
+<g class="c-amber"><rect class="shape" x="106" y="320" width="148" height="44" rx="6"/><text class="th" x="180" y="338" text-anchor="middle">Fix and retry</text><text class="sub" x="180" y="354" text-anchor="middle">One retry only</text></g>
+<g class="c-teal"><rect class="shape" x="426" y="320" width="148" height="44" rx="6"/><text class="th" x="500" y="338" text-anchor="middle">Owner review</text><text class="sub" x="500" y="354" text-anchor="middle">Approve or reject</text></g>
+<g class="c-gray"><rect class="shape" x="266" y="420" width="148" height="44" rx="6"/><text class="th" x="340" y="438" text-anchor="middle">Publish</text><text class="sub" x="340" y="454" text-anchor="middle">Scheduled post</text></g>
+<path class="conn" d="M340 64V120" marker-end="url(#arrow)"/>
+<path class="conn" d="M340 164V220" marker-end="url(#arrow)"/>
+<path class="conn" d="M340 264V292H500V320" marker-end="url(#arrow)"/>
+<text class="ts" x="506" y="306">pass</text>
+<path class="conn" d="M340 264V292H180V320" marker-end="url(#arrow)"/>
+<text class="ts" x="186" y="306">fail</text>
+<path class="conn" d="M500 364V392H340V420" marker-end="url(#arrow)"/>
+<text class="ts" x="346" y="406">approved</text>
+<g class="legend"><g class="c-teal"><rect class="shape" x="20" y="490" width="12" height="12" rx="2"/></g><text class="ts" x="38" y="500">Automated step</text><g class="c-amber"><rect class="shape" x="149" y="490" width="12" height="12" rx="2"/></g><text class="ts" x="167" y="500">Recovery path</text></g>
+</svg>

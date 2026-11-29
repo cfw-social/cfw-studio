@@ -6,7 +6,7 @@ Visual and audio treatments (transitions, caption styles, overlays, and the like
 
 Start a new block from [`_template/`](_template/). See [../docs/DESIGN.md](../docs/DESIGN.md) for the model and [../CONTRIBUTING.md](../CONTRIBUTING.md) for the vetting checklist.
 
-## The eight blocks
+## The nine blocks
 
 | Block | What it does | Entry points | What it needs |
 |---|---|---|---|
@@ -17,6 +17,7 @@ Start a new block from [`_template/`](_template/). See [../docs/DESIGN.md](../do
 | [`b-kie-ai`](b-kie-ai/) | Makes one AI still image through the Kie API | `scripts/generate.py` | Python, a Kie account with credits, ffmpeg for JPEG or WEBP results |
 | [`b-qa-gate`](b-qa-gate/) | Runs the mechanical checks in a recipe's `acceptance.json` and writes a scorecard | `check.py` | Python, ffmpeg and ffprobe. No network |
 | [`b-reel-premium`](b-reel-premium/) | Kinetic captions, a light colour grade and sound effects for a finished 9:16 reel | `scripts/check_plan.py`, `scripts/build_comp.py`, `scripts/mux.py`, `scripts/qa.py` | Python, ffmpeg and ffprobe, and `b-hyperframes` to render the captions. No account |
+| [`b-svg-diagram`](b-svg-diagram/) | Draws or lays out a standalone dark-mode-safe SVG (flowchart, structural, illustrative, icon, chart) and checks it | `scripts/svg_make.py`, `scripts/svg_check.py` | Python. Optional `rsvg-convert` for a PNG preview. No account, no network |
 | [`b-typing-ui`](b-typing-ui/) | A typing card and a hook card as page templates, with a safe filler for each | `scripts/typing_fill.py`, `scripts/hook_fill.py` | Python, `b-hyperframes` to render. Fonts installed locally |
 
 ## How a recipe refers to a block

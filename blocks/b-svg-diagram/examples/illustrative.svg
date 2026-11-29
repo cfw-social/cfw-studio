@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="572" viewBox="0 0 680 286" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>Phone on a tripod</title>
+<desc>A phone filming a vertical video, drawn with flat shapes and two labels in the margin.</desc>
+<style>
+.th{font-size:14px;font-weight:500;fill:#2C2C2A}
+.ts{font-size:12px;fill:#444441}
+.sub{font-size:12px;fill:#5F5E5A}
+.conn{fill:none;stroke:#5F5E5A;stroke-width:1}
+.leader{fill:none;stroke:#888780;stroke-width:0.5;stroke-dasharray:3 3}
+.axis{fill:none;stroke:#888780;stroke-width:1}
+.arrowhead{fill:#5F5E5A}
+.c-gray .shape{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:0.5}
+.c-gray .th{fill:#2C2C2A}
+.c-gray .sub{fill:#5F5E5A}
+.c-teal .shape{fill:#E1F5EE;stroke:#0F6E56;stroke-width:0.5}
+.c-teal .th{fill:#04342C}
+.c-teal .sub{fill:#0F6E56}
+@media (prefers-color-scheme: dark){
+.th{fill:#F1EFE8}
+.sub{fill:#B4B2A9}
+.ts{fill:#D3D1C7}
+.conn{stroke:#B4B2A9}
+.leader{stroke:#888780}
+.axis{stroke:#888780}
+.arrowhead{fill:#B4B2A9}
+.c-gray .shape{fill:#2C2C2A;stroke:#B4B2A9}
+.c-gray .th{fill:#F1EFE8}
+.c-gray .sub{fill:#B4B2A9}
+.c-teal .shape{fill:#04342C;stroke:#5DCAA5}
+.c-teal .th{fill:#9FE1CB}
+.c-teal .sub{fill:#5DCAA5}
+}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M1 1L9 5L1 9z"/></marker></defs>
+<line class="axis" x1="20" y1="250" x2="660" y2="250"/>
+<g class="c-gray"><path class="shape" d="M300 250L340 200L380 250z"/></g>
+<g class="c-gray"><rect class="shape" x="300" y="70" width="80" height="140" rx="10"/><circle class="shape" cx="340" cy="195" r="5"/></g>
+<g class="c-teal"><rect class="shape" x="310" y="82" width="60" height="100" rx="4"/></g>
+<line class="leader" x1="380" y1="110" x2="440" y2="110"/>
+<line class="leader" x1="300" y1="150" x2="240" y2="150"/>
+
+<text class="th" x="450" y="114">Screen</text><text class="sub" x="450" y="130">Vertical 9:16 frame</text><text class="th" x="232" y="154" text-anchor="end">Phone</text><text class="sub" x="232" y="170" text-anchor="end">Held in a tripod</text>
+</svg>

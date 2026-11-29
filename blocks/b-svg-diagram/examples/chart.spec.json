@@ -1,0 +1,15 @@
+{
+  "kind": "chart",
+  "chart": "bar",
+  "title": "Reels finished per week",
+  "desc": "Horizontal bars of finished reels for five weeks; the week below target is coral.",
+  "unit": "reels",
+  "series": [
+    {"label": "Week 1", "value": 12, "ramp": "teal"},
+    {"label": "Week 2", "value": 15, "ramp": "teal"},
+    {"label": "Week 3", "value": 6, "ramp": "coral"},
+    {"label": "Week 4", "value": 18, "ramp": "teal"},
+    {"label": "Week 5", "value": 21, "ramp": "teal"}
+  ],
+  "legend": {"teal": "On or above target", "coral": "Below target"}
+}

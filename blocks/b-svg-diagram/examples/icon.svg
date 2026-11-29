@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="432" viewBox="0 0 680 216" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>Notification bell icon</title>
+<desc>A bell with a small amber alert dot, centred on the canvas.</desc>
+<style>
+.th{font-size:14px;font-weight:500;fill:#2C2C2A}
+.ts{font-size:12px;fill:#444441}
+.sub{font-size:12px;fill:#5F5E5A}
+.conn{fill:none;stroke:#5F5E5A;stroke-width:1}
+.leader{fill:none;stroke:#888780;stroke-width:0.5;stroke-dasharray:3 3}
+.axis{fill:none;stroke:#888780;stroke-width:1}
+.arrowhead{fill:#5F5E5A}
+.c-gray .shape{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:0.5}
+.c-gray .th{fill:#2C2C2A}
+.c-gray .sub{fill:#5F5E5A}
+.c-teal .shape{fill:#E1F5EE;stroke:#0F6E56;stroke-width:0.5}
+.c-teal .th{fill:#04342C}
+.c-teal .sub{fill:#0F6E56}
+@media (prefers-color-scheme: dark){
+.th{fill:#F1EFE8}
+.sub{fill:#B4B2A9}
+.ts{fill:#D3D1C7}
+.conn{stroke:#B4B2A9}
+.leader{stroke:#888780}
+.axis{stroke:#888780}
+.arrowhead{fill:#B4B2A9}
+.c-gray .shape{fill:#2C2C2A;stroke:#B4B2A9}
+.c-gray .th{fill:#F1EFE8}
+.c-gray .sub{fill:#B4B2A9}
+.c-teal .shape{fill:#04342C;stroke:#5DCAA5}
+.c-teal .th{fill:#9FE1CB}
+.c-teal .sub{fill:#5DCAA5}
+}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M1 1L9 5L1 9z"/></marker></defs>
+<g class="c-teal">
+<path class="shape" d="M340 40C300 40 280 70 280 110V140L260 170H420L400 140V110C400 70 380 40 340 40z"/>
+<path class="shape" d="M320 170C320 190 360 190 360 170z"/>
+</g>
+<g class="c-teal"><circle class="shape" cx="392" cy="62" r="12"/></g>
+</svg>

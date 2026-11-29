@@ -1,0 +1,47 @@
+# Proposed template. This schema is not finalized, and CI does not validate it yet.
+id: b-svg-diagram
+kind: component
+variation: default
+label: SVG diagram
+summary: Draws or lays out a standalone, dark-mode-safe SVG and checks it against fixed house rules.
+
+inputs:
+  - id: brief
+    type: text
+    required: true
+    cardinality: one
+    description: What the picture shows and why.
+  - id: kind
+    type: text   # flowchart | structural | illustrative | icon | chart
+    required: true
+    cardinality: one
+    description: The picture kind.
+  - id: labels
+    type: json
+    required: false
+    cardinality: one
+    description: Exact label text, sentence case.
+  - id: data
+    type: json
+    required: false
+    cardinality: one
+    description: Label and value pairs, chart only.
+
+outputs:
+  - id: svg
+    type: image   # a standalone .svg file
+    cardinality: one
+    description: The checked SVG.
+  - id: metadata
+    type: json
+    cardinality: one
+    description: svg-check.json with viewBox, height, ramps used, counts, errors and warnings.
+  - id: preview
+    type: image
+    cardinality: one
+    description: Optional PNG preview, when rsvg-convert is installed.
+
+needs:
+  tools: [python3]
+  optional_tools: [rsvg-convert]
+  providers: []
