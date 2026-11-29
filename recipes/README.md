@@ -26,5 +26,7 @@ Each folder has its own README with what it makes, what it needs, its steps, its
 | [`r-reels-spotlight`](r-reels-spotlight/) | A vertical reel that keeps the speaker on screen, with takeovers and clips | `b-audio`, `b-broll-sync`, `b-typing-ui`, `b-reel-premium`, `b-hyperframes`, `b-qa-gate` |
 | [`r-reels-spotlight-heygen`](r-reels-spotlight-heygen/) | The same, with the speaker video made by HeyGen | the six above and `b-heygen` |
 | [`r-inspired-reel`](r-inspired-reel/) | An original reel shaped by the format of a reference reel | `b-audio`, `b-heygen`, `b-reel-premium`, `b-hyperframes`, `b-qa-gate` |
+| [`r-reel-remake-plan`](r-reel-remake-plan/) | A shot-by-shot breakdown of a reference reel, and a plan for our own version | `b-audio` (and `b-broll-sync`, as the reader of its scene plan) |
+| [`r-reel-remake`](r-reel-remake/) | A finished 9:16 reel of our own in the shape of a reference reel: breakdown, script, page pictures, narration, HyperFrames build, quality gate | `b-audio`, `b-reel-breakdown`, `b-page-capture`, `b-heygen`, `b-hyperframes`, `b-qa-gate` |
 
 None of these has been run with a real paid provider account. Each README says what was run and what was not.

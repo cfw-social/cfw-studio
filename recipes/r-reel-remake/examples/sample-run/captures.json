@@ -1,0 +1,65 @@
+{
+  "receipt_version": 1,
+  "status": "done",
+  "requested": 5,
+  "captured": 5,
+  "warnings": [],
+  "pages": [
+    {
+      "id": "V02",
+      "url": "http://127.0.0.1:8765/repo.html",
+      "file": "saves/captures/v02.png",
+      "width": 2560,
+      "height": 10000,
+      "sha256": "7dc1cf8c162f6b21850f830099758993dbe90885a2ced20cc82eaaf3f3cbf826",
+      "bytes": 682509,
+      "chrome": "Google Chrome 158.0.8127.89",
+      "captured_at": "2026-11-28T16:38:56Z"
+    },
+    {
+      "id": "V03",
+      "url": "http://127.0.0.1:8765/repo.html",
+      "file": "saves/captures/v03.png",
+      "width": 2560,
+      "height": 10000,
+      "sha256": "75537bf6c7c4582a2e1482e766834004c7d80e9d05024630539f7a0474360ee0",
+      "bytes": 674197,
+      "chrome": "Google Chrome 158.0.8127.89",
+      "captured_at": "2026-11-28T16:38:57Z"
+    },
+    {
+      "id": "V04",
+      "url": "http://127.0.0.1:8765/docs.html",
+      "file": "saves/captures/v04.png",
+      "width": 2560,
+      "height": 10000,
+      "sha256": "e26389b8453306d6e0fdf903be9cb83ab9be70b6bbd626097b7782e56171eed2",
+      "bytes": 667972,
+      "chrome": "Google Chrome 158.0.8127.89",
+      "captured_at": "2026-11-28T16:38:58Z"
+    },
+    {
+      "id": "V05",
+      "url": "http://127.0.0.1:8765/docs.html",
+      "file": "saves/captures/v05.png",
+      "width": 2560,
+      "height": 10000,
+      "sha256": "58ebb68cf4148d61857201ca30725569439919a24169472ccc9242f375882e7b",
+      "bytes": 672757,
+      "chrome": "Google Chrome 158.0.8127.89",
+      "captured_at": "2026-11-28T16:38:59Z"
+    },
+    {
+      "id": "V06",
+      "url": "http://127.0.0.1:8765/tagnest.html",
+      "file": "saves/captures/v06.png",
+      "width": 2560,
+      "height": 10000,
+      "sha256": "9ba618507cbb0b9986b31a2b026e0173d4f4181eb47e1796a3a0a23323418150",
+      "bytes": 687516,
+      "chrome": "Google Chrome 158.0.8127.89",
+      "captured_at": "2026-11-28T16:39:00Z"
+    }
+  ],
+  "capture_exit": 0
+}

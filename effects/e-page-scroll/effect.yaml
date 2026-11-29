@@ -1,0 +1,38 @@
+# Catalog entry for CFW Studio (MIT).
+# A standalone effect: it does not use the shared fx package. Two small ffmpeg runs, see scripts/page_scroll.py.
+id: e-page-scroll
+kind: effect
+variation: default
+engine: standalone
+label: "Page scroll"
+summary: "A tall page screenshot scrolls and zooms inside a browser-window card on a paper background, with an optional accent highlight that wipes in."
+
+inputs:
+  - id: page
+    type: image
+    required: true
+    cardinality: one
+    description: A tall page capture (png or jpg) inside the work folder. Any size; it is scaled to the card width.
+  - id: scroll
+    type: json
+    required: true
+    cardinality: one
+    description: duration, from-y and to-y (fractions of the image height) and zoom as START:END, each range-checked. See SKILL.md.
+  - id: layout
+    type: json
+    required: false
+    cardinality: one
+    description: Optional video size, card box (fractions), fps, url text, accent and paper colours, font file, highlight box (fractions of the image).
+
+outputs:
+  - id: clip
+    type: video
+    cardinality: one
+    description: H.264 yuv420p .mp4 at the video size, no audio, written to --out inside the work folder.
+
+needs:
+  tools:
+    - python3
+    - ffmpeg
+    - ffprobe
+  providers: []

@@ -1,0 +1,33 @@
+# Catalog entry for CFW Studio (MIT).
+# A standalone effect: it does not use the shared fx package. One ffmpeg run, see scripts/selected_card.py.
+id: e-selected-card
+kind: effect
+variation: default
+engine: standalone
+label: "Selected card"
+summary: "A clip inside a square card with an accent border and eight selection handles, on paper, with an optional slide-up entrance. Audio is kept."
+
+inputs:
+  - id: clip
+    type: video
+    required: true
+    cardinality: one
+    description: The clip, inside the work folder. Any size and frame rate. Audio is kept.
+  - id: layout
+    type: json
+    required: false
+    cardinality: one
+    description: Optional video size, card box (fractions), colours, handle count, entrance, fit and focus point. Each is range-checked. See SKILL.md.
+
+outputs:
+  - id: card_clip
+    type: video
+    cardinality: one
+    description: The card on paper, written to --out inside the work folder. H.264 .mp4, or ProRes 4444 .mov when --paper none.
+
+needs:
+  tools:
+    - python3
+    - ffmpeg
+    - ffprobe
+  providers: []

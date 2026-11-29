@@ -1,0 +1,141 @@
+{
+  "scorecard_version": 1,
+  "recipe": "r-reel-remake",
+  "kind": "reel",
+  "spec": "acceptance.order.json",
+  "step": "final",
+  "input": "prior/reel.mp4",
+  "input_sha256": "7b75df44397e26bf7ab06fb7150e74609f419d352582443d381604a8313d3704",
+  "input_bytes": 19035526,
+  "tools": {
+    "ffmpeg": "ffmpeg version 8.1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "ffprobe": "ffprobe version 8.1 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "verdict": "PASS_WITH_LOOKS",
+  "counts": {
+    "pass": 10,
+    "fail": 0,
+    "look": 5
+  },
+  "checks": [
+    {
+      "id": "qa_gate.video",
+      "type": "qa_gate",
+      "status": "PASS",
+      "value": "decodable video stream",
+      "detail": ""
+    },
+    {
+      "id": "qa_gate.audio",
+      "type": "qa_gate",
+      "status": "PASS",
+      "value": "audio present",
+      "detail": ""
+    },
+    {
+      "id": "qa_gate.size",
+      "type": "qa_gate",
+      "status": "PASS",
+      "value": "1080x1920",
+      "detail": ""
+    },
+    {
+      "id": "qa_gate.fps",
+      "type": "qa_gate",
+      "status": "PASS",
+      "value": "30.00 fps",
+      "detail": ""
+    },
+    {
+      "id": "qa_gate.duration",
+      "type": "qa_gate",
+      "status": "PASS",
+      "value": "24.43s",
+      "detail": ""
+    },
+    {
+      "id": "qa_gate.loudness",
+      "type": "qa_gate",
+      "status": "PASS",
+      "value": "-14.0 LUFS",
+      "detail": ""
+    },
+    {
+      "id": "qa_gate.cover",
+      "type": "qa_gate",
+      "status": "PASS",
+      "value": "t=0: mean 91, range 198, bright 9.0%",
+      "detail": ""
+    },
+    {
+      "id": "duration_window",
+      "type": "duration_window",
+      "status": "PASS",
+      "value": "24.43s",
+      "detail": ""
+    },
+    {
+      "id": "canvas_1080x1920",
+      "type": "dims",
+      "status": "PASS",
+      "value": "1080x1920",
+      "detail": ""
+    },
+    {
+      "id": "voice_not_silent",
+      "type": "mean_volume",
+      "status": "PASS",
+      "value": "-16.9 dB",
+      "detail": ""
+    },
+    {
+      "id": "presenter_in_split_visuals",
+      "type": "perceptual",
+      "status": "LOOK",
+      "value": "",
+      "detail": "",
+      "question": "(a) The presenter is on screen, sharp and in the card, in every split visual and every full-frame visual. A reel with no presenter answers yes only when no presenter card or shot appears at all."
+    },
+    {
+      "id": "page_cards_readable",
+      "type": "perceptual",
+      "status": "LOOK",
+      "value": "",
+      "detail": "",
+      "question": "(b) Every page card shows a real, sharp part of its page that matches what the caption says, not an error page, a login wall or a blank area."
+    },
+    {
+      "id": "captions_clear_of_face",
+      "type": "perceptual",
+      "status": "LOOK",
+      "value": "",
+      "detail": "",
+      "question": "(c) Captions are readable, follow the spoken words, put the pill on the stressed word, and never cover the face."
+    },
+    {
+      "id": "nothing_of_the_reference",
+      "type": "perceptual",
+      "status": "LOOK",
+      "value": "",
+      "detail": "",
+      "question": "(d) Nothing in the picture or the words matches the reference reel. The topic, the pages, the voice and the presenter are ours."
+    },
+    {
+      "id": "cover_frame_clean",
+      "type": "perceptual",
+      "status": "LOOK",
+      "value": "",
+      "detail": "",
+      "question": "(e) Frame 0 is a clean cover: not black, not a half-drawn caption."
+    }
+  ],
+  "frames": [
+    "work/scorecard-frames/frame-00.png",
+    "work/scorecard-frames/frame-05.png",
+    "work/scorecard-frames/frame-20.png",
+    "work/scorecard-frames/frame-40.png",
+    "work/scorecard-frames/frame-60.png",
+    "work/scorecard-frames/frame-80.png",
+    "work/scorecard-frames/frame-95.png"
+  ]
+}

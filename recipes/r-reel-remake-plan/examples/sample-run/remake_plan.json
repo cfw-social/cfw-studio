@@ -1,0 +1,362 @@
+{
+  "plan_version": 1,
+  "mirrors": {
+    "breakdown_shot_count": 19,
+    "breakdown_duration_s": 45.6
+  },
+  "duration_s": 45.6,
+  "presenter": "yes",
+  "visuals": [
+    {
+      "id": "V01",
+      "start_s": 0.0,
+      "end_s": 4.33,
+      "mirrors_beat": "hook",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 1.0,
+          "words": [
+            "free",
+            "effects"
+          ],
+          "pill": "free"
+        }
+      ]
+    },
+    {
+      "id": "V02",
+      "start_s": 4.33,
+      "end_s": 7.37,
+      "mirrors_beat": "hook",
+      "shot_type": "media_only",
+      "media_source": "graphic_card",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 5.2,
+          "words": [
+            "your",
+            "bot"
+          ],
+          "pill": "bot"
+        }
+      ]
+    },
+    {
+      "id": "V03",
+      "start_s": 7.37,
+      "end_s": 9.9,
+      "mirrors_beat": "hook",
+      "shot_type": "fullframe_presenter",
+      "media_source": "own_footage",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 8.0,
+          "words": [
+            "costs",
+            "nothing"
+          ],
+          "pill": "nothing"
+        }
+      ]
+    },
+    {
+      "id": "V04",
+      "start_s": 9.9,
+      "end_s": 10.87,
+      "mirrors_beat": "hook",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 10.0,
+          "words": [
+            "five",
+            "free"
+          ],
+          "pill": "five"
+        }
+      ]
+    },
+    {
+      "id": "V05",
+      "start_s": 10.87,
+      "end_s": 12.53,
+      "mirrors_beat": "item_1",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-stamp",
+      "label": {
+        "ordinal": "One",
+        "name_words": 2
+      },
+      "caption_cues": []
+    },
+    {
+      "id": "V06",
+      "start_s": 12.53,
+      "end_s": 15.47,
+      "mirrors_beat": "item_1",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 13.0,
+          "words": [
+            "heavy",
+            "title"
+          ],
+          "pill": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "V07",
+      "start_s": 15.47,
+      "end_s": 17.87,
+      "mirrors_beat": "item_1",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-stamp",
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 16.0,
+          "words": [
+            "bold",
+            "claim"
+          ],
+          "pill": "bold"
+        }
+      ]
+    },
+    {
+      "id": "V08",
+      "start_s": 17.87,
+      "end_s": 19.3,
+      "mirrors_beat": "item_2",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-pullback",
+      "label": {
+        "ordinal": "Two",
+        "name_words": 2
+      },
+      "caption_cues": []
+    },
+    {
+      "id": "V09",
+      "start_s": 19.3,
+      "end_s": 21.93,
+      "mirrors_beat": "item_2",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 19.8,
+          "words": [
+            "clip",
+            "shrinks"
+          ],
+          "pill": "shrinks"
+        }
+      ]
+    },
+    {
+      "id": "V10",
+      "start_s": 21.93,
+      "end_s": 23.83,
+      "mirrors_beat": "item_2",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-pullback",
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 22.4,
+          "words": [
+            "post",
+            "feed"
+          ],
+          "pill": "feed"
+        }
+      ]
+    },
+    {
+      "id": "V11",
+      "start_s": 23.83,
+      "end_s": 24.97,
+      "mirrors_beat": "item_3",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-countdown-behind",
+      "label": {
+        "ordinal": "Three",
+        "name_words": 2
+      },
+      "caption_cues": []
+    },
+    {
+      "id": "V12",
+      "start_s": 24.97,
+      "end_s": 27.67,
+      "mirrors_beat": "item_3",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 25.4,
+          "words": [
+            "flip",
+            "clock"
+          ],
+          "pill": "clock"
+        }
+      ]
+    },
+    {
+      "id": "V13",
+      "start_s": 27.67,
+      "end_s": 30.43,
+      "mirrors_beat": "item_3",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-countdown-behind",
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 28.2,
+          "words": [
+            "every",
+            "second"
+          ],
+          "pill": "second"
+        }
+      ]
+    },
+    {
+      "id": "V14",
+      "start_s": 30.43,
+      "end_s": 31.6,
+      "mirrors_beat": "item_4",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-scribble-outline",
+      "label": {
+        "ordinal": "Four",
+        "name_words": 2
+      },
+      "caption_cues": []
+    },
+    {
+      "id": "V15",
+      "start_s": 31.6,
+      "end_s": 33.57,
+      "mirrors_beat": "item_4",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 32.0,
+          "words": [
+            "loose",
+            "pen"
+          ],
+          "pill": "pen"
+        }
+      ]
+    },
+    {
+      "id": "V16",
+      "start_s": 33.57,
+      "end_s": 35.67,
+      "mirrors_beat": "item_4",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-scribble-outline",
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 34.0,
+          "words": [
+            "draws",
+            "itself"
+          ],
+          "pill": "draws"
+        }
+      ]
+    },
+    {
+      "id": "V17",
+      "start_s": 35.67,
+      "end_s": 37.77,
+      "mirrors_beat": "item_5",
+      "shot_type": "media_only",
+      "media_source": "effect_sample",
+      "effect": "e-glass-card",
+      "label": {
+        "ordinal": "Five",
+        "name_words": 2
+      },
+      "caption_cues": []
+    },
+    {
+      "id": "V18",
+      "start_s": 37.77,
+      "end_s": 40.7,
+      "mirrors_beat": "item_5",
+      "shot_type": "split_presenter_media",
+      "media_source": "screen_capture",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 38.2,
+          "words": [
+            "frosted",
+            "note"
+          ],
+          "pill": "note"
+        }
+      ]
+    },
+    {
+      "id": "V19",
+      "start_s": 40.7,
+      "end_s": 45.6,
+      "mirrors_beat": "close",
+      "shot_type": "fullframe_presenter",
+      "media_source": "own_footage",
+      "effect": null,
+      "label": null,
+      "caption_cues": [
+        {
+          "t": 41.5,
+          "words": [
+            "link",
+            "in",
+            "bio"
+          ],
+          "pill": "link"
+        }
+      ]
+    }
+  ]
+}

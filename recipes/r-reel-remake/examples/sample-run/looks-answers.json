@@ -1,0 +1,22 @@
+{
+ "presenter_in_split_visuals": {
+  "answer": "yes",
+  "note": "the mannequin is inside the card of every split visual"
+ },
+ "page_cards_readable": {
+  "answer": "yes",
+  "note": "headings and the code lines are sharp; paragraph text is small at phone size"
+ },
+ "captions_clear_of_face": {
+  "answer": "yes",
+  "note": "captions sit below the figure's head in every frame looked at"
+ },
+ "nothing_of_the_reference": {
+  "answer": "yes",
+  "note": "the reference was flat colour blocks; none of it is in the reel"
+ },
+ "cover_frame_clean": {
+  "answer": "yes",
+  "note": "frame 0 is the full-frame figure with no caption cut in half"
+ }
+}

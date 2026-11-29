@@ -19,7 +19,7 @@ Dependencies below are installed from PyPI or downloaded separately. They keep t
 
 ## Checked-in effects
 
-Twenty-four subject-aware effects, plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. That makes 28 `fx` effects, plus one standalone effect below: 29 `e-*` folders.
+Twenty-four subject-aware effects, plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. That makes 28 `fx` effects. There are also three standalone effects, listed below: `e-camera-motion`, and the two newest, `e-page-scroll` and `e-selected-card`. That is 31 `e-*` folders in all.
 
 | Effect | `fx` name | Layer | What it does | Sample |
 | --- | --- | --- | --- | --- |
@@ -61,6 +61,8 @@ These do not use the `fx` package. Each has its own script, declared in its `eff
 | Effect | Layer | What it does | Sample |
 | --- | --- | --- | --- |
 | [e-camera-motion](e-camera-motion/) | full frame | One-command camera moves with ffmpeg: push in, pull out, pans, slow drift, tilt, orbit, sway, or a floating card. | [camera_motion.mp4](examples/samples/camera_motion.mp4) |
+| [e-page-scroll](e-page-scroll/) | full frame | A tall page screenshot scrolls and zooms in a browser-window card on paper, with an optional highlight that wipes in. | [page_scroll.mp4](examples/samples/page_scroll.mp4) |
+| [e-selected-card](e-selected-card/) | full frame | A clip in a square card with an accent border and eight handles, optional slide-up entrance, audio kept. | [selected_card.mp4](examples/samples/selected_card.mp4) |
 
 The compositing order inside `fx` is:
 
