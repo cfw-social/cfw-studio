@@ -1,0 +1,147 @@
+"""Brand palettes map onto fx roles. Effects draw from those roles."""
+import os, re
+import numpy as np
+import cv2
+import pytest
+import fx
+from fx.compose import f32
+
+BRAND_HEXES = ("0F172A", "F97316", "F1F5F9")
+BRAND = {"bg": "#102030", "fg": "#F4F1EA", "accent": "#E24A3B"}
+NEW_EFFECTS = (
+    "effects/fx/effects/checklist.py",
+    "effects/fx/effects/command_window.py",
+    "effects/fx/effects/editor_timeline.py",
+    "effects/fx/effects/glass_widgets.py",
+    "effects/fx/effects/match_cut.py",
+    "effects/fx/effects/toggles.py",
+)
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def synth(W=270, H=480):
+    yy, xx = np.mgrid[0:H, 0:W]
+    frame = np.dstack([(xx / W * 255), (yy / H * 255), np.full_like(xx, 120)]).astype(np.uint8)
+    mask = np.zeros((H, W), np.float32)
+    cv2.ellipse(mask, (W // 2, H // 2), (60, 130), 0, 0, 360, 1.0, -1)
+    return f32(frame), cv2.GaussianBlur(mask, (0, 0), 2)
+
+
+def frame(name, palette, params=None, t=0.5):
+    F, M = synth()
+    params = {} if params is None else params
+    if name == "redact":
+        params = {"rects": [[0, 0, 0.5, 0.2]]}
+    return fx.apply_frame(name, F, F, M, t=t, dur=2.0, i=1, fps=30, palette=fx.load_palette(palette), params=params, state={})
+
+
+def test_navy_amber_stays_the_default():
+    assert fx.DEFAULT_PRESET == "navy-amber"
+    assert fx.color(fx.load_palette(), "accent") == (253, 161, 7)
+    assert fx.color(fx.load_palette("navy-amber"), "text") == (253, 253, 252)
+    assert fx.color(fx.load_palette("neutral-mono"), "text") == (255, 255, 255)
+    assert fx.color(fx.load_palette({"roles": {"accent": "#112233"}}), "accent") == (17, 34, 51)
+
+
+def test_explicit_roles_win_over_a_brand_key():
+    pal = fx.load_palette({"roles": {"accent": "#112233"}, "accent": "#ABCDEF", "bg": "#010203"})
+    assert fx.color(pal, "accent") == (17, 34, 51)
+    assert fx.color(pal, "bg") == (1, 2, 3)
+
+
+def test_bg_fg_accent_maps_onto_roles_and_fills_the_rest_from_navy_amber():
+    pal = fx.load_palette(BRAND)
+    assert fx.color(pal, "bg") == (16, 32, 48)
+    assert fx.color(pal, "panel") == (16, 32, 48)
+    assert fx.color(pal, "text") == (244, 241, 234)
+    assert fx.color(pal, "paper") == (244, 241, 234)
+    assert fx.color(pal, "accent") == (226, 74, 59)
+    assert fx.color(pal, "punch") == fx.color(pal, "accent")
+    assert fx.color(pal, "glow") == fx.color(pal, "accent")
+    assert fx.color(pal, "highlight") == fx.color(pal, "accent")
+    assert fx.color(pal, "hot") == (244, 76, 45)  # navy-amber, not the brand accent
+
+
+def test_primary_is_not_text():
+    pal = fx.load_palette({"primary": "#F97316"})
+    assert fx.color(pal, "accent") == (249, 115, 22)
+    assert fx.color(pal, "punch") == (249, 115, 22)
+    assert fx.color(pal, "text") == (253, 253, 252)
+    assert fx.color(pal, "bg") == (12, 24, 66)
+    social = fx.load_palette({"primary": "#111111", "secondary": "#F4F4F4", "accent": "#3B82F6"})
+    assert fx.color(social, "text") == (253, 253, 252)
+    assert fx.color(social, "accent") == (59, 130, 246)
+    assert fx.color(social, "secondary") == (244, 244, 244)
+
+
+def test_captions_v2_primary_stays_text():
+    pal = fx.load_palette({"primary": "#FDFDFC", "punch": "#010203", "outline": "#040506"})
+    assert fx.color(pal, "text") == (253, 253, 252)
+    assert fx.color(pal, "punch") == (1, 2, 3)
+    assert fx.color(pal, "outline") == (4, 5, 6)
+    assert fx.color(pal, "accent") == (253, 161, 7)
+
+
+def test_light_background_keeps_readable_text():
+    pal = fx.load_palette({"bg": "#F4F4F4", "accent": "#3B82F6"})
+    assert fx.color(pal, "bg") == (244, 244, 244)
+    assert fx.color(pal, "text") == (12, 24, 66)
+
+
+def test_both_presets_define_the_same_roles():
+    import json
+    navy = json.load(open(os.path.join(ROOT, "effects", "presets", "navy-amber.json")))
+    mono = json.load(open(os.path.join(ROOT, "effects", "presets", "neutral-mono.json")))
+    assert set(navy["roles"]) == set(mono["roles"]) == set(fx.DEFAULT_PALETTE["roles"])
+    for name in ("navy-amber", "neutral-mono"):
+        pal = fx.load_palette(name)
+        for role in navy["roles"]:
+            fx.color(pal, role)
+
+
+@pytest.mark.parametrize("palette", [None, "neutral-mono", BRAND])
+@pytest.mark.parametrize("name", sorted(fx.list_effects()))
+def test_each_effect_renders_on_navy_neutral_and_a_brand_palette(name, palette):
+    out = frame(name, palette)
+    F, _ = synth()
+    assert out.shape == F.shape and np.isfinite(out).all()
+
+
+@pytest.mark.parametrize("name", ["checklist", "toggles", "match_cut", "editor_timeline", "glass_widgets", "command_window", "backdrop_words", "spotlight"])
+def test_brand_palette_changes_the_drawn_colours(name):
+    params = {"word": "LIT", "beam": False, "sparkles": 0} if name == "spotlight" else {}
+    a = frame(name, None, params)
+    b = frame(name, BRAND, params)
+    assert np.abs(a - b).mean() > 1e-4
+
+
+def test_effects_do_not_hardcode_a_brand_hex():
+    roots = [os.path.join(ROOT, "effects", "fx", "effects")]
+    effects = os.path.join(ROOT, "effects")
+    roots += [os.path.join(effects, name) for name in os.listdir(effects) if name.startswith("e-")]
+    bad = []
+    for root in roots:
+        for dirpath, _dirs, files in os.walk(root):
+            for fn in files:
+                if not fn.endswith((".py", ".md", ".yaml", ".json")):
+                    continue
+                path = os.path.join(dirpath, fn)
+                text = open(path, encoding="utf-8").read().upper()
+                for hx in BRAND_HEXES:
+                    if hx in text:
+                        bad.append("%s has #%s" % (os.path.relpath(path, ROOT), hx))
+    assert bad == []
+
+
+def test_new_effects_have_no_hex_literals():
+    for rel in NEW_EFFECTS:
+        text = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        assert re.search(r"#[0-9A-Fa-f]{3,8}\b", text) is None, rel
+
+
+def test_match_cut_label_says_magazine():
+    yaml = open(os.path.join(ROOT, "effects", "e-match-cut", "effect.yaml"), encoding="utf-8").read()
+    skill = open(os.path.join(ROOT, "effects", "e-match-cut", "SKILL.md"), encoding="utf-8").read().lower()
+    assert 'label: "Magazine (match cut)"' in yaml
+    assert "locked" not in yaml.lower()
+    assert "magazine" in skill

@@ -4,31 +4,58 @@
 Orders carry palettes in more than one shape: {bg, fg, accent} or Social's
 {primary, secondary, accent}. Left to guesswork, a step could paint every card in the
 brand's near-black ink (#111111): the frames then sit under the gate's luma floor and the
-captions vanish into the card. This picks the same colours every time:
+captions vanish into the card. Colour names are converted by the shared fx helper
+(effects/fx/palette.py, standard library only) and missing colours fall back to the
+navy-amber preset, not to one brand's slate and orange. This picks the same colours every time:
 
-  ACCENT  palette.accent, else #F97316
+  ACCENT  the shared conversion (accent, or primary when accent is absent), else navy-amber accent
   BG      the card canvas: palette.bg/background/canvas/surface, else the lightest other palette
-          colour when it is light (luma >= 160), else the darkest one, else #0F172A.
+          colour when it is light (luma >= 160), else the darkest one, else navy-amber bg.
           A canvas darker than luma 20 is lifted to luma 24 (frames must clear the floor of 16
           after the grade).
   FG      ink on the canvas: palette.fg/text/foreground/ink, else the other palette colour with the
-          most contrast to BG; when that contrast is under 100 luma: #111111 on light, #F1F5F9 on dark.
+          most contrast to BG; when that contrast is under 100 luma: #111111 on light, navy-amber
+          text on dark.
   BAND    the caption band every card paints at y 1392-1920: BG when BG is dark, else FG when FG
           is dark (luma <= 60), else #111111.
-  CAP_FG  caption text over BAND: the lightest of BG/FG, at least luma 200 (else #F1F5F9).
+  CAP_FG  caption text over BAND: the lightest of BG/FG, at least luma 200 (else navy-amber text).
 
   brand_palette.py --brief brief.json [--out work/palette.json]   -> prints the palette as JSON
   (also importable: brand_palette.resolve(palette_dict) returns the same dict)
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
 import sys
 
 HEX = re.compile(r"^#?([0-9A-Fa-f]{6})$")
-DEFAULT_BG, DEFAULT_FG, DEFAULT_ACCENT = "#0F172A", "#F1F5F9", "#F97316"
-LIGHT_INK, DARK_INK = "#111111", "#F1F5F9"
+LIGHT_INK = "#111111"
+_FX = None
+
+
+def _fx_palette():
+    """Load effects/fx/palette.py without importing the rest of fx."""
+    global _FX
+    if _FX is None:
+        path = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                            "..", "..", "..", "effects", "fx", "palette.py"))
+        spec = importlib.util.spec_from_file_location("cfw_fx_palette", path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("brand_palette.py: shared palette converter not found")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _FX = mod
+    return _FX
+
+
+def _navy(role):
+    mod = _fx_palette()
+    return mod.role_hex(mod.load_palette(None), role)
+
+
+DEFAULT_BG, DEFAULT_FG, DEFAULT_ACCENT = _navy("bg"), _navy("text"), _navy("accent")
 
 
 def norm(v):
@@ -65,9 +92,10 @@ def first(p, keys):
 def resolve(palette):
     p = palette if isinstance(palette, dict) else {}
     notes = []
-    accent = first(p, ("accent", "highlight")) or DEFAULT_ACCENT
-    bg = first(p, ("bg", "background", "canvas", "surface"))
-    fg = first(p, ("fg", "text", "foreground", "ink"))
+    roles = _fx_palette().brand_to_roles(p)
+    accent = norm(roles.get("accent")) or DEFAULT_ACCENT
+    bg = norm(roles.get("bg")) or first(p, ("bg", "background", "canvas", "surface"))
+    fg = norm(roles.get("text")) or first(p, ("fg", "text", "foreground", "ink"))
     others = []
     for k, v in p.items():
         h = norm(v)
@@ -92,7 +120,7 @@ def resolve(palette):
         cands = [h for h in others if h != bg]
         fg = max(cands, key=lambda h: abs(luma(h) - luma(bg))) if cands else None
         if not fg or abs(luma(fg) - luma(bg)) < 100:
-            fg = LIGHT_INK if luma(bg) >= 128 else DARK_INK
+            fg = LIGHT_INK if luma(bg) >= 128 else DEFAULT_FG
     if luma(bg) <= 60:
         band = bg
     elif luma(fg) <= 60:
@@ -101,7 +129,7 @@ def resolve(palette):
         band = LIGHT_INK
     cap = max((bg, fg), key=luma)
     if luma(cap) < 200:
-        cap = DARK_INK
+        cap = DEFAULT_FG
     return {"BG": bg, "FG": fg, "ACCENT": accent, "BAND": band, "CAP_FG": cap, "notes": notes}
 
 
