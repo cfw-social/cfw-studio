@@ -24,6 +24,12 @@ P = {  # sample params per effect (defaults otherwise)
     "redact": {"rects": [[0.6, 0.12, 0.35, 0.12]], "mode": "pixelate"},
     "label": {"text": "LABEL", "index": 1},
     "editor_timeline": {"headline": "Cut in code", "headline_accent": "code"},
+    "progress_list": {"items": ["/plan", "/record", "/cut", "/caption", "/post"], "steps": [0.2, 0.8, 1.4, 2.0], "title": "Steps", "subtitle": "one at a time"},
+    "clone_wall": {"word": "24", "word_y": 0.62},
+    "app_card": {"owner": "my-team", "name": "launch-plan", "button": "Open", "tagline": "Everything for the launch in one place.", "zoom_at": 1.4},
+    "comment_sheet": {"comments": [{"user": "sam", "text": "Love this!"}], "comment": "Thank you!", "type_at": 0.5, "type_dur": 0.9},
+    "studio_split": {"tabs": ["Clips", "Sound", "Captions"], "click_at": 1.2},
+    "follow_button": {"tap_at": 1.2},
     "command_window": {"name": "punch", "type_at": 0.3, "type_dur": 1.0, "done": ["glass-cards"], "ui_scale": 1.3},
 }
 SKIP = {"grid_collage"}
@@ -40,7 +46,7 @@ for n in names:
 if not sys.argv[1:]:
     allc = [{"src": os.path.join(OUT, n + ".mp4"), "dur": 2.5} for n in names]
     r = {"out": os.path.join(tmpd, "_grid.mp4"), "size": [1080, 1920], "fps": 30, "palette": "neutral-mono", "seg": seg,
-         "segments": [{"src": CLIP, "dur": 3.0, "effects": [{"name": "grid_collage", "params": {"clips": allc, "cols": 6, "rows": 6, "title": "fx samples", "labels": names}}]}]}
+         "segments": [{"src": CLIP, "dur": 3.0, "effects": [{"name": "grid_collage", "params": {"clips": allc, "cols": 7, "rows": 6, "title": "fx samples", "labels": names}}]}]}
     fx.run_recipe(r, log=lambda *a, **k: None)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", r["out"], "-vf", "scale=540:960", "-c:v", "libx264", "-crf", "28", "-pix_fmt", "yuv420p",
                     "-an", "-movflags", "+faststart", os.path.join(OUT, "_grid.mp4")], check=True)

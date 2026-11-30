@@ -19,14 +19,14 @@ Dependencies below are installed from PyPI or downloaded separately. They keep t
 
 ## Checked-in effects
 
-Twenty-four subject-aware effects, six UI overlays (`glass_widgets`, `checklist`, `editor_timeline`, `match_cut`, `toggles`, `command_window`), plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. That makes 34 `fx` effects. There are also three standalone effects, listed below: `e-camera-motion`, and the two newest, `e-page-scroll` and `e-selected-card`. That is 37 `e-*` folders in all.
+Twenty-five subject-aware effects (including `clone_wall`), eleven UI overlays (`glass_widgets`, `checklist`, `editor_timeline`, `match_cut`, `toggles`, `command_window`, `progress_list`, `app_card`, `comment_sheet`, `studio_split`, `follow_button`), plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. That makes 40 `fx` effects. There are also three standalone effects, listed below: `e-camera-motion`, and the two newest, `e-page-scroll` and `e-selected-card`. That is 43 `e-*` folders in all.
 
 | Effect | `fx` name | Layer | What it does | Sample |
 | --- | --- | --- | --- | --- |
 | [e-vertigo](e-vertigo/) | `vertigo` | background | Dolly-zoom: the background zooms around a locked subject, with a radial streak and a vignette. | [vertigo.mp4](examples/samples/vertigo.mp4) |
 | [e-paper-cut](e-paper-cut/) | `paper_cut` | background + cutout | Torn-edge paper sticker, drop shadow, procedural paper background. | [paper_cut.mp4](examples/samples/paper_cut.mp4) |
 | [e-spotlight](e-spotlight/) | `spotlight` | background + foreground | Dimmed background, light pool, rim glow, beam, and sparkles. | [spotlight.mp4](examples/samples/spotlight.mp4) |
-| [e-backdrop-words](e-backdrop-words/) | `backdrop_words` | behind subject | Giant timed words behind the subject, with a punch-in. | [backdrop_words.mp4](examples/samples/backdrop_words.mp4) |
+| [e-backdrop-words](e-backdrop-words/) | `backdrop_words` | behind subject | Giant timed words behind the subject, with a punch-in; optional neon `glow`. | [backdrop_words.mp4](examples/samples/backdrop_words.mp4) |
 | [e-scribble-outline](e-scribble-outline/) | `scribble_outline` | foreground | Boiling hand-drawn contour around the subject. | [scribble_outline.mp4](examples/samples/scribble_outline.mp4) |
 | [e-countdown-behind](e-countdown-behind/) | `countdown_behind` | behind subject | Flip-clock or plain digits counting behind the subject. | [countdown_behind.mp4](examples/samples/countdown_behind.mp4) |
 | [e-glass-card](e-glass-card/) | `glass_card` | foreground or behind | Frosted note card that slides in and out. | [glass_card.mp4](examples/samples/glass_card.mp4) |
@@ -57,6 +57,12 @@ Twenty-four subject-aware effects, six UI overlays (`glass_widgets`, `checklist`
 | [e-match-cut](e-match-cut/) | `match_cut` | full frame | Fast cuts between generated page layouts; one boxed word stays locked in place. | [match_cut.mp4](examples/samples/match_cut.mp4) |
 | [e-toggles](e-toggles/) | `toggles` | foreground | Generic settings card under the chin; switches flip on one by one. | [toggles.mp4](examples/samples/toggles.mp4) |
 | [e-command-window](e-command-window/) | `command_window` | full frame | Generic app window: a slash command types out, enter, hard cut to the clip. | [command_window.mp4](examples/samples/command_window.mp4) |
+| [e-progress-list](e-progress-list/) | `progress_list` | foreground | Side list of every step: current row bold, earlier rows tick, badge counts up, plus a step pill. | [progress_list.mp4](examples/samples/progress_list.mp4) |
+| [e-clone-wall](e-clone-wall/) | `clone_wall` | background | Wall of small playing tiles behind the cut-out subject, dimmed with a vignette; optional glowing word. | [clone_wall.mp4](examples/samples/clone_wall.mp4) |
+| [e-app-card](e-app-card/) | `app_card` | foreground | Generic dark app-screen card drops in, then pushes in while a marker sweeps one phrase. | [app_card.mp4](examples/samples/app_card.mp4) |
+| [e-comment-sheet](e-comment-sheet/) | `comment_sheet` | foreground | Dark comments sheet with drawn reactions; a reply types out and posts. | [comment_sheet.mp4](examples/samples/comment_sheet.mp4) |
+| [e-studio-split](e-studio-split/) | `studio_split` | full frame | Generic editing-app window on the top half (clip in the preview, sound list, cursor click); speaker on the bottom. | [studio_split.mp4](examples/samples/studio_split.mp4) |
+| [e-follow-button](e-follow-button/) | `follow_button` | foreground | Pill button pops in, tap ripple, label flips Follow to Following. | [follow_button.mp4](examples/samples/follow_button.mp4) |
 
 `orbit`, `phone_fan`, `profile_wall`, and `grid_collage` take `clips` (paths or `{"src", "in", "dur"}`). With no clips they use delayed copies of the current clip. Chat, phone, feed, camera, and tier-board chrome are generic drawings.
 

@@ -62,7 +62,7 @@ def render(text, fname="nunito", size=100, fill=(255, 255, 255), stroke=0, strok
     f = font(fname, size); pad = pad if pad is not None else stroke + 8
     d0 = ImageDraw.Draw(Image.new("L", (1, 1)))
     bb = d0.multiline_textbbox((0, 0), text, font=f, stroke_width=stroke, align=align, spacing=int(size * spacing))
-    w, h = bb[2] - bb[0] + 2 * pad, bb[3] - bb[1] + 2 * pad
+    w, h = int(round(bb[2] - bb[0] + 2 * pad)), int(round(bb[3] - bb[1] + 2 * pad))  # newer Pillow can return float boxes for multi-line text
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(im).multiline_text((pad - bb[0], pad - bb[1]), text, font=f, fill=tuple(fill) + (255,), stroke_width=stroke,
                                       stroke_fill=tuple(stroke_fill) + (255,), align=align, spacing=int(size * spacing))
