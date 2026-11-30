@@ -5,8 +5,8 @@ id: e-match-cut
 kind: effect
 variation: default
 fx_name: match_cut
-label: "Match cut (locked word)"
-summary: "Fast hard cuts between editorial page layouts while one boxed word stays locked in the same screen position, then the clip returns with the word held."
+label: "Magazine (match cut)"
+summary: "Magazine pages cut under one word that stays in the same place, then the clip returns with the word held."
 
 inputs:
   - id: clip

@@ -7,30 +7,30 @@ from . import _ui as U
 
 # Generic, made-up editorial pages (no real publication). Each page is drawn procedurally; photo slots show the clip.
 _PAGES = [
-    {"bg": "#F4EFE6", "fg": "#111111", "accent": "#B91C1C", "font": "fraunces", "masthead": "The Morning Draft",
+    {"bg": "paper", "fg": "ink", "accent": "hot", "font": "fraunces", "masthead": "The Morning Draft",
      "rule": "IDEAS · VIDEO · TOOLS · NOTES", "kicker": "VIDEO", "headline": "One clip, many looks", "right": "by command",
      "body": "A short talking take gets a new look from one typed line.", "photos": "right"},
-    {"bg": "#0B0F14", "fg": "#C9F7C5", "accent": "#8BA3B8", "font": "mono",
-     "lines": ["$ render clip.mp4", "> look: match-cut", "> lock word: on", "done"], "left": "keep", "right": "locked",
-     "body": "// every page changes. the word does not.", "photos": "none", "side_color": "#FFFFFF"},
-    {"bg": "#E11D2E", "fg": "#FFFFFF", "accent": "#FFFFFF", "font": "antonio", "masthead": "FIELD NOTES",
+    {"bg": "bg", "fg": "text", "accent": "secondary", "font": "mono",
+     "lines": ["$ render clip.mp4", "> look: magazine", "> word: held", "done"], "left": "keep", "right": "still",
+     "body": "// every page changes. the word does not.", "photos": "none", "side_color": "paper"},
+    {"bg": "hot", "fg": "paper", "accent": "paper", "font": "antonio", "masthead": "FIELD NOTES",
      "kicker": "ISSUE 01 · SMALL TOOLS", "headline": "SAME TAKE.", "right": "MODE", "photos": "grid4"},
-    {"bg": "#FFFFFF", "fg": "#111111", "accent": "#666666", "font": "fraunces", "masthead": "Margins",
+    {"bg": "paper", "fg": "ink", "accent": "muted", "font": "fraunces", "masthead": "Margins",
      "kicker": "Short essays on making small things", "headline": "On one take and the", "right": "of tiny tools",
      "photos": "wide", "photo_bw": True},
-    {"bg": "#1E1B4B", "fg": "#FFFFFF", "accent": "#C4B5FD", "font": "nunito", "masthead": "Signal", "logo": "#A78BFA",
+    {"bg": "secondary", "fg": "paper", "accent": "glow", "font": "nunito", "masthead": "Signal", "logo": "note",
      "kicker": "AI · VIDEO", "headline": "Edits you can type, not drag.", "left": "Built for",
      "body": "One upload. One command. A fresh look each time.", "photos": "none"},
-    {"bg": "#0EA5E9", "fg": "#FFFFFF", "accent": "#0B1B2B", "font": "antonio", "masthead": "THE WEEKLY LOOP",
-     "headline": "EDIT LESS.", "right": "MORE.", "photos": "two", "side_color": "#0B1B2B", "headline_color": "#0B1B2B"},
+    {"bg": "accent", "fg": "ink", "accent": "ink", "font": "antonio", "masthead": "THE WEEKLY LOOP",
+     "headline": "EDIT LESS.", "right": "MORE.", "photos": "two", "side_color": "ink", "headline_color": "ink"},
 ]
 
 @register("match_cut", defaults=dict(word="FOCUS", pages=None, cut=0.38, burst=None, box=[0.5, 0.44], box_w=0.34, box_h=0.11,
-                                     box_color="#FFE14D", word_color="#111111", word_font="antonio", box_shadow=True,
+                                     box_color="highlight", word_color="ink", word_font="antonio", box_shadow=True,
                                      photo_focus=[0.5, 0.25], hold_clip=True))
 def match_cut(ctx, p):
-    """Fast hard cuts between full-frame editorial page layouts while one boxed word stays locked in exactly the same
-    screen position (a match cut on the word). Each page's own text sits left / right of the box so the word reads
+    """Fast hard cuts between full-frame magazine page layouts while one boxed word stays in exactly the same
+    screen position (a magazine match cut on the word). Each page's own text sits left / right of the box so the word reads
     as part of every page. After `burst` seconds (default: effect length - 1 s) the clip returns with the word still
     held. Photo slots on the pages show the current clip. pages: list of page dicts (see _PAGES in the source for keys:
     bg, fg, accent, font, masthead, rule, kicker, headline, left, right, body, lines, photos none|right|wide|grid4|two,
@@ -61,15 +61,15 @@ def match_cut(ctx, p):
         U.put(b, U.text(p["word"], p["word_font"], size, U.c255(pal, p["word_color"])), bw / 2, bh / 2, anchor="cm")
         st[key] = b
     if p["box_shadow"]:
-        U.put(out, U.panel(bw, bh, 0, (0, 0, 0), 0.25), bx, by + 6 * u)
+        U.put(out, U.panel(bw, bh, 0, U.rgb(pal, "ink"), 0.25), bx, by + 6 * u)
     U.put(out, st[key], bx, by)
     return out
 
 def _page(pg, W, H, u, bx, by, bw, bh, pal):
-    c = np.zeros((H, W, 4), np.float32); c[..., :3] = U.rgb(pal, pg.get("bg", "#FFFFFF")); c[..., 3] = 1
-    fg = U.c255(pal, pg.get("fg", "#111111")); ac = U.c255(pal, pg.get("accent", pg.get("fg", "#111111")))
-    hc = U.c255(pal, pg.get("headline_color", pg.get("fg", "#111111")))
-    sc = U.c255(pal, pg.get("side_color", pg.get("fg", "#111111")))
+    c = np.zeros((H, W, 4), np.float32); c[..., :3] = U.rgb(pal, pg.get("bg", "paper")); c[..., 3] = 1
+    fg = U.c255(pal, pg.get("fg", "ink")); ac = U.c255(pal, pg.get("accent", pg.get("fg", "ink")))
+    hc = U.c255(pal, pg.get("headline_color", pg.get("fg", "ink")))
+    sc = U.c255(pal, pg.get("side_color", pg.get("fg", "ink")))
     font = pg.get("font", "fraunces"); m = 60 * u; y = 0.035 * H
     top_limit = by - 30 * u
     if pg.get("masthead"):

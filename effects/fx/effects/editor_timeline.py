@@ -4,15 +4,15 @@ from ..anim import ease, clamp
 from . import _ui as U
 
 _TRACKS = [
-    {"label": "V1", "kind": "clips", "clips": [[0.0, 0.22, "hook", "#7C3AED"], [0.22, 0.30, "talking", "#2563EB"], [0.52, 0.25, "b-roll", "#0EA5E9"], [0.77, 0.23, "end card", "#475569"]]},
+    {"label": "V1", "kind": "clips", "clips": [[0.0, 0.22, "hook", "track1"], [0.22, 0.30, "talking", "track2"], [0.52, 0.25, "b-roll", "track3"], [0.77, 0.23, "end card", "track4"]]},
     {"label": "TEXT", "kind": "chips", "chips": ["ONE", "TAKE", "SEVEN", "LOOKS", "CODE", "CUT", "DONE"]},
-    {"label": "COLOR", "kind": "clips", "clips": [[0.0, 0.5, "warm base", "#B45309"], [0.5, 0.5, "soft contrast", "#92400E"]]},
-    {"label": "AUDIO", "kind": "wave", "color": "#22C55E"},
+    {"label": "COLOR", "kind": "clips", "clips": [[0.0, 0.5, "warm base", "hot"], [0.5, 0.5, "soft contrast", "accent"]]},
+    {"label": "AUDIO", "kind": "wave", "color": "ok"},
     {"label": "EXPORT", "kind": "progress"},
 ]
 
 @register("editor_timeline", defaults=dict(tracks=None, title="EDIT", timecode_total=None, fps_label=None, y=0.56, height=None,
-                                           margin=0.02, panel="#0E1018", panel_alpha=0.94, accent="accent", text_color="#FFFFFF",
+                                           margin=0.02, panel="panel", panel_alpha=0.94, accent="accent", text_color="text",
                                            font="nunito", mono="mono", headline=None, headline_accent=None, headline_y=0.04,
                                            slide=0.5, sweep_start=0.2, sweep_end=0.2, reframe=None))
 def editor_timeline(ctx, p):
@@ -46,7 +46,7 @@ def editor_timeline(ctx, p):
         if fw > 2:
             bar = U.panel(fw, bh, 10 * u, acf)
             g = np.linspace(0, 1, bar.shape[1], dtype=np.float32)[None, :, None]
-            bar[..., :3] = acf * (1 - g * 0.45) + np.array([1.0, 0.85, 0.65], np.float32) * g * 0.45
+            bar[..., :3] = acf * (1 - g * 0.45) + U.rgb(pal, "paper") * g * 0.45
             U.put(canvas, bar, L, ry)
     tot = p["timecode_total"] if p["timecode_total"] is not None else ctx.dur
     secs = int(ph_u * tot)
@@ -63,33 +63,33 @@ def editor_timeline(ctx, p):
     U.put(canvas, hl, 0, 0)
     U.put(out, canvas, px0, py)
     if p["headline"]:
-        _headline(out, p, u, tc, U.c255(pal, p["accent"]), ctx)
+        _headline(out, p, u, tc, U.c255(pal, p["accent"]), ctx, U.c255(pal, "ink"))
     return out
 
 def _static(p, tracks, pw, ph, u, L, TW, top, rowh, bh, tc, pal):
-    c = U.panel(pw, ph, 26 * u, U.rgb(pal, p["panel"]), p["panel_alpha"], (1, 1, 1), max(1, int(1.5 * u)))
+    c = U.panel(pw, ph, 26 * u, U.rgb(pal, p["panel"]), p["panel_alpha"], U.rgb(pal, "paper"), max(1, int(1.5 * u)))
     U.put(c, U.text(p["title"], p["mono"], 22 * u, tc), 24 * u, 18 * u)
     prog_rows = []
     for i, tr in enumerate(tracks):
         ry = top + i * rowh; by = ry + (rowh - bh) / 2
         U.put(c, U.text(tr.get("label", ""), p["mono"], 20 * u, tc), 22 * u, by + bh / 2, 0.6, anchor="lm")
-        U.put(c, U.panel(TW, bh, 10 * u, (1, 1, 1), 0.05), L, by)
+        U.put(c, U.panel(TW, bh, 10 * u, U.rgb(pal, "paper"), 0.05), L, by)
         kind = tr.get("kind", "clips")
         if kind == "clips":
             for (s0, ln, txt, col) in tr.get("clips", []):
                 cl = U.panel(max(8 * u, ln * TW - 6 * u), bh, 10 * u, U.rgb(pal, col))
-                t = U.text(txt, p["font"], 20 * u, (255, 255, 255))
+                t = U.text(txt, p["font"], 20 * u, U.c255(pal, "paper"))
                 if t.shape[1] < cl.shape[1] - 16 * u: U.put(cl, t, 12 * u, bh / 2, anchor="lm")
                 U.put(c, cl, L + s0 * TW, by)
         elif kind == "chips":
             ws = tr.get("chips", []); step = TW / max(1, len(ws))
             for j, w in enumerate(ws):
-                t = U.text(w, p["font"], 18 * u, (255, 255, 255))
-                ch = U.panel(t.shape[1] + 16 * u, bh * 0.66, 8 * u, (0.07, 0.07, 0.07), 1.0, (0.27, 0.27, 0.27), 1)
+                t = U.text(w, p["font"], 18 * u, U.c255(pal, "paper"))
+                ch = U.panel(t.shape[1] + 16 * u, bh * 0.66, 8 * u, U.rgb(pal, "ink"), 1.0, U.rgb(pal, "muted"), 1)
                 U.put(ch, t, 8 * u, ch.shape[0] / 2, anchor="lm")
                 U.put(c, ch, L + (0.02 * TW) + j * step, by + bh * 0.17)
         elif kind == "wave":
-            col = U.rgb(pal, tr.get("color", "#22C55E")); n = int(TW / (7 * u))
+            col = U.rgb(pal, tr.get("color", "ok")); n = int(TW / (7 * u))
             for j in range(n):
                 hh = (6 + abs(np.sin(j * 0.9) * np.cos(j * 0.31)) * 36) * u * (bh / (50 * u))
                 bar = U.panel(4 * u, max(2, hh), 2 * u, col, 0.85)
@@ -98,7 +98,7 @@ def _static(p, tracks, pw, ph, u, L, TW, top, rowh, bh, tc, pal):
             prog_rows.append(by)
     return c, prog_rows
 
-def _headline(out, p, u, tc, ac, ctx):
+def _headline(out, p, u, tc, ac, ctx, ink):
     from ..anim import clamp as cl
     a = cl(ctx.t / 0.3)
     s = p["headline"]; hi = p["headline_accent"]
@@ -106,5 +106,5 @@ def _headline(out, p, u, tc, ac, ctx):
     parts = [(s, tc)] if not hi or hi not in s else [(s.split(hi, 1)[0], tc), (hi, ac), (s.split(hi, 1)[1], tc)]
     for txt, col in parts:
         if not txt: continue
-        spr = U.text(txt.replace(" ", "\u00a0"), p["font"], 60 * u, col, int(3 * u), (0, 0, 0))
+        spr = U.text(txt.replace(" ", "\u00a0"), p["font"], 60 * u, col, int(3 * u), ink)
         U.put(out, spr, x, y, a); x += spr.shape[1] - 8 * u

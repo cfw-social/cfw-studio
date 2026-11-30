@@ -1,7 +1,39 @@
 {
   "name": "neutral-mono",
   "description": "Brand-free example: charcoal / white / electric blue / coral.",
-  "swatches": {"charcoal": "#16181D", "white": "#FFFFFF", "blue": "#2F7BFF", "coral": "#FF5A5F", "sky": "#9EC5FF"},
-  "roles": {"bg": "charcoal", "outline": "charcoal", "text": "white", "paper": "white",
-            "accent": "blue", "punch": "blue", "glow": "sky", "secondary": "sky", "note": "sky", "hot": "coral", "split": "coral"}
+  "swatches": {
+    "charcoal": "#16181D",
+    "white": "#FFFFFF",
+    "blue": "#2F7BFF",
+    "coral": "#FF5A5F",
+    "sky": "#9EC5FF",
+    "mist": "#8B909A",
+    "hairline": "#E1E2E6",
+    "cloud": "#F2F3F5",
+    "confirm": "#1F9D6A"
+  },
+  "roles": {
+    "bg": "charcoal",
+    "outline": "charcoal",
+    "text": "white",
+    "paper": "white",
+    "accent": "blue",
+    "punch": "blue",
+    "glow": "sky",
+    "highlight": "accent",
+    "secondary": "sky",
+    "note": "sky",
+    "hot": "coral",
+    "split": "coral",
+    "ink": "charcoal",
+    "muted": "mist",
+    "line": "hairline",
+    "chrome": "cloud",
+    "panel": "bg",
+    "ok": "confirm",
+    "track1": "secondary",
+    "track2": "accent",
+    "track3": "hot",
+    "track4": "muted"
+  }
 }

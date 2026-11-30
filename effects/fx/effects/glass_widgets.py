@@ -10,8 +10,8 @@ _DEFAULT_WIDGETS = [
     {"kind": "dots", "pos": [0.655, 0.50], "w": 0.31, "h": 0.19, "title": "Looks", "count": 7, "sub": "same clip", "at": 0.5},
 ]
 
-@register("glass_widgets", defaults=dict(widgets=None, blur=22, tint="#FFFFFF", tint_alpha=0.16, rim_alpha=0.45, shadow=0.25,
-                                         radius=30, text_color="#FFFFFF", accent="accent", track="#FFFFFF", font="nunito",
+@register("glass_widgets", defaults=dict(widgets=None, blur=22, tint="paper", tint_alpha=0.16, rim_alpha=0.45, shadow=0.25,
+                                         radius=30, text_color="text", accent="accent", track="paper", font="nunito",
                                          pop=0.45, bob=6, fade_out=0.25, layer="front"))
 def glass_widgets(ctx, p):
     """Several small frosted-glass widgets pop in around the subject and bob gently up and down (vertical only, never
@@ -39,13 +39,13 @@ def glass_widgets(ctx, p):
         sw, sh = w * sc, h * sc
         x0, y0 = cx - sw / 2, cy - sh / 2
         U.frost(out, x0, y0, sw, sh, p["radius"] * u * sc, p["blur"], tint, p["tint_alpha"], p["rim_alpha"], p["shadow"], op, u)
-        card = _content(wd, int(w), int(h), u, tc, ac, acf, trk, p["font"], prog, ctx.t)
+        card = _content(wd, int(w), int(h), u, tc, ac, acf, trk, p["font"], prog, ctx.t, U.c255(pal, "paper"))
         U.put(out, U.scaled(card, sc), x0, y0, op)
     if p["layer"] == "behind":
         mm = m[..., None]; out = out * (1 - mm) + F * mm
     return out
 
-def _content(wd, w, h, u, tc, ac, acf, trk, font, prog, t):
+def _content(wd, w, h, u, tc, ac, acf, trk, font, prog, t, paper):
     c = np.zeros((h, w, 4), np.float32); pad = 24 * u; kind = wd.get("kind", "label")
     if wd.get("title"):
         U.put(c, U.text(wd["title"], font, 24 * u, tc), pad, pad, 0.9)
@@ -53,7 +53,7 @@ def _content(wd, w, h, u, tc, ac, acf, trk, font, prog, t):
     if kind == "label":
         if wd.get("value"): U.put(c, U.text(wd["value"], font, 32 * u, tc), pad, y); y += 48 * u
         if wd.get("chip"):
-            ts = U.text(wd["chip"], font, 22 * u, (255, 255, 255))
+            ts = U.text(wd["chip"], font, 22 * u, paper)
             chip = U.panel(ts.shape[1] + 24 * u, ts.shape[0] + 8 * u, 99, acf)
             U.put(chip, ts, 12 * u, 4 * u); U.put(c, chip, pad, y + 6 * u)
     elif kind == "stat":
