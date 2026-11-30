@@ -38,3 +38,5 @@ local/
 # the only media allowed in the repo: procedural synthetic clip + samples rendered from it
 !examples/assets/synthetic_mannequin.mp4
 !examples/samples/*.mp4
+!examples/samples/navy-amber/*.mp4
+!examples/samples/brand/*.mp4

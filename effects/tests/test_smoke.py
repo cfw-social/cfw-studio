@@ -35,18 +35,25 @@ def test_recipe_mask_src(tmp_path):
     out = tmp_path / "out.mp4"
     r = {"out": str(out), "size": [180, 320], "fps": 30, "seg": {"backend": "chroma", "chroma_hue": 290, "chroma_tol": 22, "chroma_subject": "key"},
          "segments": [{"src": clip, "mask_src": clip, "in": 0.0, "dur": 0.3,
-                       "effects": [{"name": "spotlight", "params": {"sparkles": 5}}]}]}
+                       "effects": [{"name": "spotlight", "params": {"sparkles": 5}}]}]}  # deprecated alias of limelight
     p = tmp_path / "r.json"; p.write_text(json.dumps(r))
     fx.run_recipe(str(p), log=lambda *a: None)
     assert out.exists() and out.stat().st_size > 0
 
 @pytest.mark.parametrize("name,params", [
-    ("spotlight", {"word": "LIT", "bg_blur": 2, "beam": False, "sparkles": 0}),
+    ("limelight", {"word": "LIT", "bg_blur": 2, "beam": False, "sparkles": 0}),
     ("backdrop_words", {"text": "PUNCH", "bg_dim": 0.2, "drift": 0}),
     ("glass_widgets", {"layer": "behind"}),
     ("checklist", {"reframe": {"scale": 1.1, "x": -0.2}, "pos": [0.48, 0.1], "width": 0.48}),
     ("editor_timeline", {"headline": "Cut in code", "headline_accent": "code"}),
     ("command_window", {"done": ["a", "b"], "ui_scale": 1.3}),
+    ("backdrop_words", {"text": "LIGHTS\nON", "glow": "glow", "drift": 0}),
+    ("progress_list", {"items": ["a", "b", "c"], "steps": [0.1, 0.5, 0.9], "ui_scale": 1.3, "chip": True}),
+    ("clone_wall", {"word": "24", "cols": 4, "rows": 4}),
+    ("app_card", {"highlight": "one", "tagline": "Only one place.", "zoom_at": 0.6, "ui_scale": 1.2}),
+    ("comment_sheet", {"comments": [{"user": "a", "text": "hi"}], "type_at": 0.2, "type_dur": 0.4, "post_at": 0.9}),
+    ("studio_split", {"click_at": 0.6, "split": 0.45}),
+    ("follow_button", {"tap_at": 0.6, "label": "Join", "done_label": "Joined"}),
 ])
 def test_optional_params_run(name, params):
     F, M = synth(); pal = fx.load_palette(); st = {}
@@ -88,3 +95,23 @@ def test_apply_effect_precomputed_matte(tmp_path):
     a = np.stack(list(read_frames(str(clip), 0, n / 10, 10))).astype(np.float32)
     b = np.stack(list(read_frames(str(out), 0, n / 10, 10))).astype(np.float32)
     assert np.abs(a - b).max() <= 3
+
+
+def test_follow_button_changes_once():
+    """Before tap_at the pill shows the first label; after the ripple has gone it shows the second, and holds."""
+    F, M = synth(); pal = fx.load_palette(); st = {}
+    a = fx.apply_frame("follow_button", F, F, M, t=0.5, dur=2.0, i=15, fps=30, palette=pal, params={"tap_at": 0.8}, state=st)
+    b = fx.apply_frame("follow_button", F, F, M, t=1.6, dur=2.0, i=48, fps=30, palette=pal, params={"tap_at": 0.8}, state=st)
+    c = fx.apply_frame("follow_button", F, F, M, t=1.9, dur=2.0, i=57, fps=30, palette=pal, params={"tap_at": 0.8}, state=st)
+    assert np.abs(a - b).max() > 0.1
+    assert np.abs(b - c).max() < 1e-6
+
+
+def test_clone_wall_keeps_subject_pixels():
+    """Inside a solid matte the subject pixels are untouched (the wall only replaces the background)."""
+    F, M = synth(); pal = fx.load_palette(); st = {}
+    M = (M > 0.99).astype(np.float32)
+    out = fx.apply_frame("clone_wall", F, F, M, t=1.0, dur=2.0, i=30, fps=30, palette=pal, params={"rim_strength": 0}, state=st)
+    inside = M > 0.5
+    assert np.abs(out[inside] - F[inside]).max() < 1e-5
+    assert np.abs(out[~inside] - F[~inside]).mean() > 0.05

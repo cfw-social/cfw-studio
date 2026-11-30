@@ -35,8 +35,9 @@ def panel(w, h, r, fill, alpha=1.0, border=None, border_px=0):
         s[..., 3:4] = np.maximum(s[..., 3:4], rim * min(1.0, alpha + 0.3))
     return s
 
-def frost(out, x, y, w, h, r, blur=22, tint=(1, 1, 1), tint_alpha=0.16, rim_alpha=0.45, shadow=0.25, opacity=1.0, u=1.0):
-    """Frosted-glass rounded rect composited onto `out` in place: blurred backdrop, tint, bright rim, soft shadow."""
+def frost(out, x, y, w, h, r, blur=22, tint=(1, 1, 1), tint_alpha=0.16, rim_alpha=0.45, shadow=0.25, opacity=1.0, u=1.0, rim_color=(1, 1, 1)):
+    """Frosted-glass rounded rect composited onto `out` in place: blurred backdrop, tint, bright rim, soft shadow.
+    rim_color is float RGB. Callers that follow a palette pass a role; the default is white."""
     H, W = out.shape[:2]; x, y, w, h = int(x), int(y), int(w), int(h)
     if w < 4 or h < 4 or opacity <= 0: return out
     x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
@@ -61,7 +62,7 @@ def frost(out, x, y, w, h, r, blur=22, tint=(1, 1, 1), tint_alpha=0.16, rim_alph
     k = max(1, int(round(1.5 * u)))
     mm = m[y0 - y:y1 - y, x0 - x:x1 - x]
     rim = np.clip(m - cv2.erode(m, np.ones((2 * k + 1, 2 * k + 1), np.uint8)), 0, 1)[y0 - y:y1 - y, x0 - x:x1 - x][..., None] * rim_alpha
-    glass = glass * (1 - rim) + np.ones(3, np.float32) * rim
+    glass = glass * (1 - rim) + np.asarray(rim_color, np.float32) * rim
     a = (mm * opacity)[..., None]
     out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - a) + np.clip(glass, 0, 1) * a
     return out

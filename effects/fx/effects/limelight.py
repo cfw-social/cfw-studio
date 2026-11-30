@@ -5,14 +5,14 @@ from ..compose import feather, grow, desaturate
 from ..palette import colorf
 from ._util import subject
 
-@register("spotlight", defaults=dict(dim=0.3, desat=0.55, radius=1.15, glow="glow", glow_strength=0.85, glow_size=34,
+@register("limelight", alias="spotlight", defaults=dict(dim=0.3, desat=0.55, radius=1.15, glow="glow", glow_strength=0.85, glow_size=34,
                                      beam=True, beam_strength=0.35, sparkles=40, sparkle_color="text", sparkle_size=30,
                                      ramp=0.35, lift=1.06, seed=7, bg_blur=0.0,
                                      word=None, word_font="fraunces", word_color="paper", word_glow="glow", word_glow_size=40,
                                      word_y=0.26, word_width=0.86, word_max_h=0.2, word_at=0.35, word_fade=0.45))
-def spotlight(ctx, p):
+def limelight(ctx, p):
     """Dims + desaturates the background, pools light on the subject, adds a coloured rim glow, an optional overhead
-    beam and twinkling sparkle particles in front.
+    beam and twinkling sparkle particles in front. The name spotlight still runs this effect; it is a deprecated alias.
     Optional (off by default): bg_blur (px at 1080 wide) softens the dimmed room; word="text" puts one glowing word
     BEHIND the subject (fades in at word_at, glow colour word_glow). Needs a subject matte like the rest of this effect."""
     F, m = ctx.frame, ctx.mask; H, W = ctx.H, ctx.W; st = ctx.state

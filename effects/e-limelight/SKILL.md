@@ -1,8 +1,8 @@
-# e-spotlight
+# e-limelight
 
 Dims and desaturates the background, pools light on the subject, and adds a coloured rim glow, an overhead beam, and sparkles.
 
-This folder is the CFW Studio catalog entry (`kind: effect`, variation `default`). The implementation is the shared `fx` package, effect `spotlight`, in [`../fx/effects/spotlight.py`](../fx/effects/spotlight.py). Run commands from `effects/` so `python -m fx` imports that package.
+This folder is the CFW Studio catalog entry (`kind: effect`, variation `default`). The implementation is the shared `fx` package, effect `limelight`, in [`../fx/effects/limelight.py`](../fx/effects/limelight.py). Run commands from `effects/` so `python -m fx` imports that package. The old name `spotlight` still runs this effect: `--effect spotlight` and `apply_effect("spotlight", ...)` are a deprecated alias. The reel recipes `r-reels-spotlight` and `r-reels-spotlight-heygen` are a different thing and keep their names.
 
 The `fx` package and this catalog entry are MIT licensed. See [the effects license note](../README.md#license).
 
@@ -17,7 +17,7 @@ Use when the subject should be the brightest thing in the frame.
 
 ```bash
 python -m fx apply \
-  --effect spotlight \
+  --effect limelight \
   --in "$CLIP" \
   --out "$OUT" \
   --palette neutral-mono \
@@ -30,9 +30,9 @@ The procedural subject, with no downloaded models and no real footage, is `examp
 
 ```bash
 python -m fx apply \
-  --effect spotlight \
+  --effect limelight \
   --in examples/assets/synthetic_mannequin.mp4 \
-  --out /tmp/spotlight.mp4 \
+  --out /tmp/limelight.mp4 \
   --palette neutral-mono \
   --size 360x640 \
   --backend chroma \
@@ -48,15 +48,15 @@ Python API, with `effects/` on `PYTHONPATH`:
 
 ```python
 import fx
-fx.apply_effect('spotlight', "in.mp4", "out.mp4", palette="neutral-mono", params={})
+fx.apply_effect('limelight', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
 
 ## Preset: dark room with a glowing word
 
-The room goes dark and soft, the subject stays lit, and one glowing word fades in behind the subject. `bg_blur` and `word` are off by default, so the plain spotlight is unchanged. Turn the beam and sparkles off for this look.
+The room goes dark and soft, the subject stays lit, and one glowing word fades in behind the subject. `bg_blur` and `word` are off by default, so the plain limelight is unchanged. Turn the beam and sparkles off for this look.
 
 ```bash
-python -m fx apply --effect spotlight --in "$CLIP" --out "$OUT" --size 1080x1920 \
+python -m fx apply --effect limelight --in "$CLIP" --out "$OUT" --size 1080x1920 \
   --matte "$MATTE" \
   --params '{"beam": false, "sparkles": 0, "dim": 0.25, "desat": 0.5, "bg_blur": 2, "glow_strength": 0.45, "word": "bright", "word_y": 0.24}'
 ```

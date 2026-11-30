@@ -15,6 +15,13 @@ NEW_EFFECTS = (
     "effects/fx/effects/glass_widgets.py",
     "effects/fx/effects/match_cut.py",
     "effects/fx/effects/toggles.py",
+    "effects/fx/effects/progress_list.py",
+    "effects/fx/effects/clone_wall.py",
+    "effects/fx/effects/app_card.py",
+    "effects/fx/effects/comment_sheet.py",
+    "effects/fx/effects/studio_split.py",
+    "effects/fx/effects/follow_button.py",
+    "effects/fx/effects/backdrop_words.py",
 )
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -107,9 +114,16 @@ def test_each_effect_renders_on_navy_neutral_and_a_brand_palette(name, palette):
     assert out.shape == F.shape and np.isfinite(out).all()
 
 
-@pytest.mark.parametrize("name", ["checklist", "toggles", "match_cut", "editor_timeline", "glass_widgets", "command_window", "backdrop_words", "spotlight"])
+@pytest.mark.parametrize("name", ["checklist", "toggles", "match_cut", "editor_timeline", "glass_widgets", "command_window", "backdrop_words", "limelight",
+                                  "progress_list", "clone_wall", "app_card", "comment_sheet", "studio_split", "follow_button"])
 def test_brand_palette_changes_the_drawn_colours(name):
-    params = {"word": "LIT", "beam": False, "sparkles": 0} if name == "spotlight" else {}
+    params = {"word": "LIT", "beam": False, "sparkles": 0} if name == "limelight" else {}
+    if name == "backdrop_words":
+        params = {"glow": "glow"}
+    if name == "glass_widgets":
+        params = {"ui_scale": 1.5}
+    if name == "clone_wall":
+        params = {"word": "24", "cols": 3, "rows": 3}
     a = frame(name, None, params)
     b = frame(name, BRAND, params)
     assert np.abs(a - b).mean() > 1e-4
@@ -137,6 +151,19 @@ def test_new_effects_have_no_hex_literals():
     for rel in NEW_EFFECTS:
         text = open(os.path.join(ROOT, rel), encoding="utf-8").read()
         assert re.search(r"#[0-9A-Fa-f]{3,8}\b", text) is None, rel
+
+
+def test_spotlight_is_a_deprecated_alias_of_limelight():
+    assert "limelight" in fx.list_effects()
+    assert "spotlight" not in fx.list_effects()
+    assert fx.list_aliases() == {"spotlight": "limelight"}
+    assert fx.canonical_name("spotlight") == "limelight"
+    F, M = synth()
+    pal = fx.load_palette()
+    params = {"sparkles": 0, "beam": False}
+    a = fx.apply_frame("limelight", F, F, M, t=0.5, dur=2.0, i=1, fps=30, palette=pal, params=params, state={})
+    b = fx.apply_frame("spotlight", F, F, M, t=0.5, dur=2.0, i=1, fps=30, palette=pal, params=params, state={})
+    assert np.array_equal(a, b)
 
 
 def test_match_cut_label_says_magazine():

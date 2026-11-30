@@ -30,6 +30,8 @@ def main(argv=None):
     if o.cmd == "list":
         for k, v in fx.list_effects().items():
             print(f"{k}\n  {v['doc']}\n  defaults: {json.dumps(v['defaults'])}\n")
+        for old, new in sorted(fx.list_aliases().items()):
+            print(f"{old}\n  deprecated alias of {new}\n")
     elif o.cmd == "apply":
         fx.apply_effect(o.effect, o.inp, o.out, o.start, o.end, _js(o.params), _js(o.palette) if o.palette and (o.palette.startswith("{") or os.path.exists(o.palette)) else o.palette,
                         o.backend, size(o.size), o.fps, seg_opts=_js(o.seg), matte=o.matte)

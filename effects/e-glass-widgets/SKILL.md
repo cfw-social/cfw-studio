@@ -87,9 +87,12 @@ Every colour this effect draws is a palette role. Precedence: the palette passed
   "pop": 0.45,
   "bob": 6,
   "fade_out": 0.25,
-  "layer": "front"
+  "layer": "front",
+  "ui_scale": 1.0
 }
 ```
+
+`ui_scale` (default 1.0) scales the text and padding inside each widget; the widget boxes keep their `w` / `h`. On a phone-first reel, 1.4 to 1.6 with larger boxes reads better. Tint, text, accent, track, and the glass rim stay palette roles at every scale.
 
 ## Checks
 

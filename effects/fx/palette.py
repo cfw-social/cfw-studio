@@ -41,11 +41,12 @@ DEFAULT_PALETTE = {
     "name": "navy-amber",
     "swatches": {"navy": "#0C1842", "periwinkle": "#6962EE", "offwhite": "#FDFDFC",
                  "amber": "#FDA107", "redorange": "#F44C2D",
-                 "mist": "#9A96AD", "hairline": "#D9D3C7", "cream": "#E4DDD0", "confirm": "#1F9D6A"},
+                 "mist": "#9A96AD", "hairline": "#D9D3C7", "cream": "#E4DDD0", "confirm": "#1F9D6A",
+                 "lift": "#24356E"},
     "roles": {"bg": "navy", "outline": "navy", "text": "offwhite", "paper": "offwhite",
               "accent": "amber", "punch": "amber", "glow": "amber", "highlight": "accent",
               "secondary": "periwinkle", "note": "periwinkle", "hot": "redorange", "split": "redorange",
-              "ink": "navy", "muted": "mist", "line": "hairline", "chrome": "cream", "panel": "bg", "ok": "confirm",
+              "ink": "navy", "muted": "mist", "line": "hairline", "chrome": "cream", "panel": "bg", "field": "lift", "ok": "confirm",
               "track1": "secondary", "track2": "accent", "track3": "hot", "track4": "muted"},
 }
 

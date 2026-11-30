@@ -5,8 +5,8 @@ from ..anim import ease, clamp, lerp
 from . import _ui as U
 
 @register("command_window", defaults=dict(
-        prefix="/effects", name="spotlight",
-        options=[["glass-cards", "frosted cards beside you"], ["punch", "one giant word behind you"], ["spotlight", "dark room, you stay lit"],
+        prefix="/effects", name="limelight",
+        options=[["glass-cards", "frosted cards beside you"], ["punch", "one giant word behind you"], ["limelight", "dark room, you stay lit"],
                  ["checklist", "a list that ticks line by line"], ["timeline", "mini editor with a playhead"],
                  ["match-cut", "pages swap, one word stays"], ["toggles", "phone switches under your chin"]],
         commands=[["/effects", "looks for one talking clip"], ["/help", "list commands"], ["/clear", "start fresh"]],

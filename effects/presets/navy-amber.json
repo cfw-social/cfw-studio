@@ -10,7 +10,8 @@
     "mist": "#9A96AD",
     "hairline": "#D9D3C7",
     "cream": "#E4DDD0",
-    "confirm": "#1F9D6A"
+    "confirm": "#1F9D6A",
+    "lift": "#24356E"
   },
   "roles": {
     "bg": "navy",
@@ -30,6 +31,7 @@
     "line": "hairline",
     "chrome": "cream",
     "panel": "bg",
+    "field": "lift",
     "ok": "confirm",
     "track1": "secondary",
     "track2": "accent",

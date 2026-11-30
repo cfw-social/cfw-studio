@@ -1,12 +1,12 @@
 # Catalog entry for CFW Studio (MIT).
-# Implementation: fx effect "spotlight" in the effects library (MIT).
+# Implementation: fx effect "clone_wall" in the effects library (MIT).
 # See ../README.md (License).
-id: e-spotlight
+id: e-clone-wall
 kind: effect
 variation: default
-fx_name: spotlight
-label: "Spotlight"
-summary: "Dims and desaturates the background, pools light on the subject, and adds a coloured rim glow, an overhead beam, and sparkles."
+fx_name: clone_wall
+label: "Clone wall"
+summary: "The room behind the subject turns into a wall of small playing tiles that cascade in, dimmed with a dark vignette, while the subject stays cut out in front with a soft rim glow."
 
 inputs:
   - id: clip
@@ -28,7 +28,7 @@ inputs:
     type: video
     required: false
     cardinality: one
-    description: Optional precomputed subject matte (white = subject, same timing and framing as clip). Skips segmentation. Use it when a model drops part of the subject, such as a microphone.
+    description: Optional precomputed subject matte (white = subject, same timing and framing as clip). Skips segmentation.
 
 outputs:
   - id: treated_clip
