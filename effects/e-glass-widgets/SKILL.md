@@ -92,7 +92,7 @@ Every colour this effect draws is a palette role. Precedence: the palette passed
 }
 ```
 
-`ui_scale` (default 1.0) scales the text and padding inside each widget; the widget boxes keep their `w` / `h`. On a phone-first reel, 1.4 to 1.6 with larger boxes reads better.
+`ui_scale` (default 1.0) scales the text and padding inside each widget; the widget boxes keep their `w` / `h`. On a phone-first reel, 1.4 to 1.6 with larger boxes reads better. Tint, text, accent, track, and the glass rim stay palette roles at every scale.
 
 ## Checks
 

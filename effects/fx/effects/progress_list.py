@@ -3,7 +3,7 @@ from ..core import register
 from ..anim import ease, clamp, lerp
 from . import _ui as U
 
-_ITEMS = ["/intro", "/cards", "/punch", "/spotlight", "/checklist", "/timeline", "/toggles", "/outro"]
+_ITEMS = ["/intro", "/cards", "/punch", "/limelight", "/checklist", "/timeline", "/toggles", "/outro"]
 
 @register("progress_list", defaults=dict(ui_scale=1.0, title="Looks to try", subtitle="one clip, one command each", items=None, steps=None,
                                          first=0.3, visible=8, pos=[0.58, 0.40], width=0.38, row_h=0.052, radius=28,

@@ -35,13 +35,13 @@ def test_recipe_mask_src(tmp_path):
     out = tmp_path / "out.mp4"
     r = {"out": str(out), "size": [180, 320], "fps": 30, "seg": {"backend": "chroma", "chroma_hue": 290, "chroma_tol": 22, "chroma_subject": "key"},
          "segments": [{"src": clip, "mask_src": clip, "in": 0.0, "dur": 0.3,
-                       "effects": [{"name": "spotlight", "params": {"sparkles": 5}}]}]}
+                       "effects": [{"name": "spotlight", "params": {"sparkles": 5}}]}]}  # deprecated alias of limelight
     p = tmp_path / "r.json"; p.write_text(json.dumps(r))
     fx.run_recipe(str(p), log=lambda *a: None)
     assert out.exists() and out.stat().st_size > 0
 
 @pytest.mark.parametrize("name,params", [
-    ("spotlight", {"word": "LIT", "bg_blur": 2, "beam": False, "sparkles": 0}),
+    ("limelight", {"word": "LIT", "bg_blur": 2, "beam": False, "sparkles": 0}),
     ("backdrop_words", {"text": "PUNCH", "bg_dim": 0.2, "drift": 0}),
     ("glass_widgets", {"layer": "behind"}),
     ("checklist", {"reframe": {"scale": 1.1, "x": -0.2}, "pos": [0.48, 0.1], "width": 0.48}),

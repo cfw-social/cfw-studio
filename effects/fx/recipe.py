@@ -13,7 +13,7 @@
      "matte": "clip_matte.mp4",                       # optional: precomputed matte (white = subject, same timing as src);
                                                       # framed like src, used as-is, segmentation skipped
      "flash_in": 0.1,
-     "effects": [{"name": "spotlight", "start": 0.0, "end": null, "params": {...}}, ...]}
+     "effects": [{"name": "limelight", "start": 0.0, "end": null, "params": {...}}, ...]}
   ],
   "audio": {"music": "bed.mp3", "music_gain_db": -3, "voice": null,
             "sfx": [{"path": "hit.mp3", "at": 4.0, "gain_db": -10}],

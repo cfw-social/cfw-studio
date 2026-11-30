@@ -25,7 +25,7 @@ Twenty-five subject-aware effects (including `clone_wall`), eleven UI overlays (
 | --- | --- | --- | --- | --- |
 | [e-vertigo](e-vertigo/) | `vertigo` | background | Dolly-zoom: the background zooms around a locked subject, with a radial streak and a vignette. | [vertigo.mp4](examples/samples/vertigo.mp4) |
 | [e-paper-cut](e-paper-cut/) | `paper_cut` | background + cutout | Torn-edge paper sticker, drop shadow, procedural paper background. | [paper_cut.mp4](examples/samples/paper_cut.mp4) |
-| [e-spotlight](e-spotlight/) | `spotlight` | background + foreground | Dimmed background, light pool, rim glow, beam, and sparkles. | [spotlight.mp4](examples/samples/spotlight.mp4) |
+| [e-limelight](e-limelight/) | `limelight` | background + foreground | Dimmed background, light pool, rim glow, beam, and sparkles. `spotlight` is a deprecated alias. | [limelight.mp4](examples/samples/limelight.mp4) |
 | [e-backdrop-words](e-backdrop-words/) | `backdrop_words` | behind subject | Giant timed words behind the subject, with a punch-in; optional neon `glow`. | [backdrop_words.mp4](examples/samples/backdrop_words.mp4) |
 | [e-scribble-outline](e-scribble-outline/) | `scribble_outline` | foreground | Boiling hand-drawn contour around the subject. | [scribble_outline.mp4](examples/samples/scribble_outline.mp4) |
 | [e-countdown-behind](e-countdown-behind/) | `countdown_behind` | behind subject | Flip-clock or plain digits counting behind the subject. | [countdown_behind.mp4](examples/samples/countdown_behind.mp4) |
@@ -121,15 +121,15 @@ Do not commit `.venv/`, `cache/`, or files downloaded into `models/`.
 Apply one effect to your own clip (frames outside `--start` / `--end` pass through, audio is kept):
 
 ```bash
-python -m fx apply --effect spotlight --in clip.mp4 --out out.mp4 --start 1.0 --end 4.0 \
+python -m fx apply --effect limelight --in clip.mp4 --out out.mp4 --start 1.0 --end 4.0 \
     --params '{"sparkles": 40, "dim": 0.25}' --palette neutral-mono --size 1080x1920
 ```
 
 The committed subject is procedural. Segment it with chroma (no model files):
 
 ```bash
-python -m fx apply --effect spotlight \
-    --in examples/assets/synthetic_mannequin.mp4 --out /tmp/spotlight.mp4 \
+python -m fx apply --effect limelight \
+    --in examples/assets/synthetic_mannequin.mp4 --out /tmp/limelight.mp4 \
     --palette neutral-mono --size 360x640 --backend chroma \
     --seg '{"chroma_hue": 290, "chroma_tol": 22, "chroma_subject": "key"}'
 ```
@@ -216,11 +216,11 @@ These two blurred stills are the only overview images in the tree. They are stil
 
 ![Blurred still of an effects test reel](docs/preview/fx_test_reel.jpg)
 
-Blurred still from a 28-second effects pass: vertigo, paper cut, spotlight, backdrop words, scribble outline, countdown behind, and glass card.
+Blurred still from a 28-second effects pass: vertigo, paper cut, limelight, backdrop words, scribble outline, countdown behind, and glass card.
 
 ![Blurred still of a narrated reel with effects applied](docs/preview/stone_grinder_fx_reel.jpg)
 
-Blurred still from a 28-second narrated reel (`docs/preview/stone_grinder_fx_reel.jpg`): digital zoom, spotlight, backdrop words, glass card, and moody grade. Wall and banner text in the source was softened before this still was saved.
+Blurred still from a 28-second narrated reel (`docs/preview/stone_grinder_fx_reel.jpg`): digital zoom, limelight, backdrop words, glass card, and moody grade. Wall and banner text in the source was softened before this still was saved.
 
 ## Dependency licenses
 

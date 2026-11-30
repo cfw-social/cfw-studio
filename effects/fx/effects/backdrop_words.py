@@ -16,8 +16,8 @@ def backdrop_words(ctx, p):
     Use "\\n" for stacked lines.
     bg_dim (0..1, default 0 = off) darkens the background, not the subject, as the first word lands, so a single
     "punch" word reads harder. The word never moves after it lands except the slow drift (set drift 0 for a dead-still word).
-    glow (colour, default None = off) adds a soft neon halo of that colour around the letters, also behind the subject;
-    glow_size is the halo radius in px at 1080 wide, glow_strength its opacity."""
+    glow (a palette role, or a #hex override; default None = off) adds a soft neon halo of that colour around the
+    letters, also behind the subject. glow_size is the halo radius in px at 1080 wide, glow_strength its opacity."""
     F, m = ctx.frame, ctx.mask; H, W = ctx.H, ctx.W
     words = p["words"] or [{"text": p["text"], "at": 0.0}]
     cur = None

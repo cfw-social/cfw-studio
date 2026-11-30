@@ -74,7 +74,7 @@ Every colour this effect draws is a palette role, including the window frame. Pr
 ```json
 {
   "prefix": "/effects",
-  "name": "spotlight",
+  "name": "limelight",
   "options": [
     [
       "glass-cards",
@@ -85,7 +85,7 @@ Every colour this effect draws is a palette role, including the window frame. Pr
       "one giant word behind you"
     ],
     [
-      "spotlight",
+      "limelight",
       "dark room, you stay lit"
     ],
     [

@@ -6,19 +6,39 @@ from .compose import f32, u8
 from .palette import load_palette
 
 _REG = {}
+_ALIASES = {}
 
-def register(name, defaults=None, doc=None):
-    """@register("spotlight", defaults={...}) on fn(ctx, params) -> float frame."""
+def register(name, defaults=None, doc=None, alias=None):
+    """@register("limelight", defaults={...}, alias="spotlight") on fn(ctx, params) -> float frame.
+
+    alias is one deprecated name, or a list of them. get_effect and apply_effect still accept it.
+    list_effects returns only the current names."""
     def deco(fn):
+        if name in _REG or name in _ALIASES:
+            raise ValueError(f"effect name {name!r} is already registered")
         _REG[name] = dict(fn=fn, defaults=dict(defaults or {}), doc=(doc or fn.__doc__ or "").strip())
+        names = () if alias is None else ((alias,) if isinstance(alias, str) else tuple(alias))
+        for old in names:
+            if old in _REG or old in _ALIASES:
+                raise ValueError(f"alias {old!r} is already registered")
+            _ALIASES[old] = name
         return fn
     return deco
 
+def canonical_name(name):
+    """Current effect name. A deprecated alias maps to that name; anything else is returned as given."""
+    return _ALIASES.get(name, name)
+
 def get_effect(name):
-    if name not in _REG: raise KeyError(f"unknown effect {name!r}; have {sorted(_REG)}")
-    return _REG[name]
+    key = canonical_name(name)
+    if key not in _REG: raise KeyError(f"unknown effect {name!r}; have {sorted(_REG)}")
+    return _REG[key]
 
 def list_effects(): return {k: dict(defaults=v["defaults"], doc=v["doc"]) for k, v in sorted(_REG.items())}
+
+def list_aliases():
+    """Deprecated name -> current name. Not included in list_effects."""
+    return dict(_ALIASES)
 
 class Ctx:
     """What an effect sees for one frame.

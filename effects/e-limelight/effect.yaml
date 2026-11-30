@@ -1,11 +1,11 @@
 # Catalog entry for CFW Studio (MIT).
-# Implementation: fx effect "spotlight" in the effects library (MIT).
-# See ../README.md (License).
-id: e-spotlight
+# Implementation: fx effect "limelight" in the effects library (MIT).
+# See ../README.md (License). The old fx name "spotlight" still runs this effect.
+id: e-limelight
 kind: effect
 variation: default
-fx_name: spotlight
-label: "Spotlight"
+fx_name: limelight
+label: "Limelight"
 summary: "Dims and desaturates the background, pools light on the subject, and adds a coloured rim glow, an overhead beam, and sparkles."
 
 inputs:
