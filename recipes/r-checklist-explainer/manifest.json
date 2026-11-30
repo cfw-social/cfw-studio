@@ -1,0 +1,50 @@
+{
+  "manifestFormat": 1,
+  "recipe": "r-checklist-explainer",
+  "recipeVersion": "2026.11.30",
+  "label": "Checklist explainer",
+  "deliverable": {
+    "kind": "video",
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "durationSec": {"min": 20, "max": 60}
+  },
+  "needs": {
+    "tools": ["ffmpeg", "ffprobe", "python3>=3.10", "whisper-cli", "node>=22"],
+    "providers": ["heygen"]
+  },
+  "inputs": [
+    {"id": "script", "label": "Narration script", "kinds": ["text"], "required": true},
+    {"id": "avatar_id", "label": "Avatar id", "kinds": ["text"], "required": true},
+    {"id": "voice_id", "label": "Voice id", "kinds": ["text"], "required": true},
+    {"id": "end_card", "label": "End-card text", "kinds": ["text"], "required": false},
+    {"id": "cta", "label": "Call to action", "kinds": ["text"], "required": false},
+    {"id": "checklist", "label": "Checklist lines", "kinds": ["json"], "required": false},
+    {"id": "word", "label": "Limelight word", "kinds": ["text"], "required": false},
+    {"id": "comment", "label": "Comment line", "kinds": ["text"], "required": false},
+    {"id": "app", "label": "App card names", "kinds": ["json"], "required": false},
+    {"id": "matte", "label": "Person matte", "kinds": ["video"], "required": false}
+  ],
+  "steps": [
+    {"id": "generate_avatar", "instructions": "steps/00-generate-avatar.md", "uses": ["b-heygen"]},
+    {"id": "prepare_footage", "instructions": "steps/01-prepare-footage.md"},
+    {"id": "transcribe", "instructions": "steps/02-transcribe.md", "uses": ["b-audio"]},
+    {"id": "plan_beats", "instructions": "steps/03-plan-beats.md"},
+    {"id": "apply_effects", "instructions": "steps/04-apply-effects.md"},
+    {"id": "captions", "instructions": "steps/05-captions.md", "uses": ["b-reel-premium", "b-hyperframes"]},
+    {"id": "final_checks", "instructions": "steps/06-final-checks.md", "uses": ["b-qa-gate"]}
+  ],
+  "effects": [
+    "e-progress-list",
+    "e-glass-widgets",
+    "e-comment-sheet",
+    "e-app-card",
+    "e-studio-split",
+    "e-clone-wall",
+    "e-limelight",
+    "e-editor-timeline",
+    "e-backdrop-words",
+    "e-follow-button"
+  ]
+}
