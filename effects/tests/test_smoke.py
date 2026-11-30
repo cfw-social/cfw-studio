@@ -39,3 +39,52 @@ def test_recipe_mask_src(tmp_path):
     p = tmp_path / "r.json"; p.write_text(json.dumps(r))
     fx.run_recipe(str(p), log=lambda *a: None)
     assert out.exists() and out.stat().st_size > 0
+
+@pytest.mark.parametrize("name,params", [
+    ("spotlight", {"word": "LIT", "bg_blur": 2, "beam": False, "sparkles": 0}),
+    ("backdrop_words", {"text": "PUNCH", "bg_dim": 0.2, "drift": 0}),
+    ("glass_widgets", {"layer": "behind"}),
+    ("checklist", {"reframe": {"scale": 1.1, "x": -0.2}, "pos": [0.48, 0.1], "width": 0.48}),
+    ("editor_timeline", {"headline": "Cut in code", "headline_accent": "code"}),
+    ("command_window", {"done": ["a", "b"], "ui_scale": 1.3}),
+])
+def test_optional_params_run(name, params):
+    F, M = synth(); pal = fx.load_palette(); st = {}
+    for i in range(6):
+        out = fx.apply_frame(name, F, F, M, t=i * 0.3, dur=2.0, i=i, fps=30, palette=pal, params=params, state=st)
+        assert out.shape == F.shape and np.isfinite(out).all()
+
+def test_match_cut_word_stays_locked():
+    """The boxed word is at the same pixels on every page and after the burst."""
+    F, M = synth(); pal = fx.load_palette(); st = {}; H, W = F.shape[:2]
+    p = {"word": "LOCK", "cut": 0.1, "box": [0.5, 0.44], "box_w": 0.34, "box_h": 0.11, "box_shadow": False}
+    bw, bh = int(0.34 * W), int(0.11 * W); x0, y0 = int(0.5 * W - bw / 2) + 2, int(0.44 * H - bh / 2) + 2
+    crops = []
+    for i, t in enumerate([0.05, 0.15, 0.25, 0.35, 1.5]):
+        out = fx.apply_frame("match_cut", F, F, M, t=t, dur=2.0, i=i, fps=30, palette=pal, params=p, state=st)
+        crops.append(out[y0:y0 + bh - 4, x0:x0 + bw - 4])
+    for c in crops[1:]: assert np.abs(c - crops[0]).max() < 1e-5
+
+def test_command_window_hard_cut():
+    F, M = synth(); pal = fx.load_palette(); st = {}
+    p = {"type_at": 0.1, "type_dur": 0.3, "cut_at": 0.8}
+    before = fx.apply_frame("command_window", F, F, M, t=0.5, dur=2.0, i=0, fps=30, palette=pal, params=p, state=st)
+    after = fx.apply_frame("command_window", F, F, M, t=0.8, dur=2.0, i=1, fps=30, palette=pal, params=p, state=st)
+    assert np.abs(before - F).mean() > 0.05
+    assert np.array_equal(after, F)
+
+def test_apply_effect_precomputed_matte(tmp_path):
+    """--matte: a white matte means the subject is everywhere, so a behind-the-subject word is fully hidden."""
+    import shutil
+    if not shutil.which("ffmpeg"): pytest.skip("ffmpeg not on PATH")
+    from fx.vio import Writer, read_frames
+    W, H, n = 96, 160, 8
+    clip, matte, out = tmp_path / "clip.mp4", tmp_path / "matte.mp4", tmp_path / "out.mp4"
+    wc, wm = Writer(str(clip), W, H, 10, crf=0), Writer(str(matte), W, H, 10, crf=0)
+    for i in range(n):
+        wc.write(np.full((H, W, 3), 90 + i, np.uint8)); wm.write(np.full((H, W, 3), 255, np.uint8))
+    wc.close(); wm.close()
+    fx.apply_effect("backdrop_words", str(clip), str(out), params={"text": "HIDDEN", "shadow": 0}, matte=str(matte), log=lambda *a: None)
+    a = np.stack(list(read_frames(str(clip), 0, n / 10, 10))).astype(np.float32)
+    b = np.stack(list(read_frames(str(out), 0, n / 10, 10))).astype(np.float32)
+    assert np.abs(a - b).max() <= 3

@@ -51,6 +51,22 @@ import fx
 fx.apply_effect('spotlight', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
 
+## Preset: dark room with a glowing word
+
+The room goes dark and soft, the subject stays lit, and one glowing word fades in behind the subject. `bg_blur` and `word` are off by default, so the plain spotlight is unchanged. Turn the beam and sparkles off for this look.
+
+```bash
+python -m fx apply --effect spotlight --in "$CLIP" --out "$OUT" --size 1080x1920 \
+  --matte "$MATTE" \
+  --params '{"beam": false, "sparkles": 0, "dim": 0.25, "desat": 0.5, "bg_blur": 2, "glow_strength": 0.45, "word": "bright", "word_y": 0.24}'
+```
+
+`word_font` takes a font name from `fx.text.FONTS` or any `.ttf` file name or path. `word_color` and `word_glow` take a palette role or `#hex`. `--matte` is optional (see Matte below).
+
+## Matte
+
+Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
+
 ## Defaults
 
 ```json
@@ -68,7 +84,18 @@ fx.apply_effect('spotlight', "in.mp4", "out.mp4", palette="neutral-mono", params
   "sparkle_size": 30,
   "ramp": 0.35,
   "lift": 1.06,
-  "seed": 7
+  "seed": 7,
+  "bg_blur": 0.0,
+  "word": null,
+  "word_font": "fraunces",
+  "word_color": "paper",
+  "word_glow": "glow",
+  "word_glow_size": 40,
+  "word_y": 0.26,
+  "word_width": 0.86,
+  "word_max_h": 0.2,
+  "word_at": 0.35,
+  "word_fade": 0.45
 }
 ```
 

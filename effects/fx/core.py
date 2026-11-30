@@ -39,9 +39,11 @@ def apply_frame(name, frame, src, mask, t, dur, i, fps, palette, params, state):
     return out if a >= 1 else frame * (1 - a) + out * a
 
 def apply_effect(name, inp, out, start=0.0, end=None, params=None, palette=None, backend="ensemble",
-                 size=None, fps=None, keep_audio=True, log=print, seg_opts=None):
+                 size=None, fps=None, keep_audio=True, log=print, seg_opts=None, matte=None):
     """Apply one effect to [start,end] of a clip; frames outside the range pass through.
-    size=(W,H) cover-crops to that size first (e.g. 1080x1920); default = source size."""
+    size=(W,H) cover-crops to that size first (e.g. 1080x1920); default = source size.
+    matte = optional path to a precomputed subject matte video (same timing and framing as `inp`; white = subject,
+    read from luma). When given, segmentation is skipped. Use it when a model drops part of the subject (a held mic)."""
     from .vio import probe, read_frames, fit, Writer, copy_audio
     from .seg import Segmenter
     info = probe(inp); fps = fps or info["fps"] or 30.0
@@ -51,7 +53,12 @@ def apply_effect(name, inp, out, start=0.0, end=None, params=None, palette=None,
     prep = (lambda f: fit(f, W, H)) if size else (lambda f: f)
     t0 = time.time()
     rng = [prep(f) for f in read_frames(inp, start, end - start, fps)]          # effect range only (masks need neighbours)
-    small = seg.sequence(rng, progress=lambda i, n: log(f"  masks {i}/{n}"))
+    if matte:
+        mm = [prep(f)[..., 0].astype(np.float32) / 255.0 for f in read_frames(matte, start, end - start, fps)]
+        while len(mm) < len(rng): mm.append(mm[-1] if mm else np.zeros((H, W), np.float32))
+        small = mm
+    else:
+        small = seg.sequence(rng, progress=lambda i, n: log(f"  masks {i}/{n}"))
     tmp = tempfile.mktemp(suffix=".mp4", dir=os.path.dirname(os.path.abspath(out)))
     w = Writer(tmp, W, H, int(round(fps)))
     def passthru(a, b):
@@ -60,7 +67,7 @@ def apply_effect(name, inp, out, start=0.0, end=None, params=None, palette=None,
     passthru(0.0, start)
     state = {}
     for i, fr in enumerate(rng):
-        F = f32(fr); m = seg.upscale(small[i], fr)
+        F = f32(fr); m = small[i] if matte else seg.upscale(small[i], fr)
         w.write(u8(apply_frame(name, F, F, m, i / fps, end - start, i, fps, pal, params, state)))
         if i % 30 == 0: log(f"  fx {i}/{len(rng)}")
     passthru(end, info["dur"])

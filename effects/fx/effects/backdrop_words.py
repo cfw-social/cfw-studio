@@ -8,11 +8,13 @@ from ._util import place
 
 @register("backdrop_words", defaults=dict(words=None, text="BACKDROP", font="antonio", color="accent", outline="outline",
                                           outline_px=0, y=0.36, width=0.96, max_h=0.42, punch=0.3, punch_from=1.8, drift=0.06,
-                                          angle=0.0, shadow=0.45, opacity=1.0, shake=6))
+                                          angle=0.0, shadow=0.45, opacity=1.0, shake=6, bg_dim=0.0))
 def backdrop_words(ctx, p):
     """Giant words BEHIND the subject with a punch-in (overshoot scale) and slow drift.
     words: [{"text": "BALANCE", "at": 0.0, "color": "accent"}, ...] (times relative to effect start) or text: "ONE WORD".
-    Use "\\n" for stacked lines."""
+    Use "\\n" for stacked lines.
+    bg_dim (0..1, default 0 = off) darkens the background, not the subject, as the first word lands, so a single
+    "punch" word reads harder. The word never moves after it lands except the slow drift (set drift 0 for a dead-still word)."""
     F, m = ctx.frame, ctx.mask; H, W = ctx.H, ctx.W
     words = p["words"] or [{"text": p["text"], "at": 0.0}]
     cur = None
@@ -33,6 +35,10 @@ def backdrop_words(ctx, p):
     lay = place(spr, W, H, W / 2 + rng.uniform(-jit, jit), p["y"] * H + rng.uniform(-jit, jit), k, cur.get("angle", p["angle"]))
     a_in = clamp(tw / 0.06) * p["opacity"]
     out = F
+    if p["bg_dim"] > 0:
+        t0 = ctx.t - words[0].get("at", 0.0)
+        d = p["bg_dim"] * clamp(t0 / max(1e-3, p["punch"]))
+        out = F * (1 - d * (1 - m[..., None]))
     if p["shadow"] > 0:
         sa = mk_shadow(lay[..., 3], 10, 16, 14, p["shadow"])
         sh = np.dstack([np.broadcast_to(colorf(ctx.palette, "outline"), (H, W, 3)), sa]).astype(np.float32)

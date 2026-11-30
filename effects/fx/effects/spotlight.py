@@ -7,10 +7,14 @@ from ._util import subject
 
 @register("spotlight", defaults=dict(dim=0.3, desat=0.55, radius=1.15, glow="glow", glow_strength=0.85, glow_size=34,
                                      beam=True, beam_strength=0.35, sparkles=40, sparkle_color="text", sparkle_size=30,
-                                     ramp=0.35, lift=1.06, seed=7))
+                                     ramp=0.35, lift=1.06, seed=7, bg_blur=0.0,
+                                     word=None, word_font="fraunces", word_color="paper", word_glow="glow", word_glow_size=40,
+                                     word_y=0.26, word_width=0.86, word_max_h=0.2, word_at=0.35, word_fade=0.45))
 def spotlight(ctx, p):
     """Dims + desaturates the background, pools light on the subject, adds a coloured rim glow, an optional overhead
-    beam and twinkling sparkle particles in front."""
+    beam and twinkling sparkle particles in front.
+    Optional (off by default): bg_blur (px at 1080 wide) softens the dimmed room; word="text" puts one glowing word
+    BEHIND the subject (fades in at word_at, glow colour word_glow). Needs a subject matte like the rest of this effect."""
     F, m = ctx.frame, ctx.mask; H, W = ctx.H, ctx.W; st = ctx.state
     a = ease("out_cubic", ctx.t / p["ramp"]) if p["ramp"] > 0 else 1.0
     cx, cy, (x0, y0, x1, y1) = subject(ctx)
@@ -27,7 +31,12 @@ def spotlight(ctx, p):
         pool = np.maximum(pool, cv2.GaussianBlur(beam.astype(np.float32), (0, 0), 3) * p["beam_strength"])
     light = cv2.resize(pool.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)[..., None]
     lvl = p["dim"] + (1 - p["dim"]) * np.clip(light, 0, 1)
-    bg = desaturate(F, p["desat"] * a) * (1 - a + a * lvl)
+    src_bg = F
+    if p["bg_blur"] > 0:
+        src_bg = cv2.GaussianBlur(F, (0, 0), max(0.1, p["bg_blur"] * a * W / 1080))
+    bg = desaturate(src_bg, p["desat"] * a) * (1 - a + a * lvl)
+    if p["word"]:
+        bg = _glow_word(ctx, p, bg)
     if p["glow_strength"] > 0:
         g = feather(grow(m, p["glow_size"] // 2), p["glow_size"]) * a * p["glow_strength"]
         c = colorf(ctx.palette, p["glow"])
@@ -56,3 +65,25 @@ def spotlight(ctx, p):
         out = 1 - (1 - out) * (1 - np.clip(halo, 0, 1)[..., None] * gc)
         out = out * (1 - np.clip(lay, 0, 1)[..., None]) + c * np.clip(lay, 0, 1)[..., None]
     return out
+
+
+def _glow_word(ctx, p, bg):
+    """One glowing word composited onto the (already dimmed) background; the subject is laid over it afterwards."""
+    from ..palette import color
+    from .. import text as T
+    from ._util import place
+    H, W = ctx.H, ctx.W; st = ctx.state
+    wa = ease("out_cubic", (ctx.t - p["word_at"]) / max(1e-3, p["word_fade"]))
+    if wa <= 0: return bg
+    key = ("_word", p["word"], p["word_font"], W, H)
+    if key not in st:
+        size = T.fit_size(p["word"], p["word_font"], W * p["word_width"], H * p["word_max_h"], start=600)
+        st[key] = np.array(T.render(p["word"], p["word_font"], size, color(ctx.palette, p["word_color"]), 0))
+    lay = place(st[key], W, H, W / 2, p["word_y"] * H, 0.92 + 0.08 * wa)
+    al = lay[..., 3]
+    gc = colorf(ctx.palette, p["word_glow"])
+    gs = p["word_glow_size"] * W / 1080
+    glow = np.clip(cv2.GaussianBlur(al, (0, 0), gs * 0.35) * 0.9 + cv2.GaussianBlur(al, (0, 0), gs) * 0.8, 0, 1) * wa
+    out = 1 - (1 - bg) * (1 - glow[..., None] * gc)
+    a = (al * wa)[..., None]
+    return out * (1 - a) + lay[..., :3] * a

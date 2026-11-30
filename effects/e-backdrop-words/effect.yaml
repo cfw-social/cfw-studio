@@ -24,6 +24,11 @@ inputs:
     required: false
     cardinality: one
     description: Preset name (neutral-mono or navy-amber), a path to palette JSON, or inline palette JSON.
+  - id: matte
+    type: video
+    required: false
+    cardinality: one
+    description: Optional precomputed subject matte (white = subject, same timing and framing as clip). Skips segmentation. Use it when a model drops part of the subject, such as a microphone.
 
 outputs:
   - id: treated_clip
