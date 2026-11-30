@@ -10,6 +10,8 @@
      "center": [0.5, 0.6], "zoom": 1.2 | [1.2, 1.35], "redact_src": [[x,y,w,h], ...],
      "mask_src": "clip_unredacted.mp4",               # optional: segment on this source (same timing) instead of src,
                                                       # e.g. when src is a privacy-blurred copy that confuses segmentation
+     "matte": "clip_matte.mp4",                       # optional: precomputed matte (white = subject, same timing as src);
+                                                      # framed like src, used as-is, segmentation skipped
      "flash_in": 0.1,
      "effects": [{"name": "spotlight", "start": 0.0, "end": null, "params": {...}}, ...]}
   ],
@@ -64,7 +66,14 @@ def run_recipe(recipe, out=None, only=None, stills=None, log=print):
             if i >= n: break
             frames.append(fit(f, W, H, ck(i / fps), zk(i / fps), s.get("redact_src")))
         log(f"seg {si}: {len(frames)} frames; masks...")
-        if s.get("mask_src"):
+        precomputed = bool(s.get("matte"))
+        if precomputed:
+            masks = []
+            for i, f in enumerate(read_frames(_p(r, s["matte"]), s.get("in", 0.0), s["dur"], fps, s.get("speed", 1.0), s.get("src_fps"))):
+                if i >= len(frames): break
+                masks.append(fit(f, W, H, ck(i / fps), zk(i / fps))[..., 0].astype(np.float32) / 255.0)
+            while len(masks) < len(frames): masks.append(masks[-1] if masks else np.zeros((H, W), np.float32))
+        elif s.get("mask_src"):
             mframes = []
             for i, f in enumerate(read_frames(_p(r, s["mask_src"]), s.get("in", 0.0), s["dur"], fps, s.get("speed", 1.0), s.get("src_fps"))):
                 if i >= len(frames): break
@@ -83,7 +92,7 @@ def run_recipe(recipe, out=None, only=None, stills=None, log=print):
             for e, stt in zip(s.get("effects", []), states):
                 es, ee = e.get("start", 0.0), e.get("end") if e.get("end") is not None else s["dur"]
                 if not (es <= t < ee): continue
-                if M is None: M = seg.upscale(masks[i], fr)
+                if M is None: M = masks[i] if precomputed else seg.upscale(masks[i], fr)
                 out_f = apply_frame(e["name"], out_f, F, M, t - es, ee - es, i - int(round(es * fps)), fps, pal, e.get("params"), stt)
             fl = s.get("flash_in", 0)
             if fl and t < fl: out_f = out_f + (1 - out_f) * (1 - t / fl) * 0.8

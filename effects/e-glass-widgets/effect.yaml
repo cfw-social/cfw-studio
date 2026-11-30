@@ -1,0 +1,44 @@
+# Catalog entry for CFW Studio (MIT).
+# Implementation: fx effect "glass_widgets" in the effects library (MIT).
+# See ../README.md (License).
+id: e-glass-widgets
+kind: effect
+variation: default
+fx_name: glass_widgets
+label: "Glass widgets"
+summary: "Several small frosted-glass widgets (label, big stat, progress bar, dot row) pop in around the subject and bob gently."
+
+inputs:
+  - id: clip
+    type: video
+    required: true
+    cardinality: one
+    description: Vertical video this effect is applied to. Optional --start and --end (seconds) limit the window; other frames pass through and audio is kept.
+  - id: params
+    type: json
+    required: false
+    cardinality: one
+    description: Optional effect parameters. Defaults and the sample params are in SKILL.md.
+  - id: palette
+    type: text
+    required: false
+    cardinality: one
+    description: Preset name (neutral-mono or navy-amber), a path to palette JSON, or inline palette JSON.
+  - id: matte
+    type: video
+    required: false
+    cardinality: one
+    description: Optional precomputed subject matte (white = subject, same timing and framing as clip). Skips segmentation. Only used when the effect is layered behind the subject.
+
+outputs:
+  - id: treated_clip
+    type: video
+    cardinality: one
+    description: The clip with this effect applied.
+
+needs:
+  tools:
+    - python3
+    - ffmpeg
+    - ffprobe
+  providers: []

@@ -19,7 +19,7 @@ Dependencies below are installed from PyPI or downloaded separately. They keep t
 
 ## Checked-in effects
 
-Twenty-four subject-aware effects, plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. That makes 28 `fx` effects. There are also three standalone effects, listed below: `e-camera-motion`, and the two newest, `e-page-scroll` and `e-selected-card`. That is 31 `e-*` folders in all.
+Twenty-four subject-aware effects, six UI overlays (`glass_widgets`, `checklist`, `editor_timeline`, `match_cut`, `toggles`, `command_window`), plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. That makes 34 `fx` effects. There are also three standalone effects, listed below: `e-camera-motion`, and the two newest, `e-page-scroll` and `e-selected-card`. That is 37 `e-*` folders in all.
 
 | Effect | `fx` name | Layer | What it does | Sample |
 | --- | --- | --- | --- | --- |
@@ -51,6 +51,12 @@ Twenty-four subject-aware effects, plus `grid_collage` and the utilities `label`
 | [e-label](e-label/) | `label` | foreground | Pill chip that names the shot. | [label.mp4](examples/samples/label.mp4) |
 | [e-redact](e-redact/) | `redact` | full frame | Blur, pixelate, or fill rectangular regions. | [redact.mp4](examples/samples/redact.mp4) |
 | [e-grade](e-grade/) | `grade` | full frame | Light global contrast, saturation, warmth, and lift. | [grade.mp4](examples/samples/grade.mp4) |
+| [e-glass-widgets](e-glass-widgets/) | `glass_widgets` | foreground or behind | Several frosted widgets (label, stat, progress, dots) pop in around the subject and bob; never circle. | [glass_widgets.mp4](examples/samples/glass_widgets.mp4) |
+| [e-checklist](e-checklist/) | `checklist` | foreground | To-do panel whose items tick one by one, with a counter. | [checklist.mp4](examples/samples/checklist.mp4) |
+| [e-editor-timeline](e-editor-timeline/) | `editor_timeline` | foreground | Generic mini editor with tracks and a glowing playhead sweep. | [editor_timeline.mp4](examples/samples/editor_timeline.mp4) |
+| [e-match-cut](e-match-cut/) | `match_cut` | full frame | Fast cuts between generated page layouts; one boxed word stays locked in place. | [match_cut.mp4](examples/samples/match_cut.mp4) |
+| [e-toggles](e-toggles/) | `toggles` | foreground | Generic settings card under the chin; switches flip on one by one. | [toggles.mp4](examples/samples/toggles.mp4) |
+| [e-command-window](e-command-window/) | `command_window` | full frame | Generic app window: a slash command types out, enter, hard cut to the clip. | [command_window.mp4](examples/samples/command_window.mp4) |
 
 `orbit`, `phone_fan`, `profile_wall`, and `grid_collage` take `clips` (paths or `{"src", "in", "dur"}`). With no clips they use delayed copies of the current clip. Chat, phone, feed, camera, and tier-board chrome are generic drawings.
 
@@ -121,6 +127,15 @@ python -m fx apply --effect spotlight \
     --palette neutral-mono --size 360x640 --backend chroma \
     --seg '{"chroma_hue": 290, "chroma_tol": 22, "chroma_subject": "key"}'
 ```
+
+A precomputed subject matte skips segmentation. Use it when a model drops part of the subject (a microphone, a held object). The matte is a video with the same timing and framing as the clip, white = subject:
+
+```bash
+python -m fx apply --effect backdrop_words --in clip.mp4 --matte clip_matte.mp4 --out out.mp4 --size 1080x1920 \
+    --params '{"text": "FOCUS", "drift": 0, "bg_dim": 0.2}'
+```
+
+In a recipe, set `"matte": "clip_matte.mp4"` on the segment.
 
 Each `e-*/SKILL.md` has the same shape for that effect. Rebuild every sample with `python examples/make_samples.py`. Chain effects with `python -m fx recipe examples/recipe_example.json`. Check a matte with `python -m fx masks --in clip.mp4 --out mask_check.mp4`.
 
