@@ -29,10 +29,12 @@ def progress_list(ctx, p):
     prev = ctx.state.get("_scroll", float(target)); scroll = prev + (target - prev) * 0.25
     ctx.state["_scroll"] = scroll
     card = U.panel(pw, ph, p["radius"] * u, U.rgb(pal, p["panel"]), p["panel_alpha"])
-    U.put(card, U.text(p["title"], p["font"], 34 * u, tc), pad, pad - 6 * u)
-    U.put(card, U.text(p["subtitle"], "nunito", 18 * u, mc), pad, pad + 38 * u)
     bt = U.text(f"{max(0, cur + 1):02d}/{n:02d}", "mono", 20 * u, U.c255(pal, p["badge_text"]))
     bw, bh = bt.shape[1] + 22 * u, bt.shape[0] + 8 * u
+    ts = 34 * u; tt = U.text(p["title"], p["font"], ts, tc); room = pw - 2 * pad - bw - 12 * u
+    if tt.shape[1] > room: tt = U.text(p["title"], p["font"], max(10, ts * room / tt.shape[1]), tc)  # shrink to clear the badge
+    U.put(card, tt, pad, pad - 6 * u)
+    U.put(card, U.text(p["subtitle"], "nunito", 18 * u, mc), pad, pad + 38 * u)
     U.put(card, U.panel(bw, bh, bh / 2, U.rgb(pal, p["badge"])), pw - pad - bw, pad)
     U.put(card, bt, pw - pad - bw / 2, pad + bh / 2, anchor="cm")
     body = np.zeros((int(rh * vis), int(pw), 4), np.float32)

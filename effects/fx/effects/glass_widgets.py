@@ -12,14 +12,15 @@ _DEFAULT_WIDGETS = [
 
 @register("glass_widgets", defaults=dict(widgets=None, blur=22, tint="#FFFFFF", tint_alpha=0.16, rim_alpha=0.45, shadow=0.25,
                                          radius=30, text_color="#FFFFFF", accent="accent", track="#FFFFFF", font="nunito",
-                                         pop=0.45, bob=6, fade_out=0.25, layer="front"))
+                                         pop=0.45, bob=6, fade_out=0.25, layer="front", ui_scale=1.0))
 def glass_widgets(ctx, p):
     """Several small frosted-glass widgets pop in around the subject and bob gently up and down (vertical only, never
     circling). widgets: list of {"kind": label|stat|progress|dots, "pos": [x, y] (top-left, fractions of W and H),
     "w": width / W, "h": height / W, "at": seconds, "title", "value", "sub", "chip", "count", "fill"}.
     progress fills with the effect's progress unless "fill" (0..1) is given; dots light up one by one.
-    layer front = over the subject; behind = the subject passes in front of the widgets (needs a matte)."""
-    F, m = ctx.frame, ctx.mask; H, W = ctx.H, ctx.W; pal = ctx.palette; u = U.unit(ctx)
+    layer front = over the subject; behind = the subject passes in front of the widgets (needs a matte).
+    ui_scale (default 1.0) scales the text and padding inside the widgets (widget sizes stay as given)."""
+    F, m = ctx.frame, ctx.mask; H, W = ctx.H, ctx.W; pal = ctx.palette; u = U.unit(ctx) * p["ui_scale"]
     out = F.copy()
     tc = U.c255(pal, p["text_color"]); ac = U.c255(pal, p["accent"]); acf = U.rgb(pal, p["accent"])
     tint = U.rgb(pal, p["tint"]); trk = U.rgb(pal, p["track"])

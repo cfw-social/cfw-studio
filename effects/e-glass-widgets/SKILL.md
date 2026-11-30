@@ -83,9 +83,12 @@ Subject-aware effects need a subject matte. By default `fx` makes one with the s
   "pop": 0.45,
   "bob": 6,
   "fade_out": 0.25,
-  "layer": "front"
+  "layer": "front",
+  "ui_scale": 1.0
 }
 ```
+
+`ui_scale` (default 1.0) scales the text and padding inside each widget; the widget boxes keep their `w` / `h`. On a phone-first reel, 1.4 to 1.6 with larger boxes reads better.
 
 ## Checks
 
