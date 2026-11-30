@@ -47,7 +47,7 @@ def test_recipe_mask_src(tmp_path):
     ("checklist", {"reframe": {"scale": 1.1, "x": -0.2}, "pos": [0.48, 0.1], "width": 0.48}),
     ("editor_timeline", {"headline": "Cut in code", "headline_accent": "code"}),
     ("command_window", {"done": ["a", "b"], "ui_scale": 1.3}),
-    ("backdrop_words", {"text": "LIGHTS\nON", "glow": "#FFB000", "drift": 0}),
+    ("backdrop_words", {"text": "LIGHTS\nON", "glow": "glow", "drift": 0}),
     ("progress_list", {"items": ["a", "b", "c"], "steps": [0.1, 0.5, 0.9], "ui_scale": 1.3, "chip": True}),
     ("clone_wall", {"word": "24", "cols": 4, "rows": 4}),
     ("app_card", {"highlight": "one", "tagline": "Only one place.", "zoom_at": 0.6, "ui_scale": 1.2}),

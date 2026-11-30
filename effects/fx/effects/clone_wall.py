@@ -8,8 +8,8 @@ from . import _ui as U
 
 @register("clone_wall", defaults=dict(clips=None, cols=6, rows=6, gap=12, radius=14, tilt=4.0, seed=3, intro=0.5,
                                       self_delay=5, wall_dim=0.35, vignette=0.6, bg="bg", rim="glow", rim_size=24,
-                                      rim_strength=0.6, word=None, word_font="fraunces", word_color="#F5C451",
-                                      word_glow="#F59E0B", word_y=0.62, word_h=0.12, word_at=0.3))
+                                      rim_strength=0.6, word=None, word_font="fraunces", word_color="highlight",
+                                      word_glow="glow", word_y=0.62, word_h=0.12, word_at=0.3))
 def clone_wall(ctx, p):
     """The room behind the subject is replaced by a wall of small playing tiles (other clips, or delayed copies of this
     clip) that cascade in, sit slightly dimmed with a dark vignette, while the subject stays cut out in front with a soft
@@ -34,7 +34,7 @@ def clone_wall(ctx, p):
         s = ease("out_back", (ctx.t - d) / max(1e-3, p["intro"])) if p["intro"] > 0 else 1.0
         if s <= 0.02: continue
         img = bank.frame(k, ctx.i + k * 3, ctx, delay=int(p["self_delay"]) * (k % 6 + 1))
-        spr = card(img, tw, th, int(p["radius"] * u), 0, (1, 1, 1))
+        spr = card(img, tw, th, int(p["radius"] * u), 0, colorf(pal, "paper"))
         ang = jit[k, 0] * p["tilt"]; sc = clamp(s, 0, 1.2)
         bw = int((tw + th) * sc * 0.75) + 4; bh = bw
         M = cv2.getRotationMatrix2D((tw / 2, th / 2), ang, sc); M[0, 2] += bw / 2 - tw / 2; M[1, 2] += bh / 2 - th / 2

@@ -7,8 +7,8 @@ _ITEMS = ["/intro", "/cards", "/punch", "/spotlight", "/checklist", "/timeline",
 
 @register("progress_list", defaults=dict(ui_scale=1.0, title="Looks to try", subtitle="one clip, one command each", items=None, steps=None,
                                          first=0.3, visible=8, pos=[0.58, 0.40], width=0.38, row_h=0.052, radius=28,
-                                         panel="#FFFFFF", panel_alpha=0.96, text_color="#111111", muted="#9CA3AF",
-                                         check="#F59E0B", badge="#111111", badge_text="#FFFFFF", font="nunito-bold",
+                                         panel="paper", panel_alpha=0.96, text_color="ink", muted="muted",
+                                         check="accent", badge="ink", badge_text="paper", font="nunito-bold",
                                          chip=True, chip_pos=[0.04, 0.045], chip_label=None, chip_alpha=0.82, slide=0.4))
 def progress_list(ctx, p):
     """A white side panel lists every step of a run; as each step time arrives the step before it ticks, the current row
@@ -47,7 +47,7 @@ def progress_list(ctx, p):
         if done:
             s = ease("out_back", (ctx.t - steps[i + 1]) / 0.3) if i + 1 < n else 1.0
             U.circle(dot, r + 4, r + 4, r * lerp(0.7, 1.0, clamp(s, 0, 1.1)), ck)
-            U.check_mark(dot, r + 4, r + 4, r * 0.9, (1, 1, 1), 3.2 * u)
+            U.check_mark(dot, r + 4, r + 4, r * 0.9, U.rgb(pal, "paper"), 3.2 * u)
         else:
             U.circle(dot, r + 4, r + 4, r - 1, U.rgb(pal, p["muted"]), max(1, int(2.2 * u)))
         U.put(body, dot, cx - r - 4, cy - r - 4)
@@ -57,10 +57,10 @@ def progress_list(ctx, p):
     U.put(out, card, x, y, k)
     if p["chip"] and cur >= 0:
         lab = p["chip_label"] or items[cur].lstrip("/").replace("-", " ").capitalize()
-        num = U.text(f"{cur + 1:02d}/{n:02d}", "mono", 22 * u, (255, 255, 255))
-        txt = U.text(lab, p["font"], 28 * u, (255, 255, 255))
+        num = U.text(f"{cur + 1:02d}/{n:02d}", "mono", 22 * u, U.c255(pal, "paper"))
+        txt = U.text(lab, p["font"], 28 * u, U.c255(pal, "paper"))
         cw = num.shape[1] + txt.shape[1] + 58 * u; chh = max(num.shape[0], txt.shape[0]) + 16 * u
-        pill = U.panel(cw, chh, chh / 2, (0.07, 0.07, 0.08), p["chip_alpha"])
+        pill = U.panel(cw, chh, chh / 2, U.rgb(pal, "ink"), p["chip_alpha"])
         U.put(pill, U.panel(num.shape[1] + 16 * u, chh - 10 * u, (chh - 10 * u) / 2, ck), 5 * u, 5 * u)
         U.put(pill, num, 13 * u, chh / 2, anchor="lm")
         U.put(pill, txt, num.shape[1] + 36 * u, chh / 2, anchor="lm")

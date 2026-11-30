@@ -326,7 +326,7 @@ class Palette(Base):
 
     def test_default_explicit_and_near_black(self):
         d = self.palette(None)
-        self.assertEqual((d["BG"], d["FG"], d["ACCENT"]), ("#0F172A", "#F1F5F9", "#F97316"))
+        self.assertEqual((d["BG"], d["FG"], d["ACCENT"]), ("#0C1842", "#FDFDFC", "#FDA107"))
         d = self.palette({"bg": "#0F172A", "fg": "#F1F5F9", "accent": "#F97316"})
         self.assertEqual((d["BG"], d["BAND"], d["CAP_FG"]), ("#0F172A", "#0F172A", "#F1F5F9"))
         d = self.palette({"bg": "#000000", "fg": "#FFFFFF", "accent": "#F97316"})
@@ -335,7 +335,14 @@ class Palette(Base):
 
     def test_values_that_are_not_hex_colours_are_ignored(self):
         d = self.palette({"bg": "url(https://example.invalid/x)", "accent": "red;}</style>"})
-        self.assertEqual((d["BG"], d["ACCENT"]), ("#0F172A", "#F97316"))
+        self.assertEqual((d["BG"], d["ACCENT"]), ("#0C1842", "#FDA107"))
+
+    def test_primary_is_accent_and_the_default_is_navy_amber(self):
+        d = self.palette({"primary": "#336699"})
+        self.assertEqual(d["ACCENT"], "#336699")
+        self.assertEqual((d["BG"], d["FG"]), ("#0C1842", "#FDFDFC"))
+        self.assertNotIn("F97316", json.dumps(d))
+        self.assertNotIn("0F172A", json.dumps(d))
 
 
 @need_ffmpeg

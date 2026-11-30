@@ -4,8 +4,8 @@ from ..anim import ease, clamp, lerp
 from . import _ui as U
 
 @register("follow_button", defaults=dict(label="Follow", done_label="Following", tap_at=0.9, at=0.1, pos=[0.5, 0.2],
-                                         scale=1.0, color="#6D5BFF", done_color="#6D5BFF", text_color="#FFFFFF",
-                                         ripple="#FFFFFF", font="nunito-bold", plus=True, check=True))
+                                         scale=1.0, color="accent", done_color="ok", text_color="paper",
+                                         ripple="paper", font="nunito-bold", plus=True, check=True))
 def follow_button(ctx, p):
     """A pill button pops in (default upper middle), a tap ripple rings out at tap_at, the pill squashes and its label
     flips from `label` (with a +) to `done_label` (with a check). Generic button, no platform artwork; silent by design,
@@ -24,9 +24,9 @@ def follow_button(ctx, p):
     x0 = (bw - tx.shape[1] - ic - (10 * u if ic else 0)) / 2
     if ic and not done:
         c = x0 + ic / 2; m = bh / 2
-        U.put(btn, U.panel(ic, 4.5 * u, 2, (1, 1, 1)), c, m, anchor="cm"); U.put(btn, U.panel(4.5 * u, ic, 2, (1, 1, 1)), c, m, anchor="cm")
+        U.put(btn, U.panel(ic, 4.5 * u, 2, U.rgb(pal, "paper")), c, m, anchor="cm"); U.put(btn, U.panel(4.5 * u, ic, 2, U.rgb(pal, "paper")), c, m, anchor="cm")
     elif ic:
-        U.check_mark(btn, x0 + ic / 2, bh / 2, ic * 0.55, (1, 1, 1), 4.5 * u)
+        U.check_mark(btn, x0 + ic / 2, bh / 2, ic * 0.55, U.rgb(pal, "paper"), 4.5 * u)
     U.put(btn, tx, x0 + ic + (10 * u if ic else 0), bh / 2, anchor="lm")
     dt = ctx.t - p["tap_at"]
     sq = 1.0 - 0.1 * np.sin(np.pi * clamp(dt / 0.22)) if 0 <= dt <= 0.22 else 1.0

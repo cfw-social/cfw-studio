@@ -65,6 +65,10 @@ fx.apply_effect('app_card', "in.mp4", "out.mp4", palette="neutral-mono", params=
 
 Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
 
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour.
+
 ## Defaults
 
 ```json
@@ -92,15 +96,15 @@ Subject-aware effects need a subject matte. By default `fx` makes one with the s
     0.17
   ],
   "width": 0.86,
-  "card": "#0D1117",
-  "border": "#30363D",
-  "text_color": "#E6EDF3",
-  "muted": "#8B949E",
-  "link": "#58A6FF",
-  "chip": "#1F6FEB",
-  "marker": "#E3D83A",
+  "card": "panel",
+  "border": "line",
+  "text_color": "text",
+  "muted": "muted",
+  "link": "secondary",
+  "chip": "accent",
+  "marker": "highlight",
   "marker_alpha": 0.55,
-  "avatar": "#E25A8B",
+  "avatar": "hot",
   "radius": 22,
   "font": "nunito-bold"
 }

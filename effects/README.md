@@ -54,7 +54,7 @@ Twenty-five subject-aware effects (including `clone_wall`), eleven UI overlays (
 | [e-glass-widgets](e-glass-widgets/) | `glass_widgets` | foreground or behind | Several frosted widgets (label, stat, progress, dots) pop in around the subject and bob; never circle. | [glass_widgets.mp4](examples/samples/glass_widgets.mp4) |
 | [e-checklist](e-checklist/) | `checklist` | foreground | To-do panel whose items tick one by one, with a counter. | [checklist.mp4](examples/samples/checklist.mp4) |
 | [e-editor-timeline](e-editor-timeline/) | `editor_timeline` | foreground | Generic mini editor with tracks and a glowing playhead sweep. | [editor_timeline.mp4](examples/samples/editor_timeline.mp4) |
-| [e-match-cut](e-match-cut/) | `match_cut` | full frame | Fast cuts between generated page layouts; one boxed word stays locked in place. | [match_cut.mp4](examples/samples/match_cut.mp4) |
+| [e-match-cut](e-match-cut/) | `match_cut` | full frame | Magazine pages swap; one boxed word stays in the same place. | [match_cut.mp4](examples/samples/match_cut.mp4) |
 | [e-toggles](e-toggles/) | `toggles` | foreground | Generic settings card under the chin; switches flip on one by one. | [toggles.mp4](examples/samples/toggles.mp4) |
 | [e-command-window](e-command-window/) | `command_window` | full frame | Generic app window: a slash command types out, enter, hard cut to the clip. | [command_window.mp4](examples/samples/command_window.mp4) |
 | [e-progress-list](e-progress-list/) | `progress_list` | foreground | Side list of every step: current row bold, earlier rows tick, badge counts up, plus a step pill. | [progress_list.mp4](examples/samples/progress_list.mp4) |
@@ -191,9 +191,15 @@ Register a new effect with `@fx.register("name", defaults={...})` on `fn(ctx, pa
 
 ## Palettes
 
-Presets in `presets/` are JSON: `swatches` (name to hex) and `roles` (role to swatch or hex). Effects ask for `bg, outline, text, paper, accent, punch, glow, secondary, note, hot, split`. A colour param also accepts a swatch name or `#hex`.
+Presets in `presets/` are JSON: `swatches` (name to hex) and `roles` (role to swatch, another role, or hex). Effects ask for a role. A colour parameter also accepts a swatch name or a `#hex` override for that one parameter.
 
-Included: `navy-amber` (default example palette) and `neutral-mono`. Flat caption palettes (`{"primary": "#..", "punch": "#..", "outline": "#.."}`) are accepted. Set `FX_PALETTE` to change the default.
+Precedence, highest first:
+
+1. **Palette passed in the call.** `--palette`, `apply_effect(..., palette=)`, or the recipe's `palette` field. A preset name, a path, or JSON.
+2. **Brand palette.** When that value is `{bg, fg, accent}` or `{primary, secondary, accent}` (also `background`, `text`, `highlight`), those keys map onto roles: background and panel, text, and accent / punch / glow / highlight. `secondary` maps to the secondary role. A brand's `primary` is its colour. It fills accent only when `accent` is absent. It does not become the text colour. Explicit `roles` in the same object win over a brand key of the same name.
+3. **navy-amber default.** Any role still missing comes from `presets/navy-amber.json`. That preset is `DEFAULT_PRESET`. Passing nothing uses it for every role.
+
+`neutral-mono` is the other built-in preset. Both presets define the same roles: `bg, outline, text, paper, ink, panel, field, accent, punch, glow, highlight, secondary, note, hot, split, muted, line, chrome, ok, track1, track2, track3, track4`. Flat caption palettes (`{"primary": "#..", "punch": "#..", "outline": "#.."}`) still map `primary` to text, because that primary is the caption fill. Set `FX_PALETTE` to change the default preset name.
 
 ## Segmentation
 

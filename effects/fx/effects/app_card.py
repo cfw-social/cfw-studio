@@ -9,8 +9,8 @@ _ROWS = [["README.md", "what this project does"], ["scripts/", "the small helper
 @register("app_card", defaults=dict(ui_scale=1.0, owner="your-name", name="your-project", button="Save", tagline="A short line that says what this is.",
                                     chips=["video", "editing", "templates"], rows=None, highlight=None, at=0.1, drop=0.45,
                                     zoom_at=1.4, zoom=1.3, zoom_dur=0.6, focus=None, pos=[0.5, 0.17], width=0.86,
-                                    card="#0D1117", border="#30363D", text_color="#E6EDF3", muted="#8B949E", link="#58A6FF",
-                                    chip="#1F6FEB", marker="#E3D83A", marker_alpha=0.55, avatar="#E25A8B", radius=22, font="nunito-bold"))
+                                    card="panel", border="line", text_color="text", muted="muted", link="secondary",
+                                    chip="accent", marker="highlight", marker_alpha=0.55, avatar="hot", radius=22, font="nunito-bold"))
 def app_card(ctx, p):
     """A dark app-screen card (a generic project page: avatar, owner / name path, a button, a tagline, topic chips and a
     file list) drops in above the subject. At zoom_at the card pushes in toward the highlighted phrase (default the
@@ -55,7 +55,7 @@ def _draw(p, W, u, pal):
     tc, mc, lc = U.c255(pal, p["text_color"]), U.c255(pal, p["muted"]), U.c255(pal, p["link"])
     y = pad
     av = 40 * u; U.circle(c, pad + av / 2, y + av / 2 + 4 * u, av / 2, U.rgb(pal, p["avatar"]))
-    U.put(c, U.text(p["owner"][:1].upper(), p["font"], 22 * u, (255, 255, 255)), pad + av / 2, y + av / 2 + 4 * u, anchor="cm")
+    U.put(c, U.text(p["owner"][:1].upper(), p["font"], 22 * u, U.c255(pal, "paper")), pad + av / 2, y + av / 2 + 4 * u, anchor="cm")
     o = U.text(p["owner"] + " /", "nunito", 28 * u, lc); n = U.text(p["name"], p["font"], 28 * u, lc)
     ox = pad + av + 14 * u; U.put(c, o, ox, y + av / 2 + 4 * u, anchor="lm")
     nx = ox + o.shape[1] + 6 * u; U.put(c, n, nx, y + av / 2 + 4 * u, anchor="lm")
@@ -63,7 +63,7 @@ def _draw(p, W, u, pal):
     if p["highlight"] in (None, p["name"]):
         hl = (int(nx - 4 * u), int(y + av / 2 + 4 * u - n.shape[0] / 2), int(nx + n.shape[1] + 4 * u), int(y + av / 2 + 4 * u + n.shape[0] / 2))
     b = U.text(p["button"], "nunito", 22 * u, tc); bw, bh = b.shape[1] + 30 * u, 44 * u
-    U.put(c, U.panel(bw, bh, 8 * u, (0.13, 0.15, 0.18), 1.0, U.rgb(pal, p["border"]), max(1, int(1.2 * u))), cw - pad - bw, y)
+    U.put(c, U.panel(bw, bh, 8 * u, U.rgb(pal, "field"), 1.0, U.rgb(pal, p["border"]), max(1, int(1.2 * u))), cw - pad - bw, y)
     U.put(c, b, cw - pad - bw / 2, y + bh / 2, anchor="cm")
     y += int(70 * u)
     tg = U.text(p["tagline"], "nunito", 24 * u, tc); U.put(c, tg, pad, y)
@@ -72,7 +72,7 @@ def _draw(p, W, u, pal):
         hl = (int(pad + pre.shape[1] - 12 * u), int(y), int(pad + pre.shape[1] - 4 * u + hw.shape[1]), int(y + tg.shape[0]))
     y += int(50 * u); x = pad
     for chp in p["chips"]:
-        t = U.text(chp, "nunito", 18 * u, (88, 166, 255)); w = t.shape[1] + 20 * u
+        t = U.text(chp, "nunito", 18 * u, lc); w = t.shape[1] + 20 * u
         U.put(c, U.panel(w, 34 * u, 17 * u, U.rgb(pal, p["chip"]), 0.22), x, y); U.put(c, t, x + w / 2, y + 17 * u, anchor="cm"); x += w + 10 * u
     y += int(54 * u)
     tb = U.panel(cw - 2 * pad, rh * len(rows), 10 * u, (0, 0, 0), 0.0, U.rgb(pal, p["border"]), max(1, int(1.2 * u)))

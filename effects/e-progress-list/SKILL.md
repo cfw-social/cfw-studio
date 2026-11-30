@@ -65,6 +65,10 @@ fx.apply_effect('progress_list', "in.mp4", "out.mp4", palette="neutral-mono", pa
 
 Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
 
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour.
+
 ## Defaults
 
 ```json
@@ -83,13 +87,13 @@ Subject-aware effects need a subject matte. By default `fx` makes one with the s
   "width": 0.38,
   "row_h": 0.052,
   "radius": 28,
-  "panel": "#FFFFFF",
+  "panel": "paper",
   "panel_alpha": 0.96,
-  "text_color": "#111111",
-  "muted": "#9CA3AF",
-  "check": "#F59E0B",
-  "badge": "#111111",
-  "badge_text": "#FFFFFF",
+  "text_color": "ink",
+  "muted": "muted",
+  "check": "accent",
+  "badge": "ink",
+  "badge_text": "paper",
   "font": "nunito-bold",
   "chip": true,
   "chip_pos": [
