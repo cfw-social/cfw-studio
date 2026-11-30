@@ -1,0 +1,66 @@
+# Later format. Not what runs. Today's recipe is SKILL.md, manifest.json and steps/.
+id: r-checklist-explainer
+label: Checklist explainer
+summary: A talking-avatar vertical reel whose beats are a ticking checklist and nine more effects, ending on a follow button.
+
+blocks:
+  - id: b-heygen
+    variation: default
+  - id: b-audio
+    variation: default
+  - id: b-reel-premium
+    variation: default
+  - id: b-hyperframes
+    variation: default
+  - id: b-qa-gate
+    variation: default
+
+effects:
+  - id: e-progress-list
+  - id: e-glass-widgets
+  - id: e-comment-sheet
+  - id: e-app-card
+  - id: e-studio-split
+  - id: e-clone-wall
+  - id: e-limelight
+  - id: e-editor-timeline
+  - id: e-backdrop-words
+  - id: e-follow-button
+
+inputs:
+  - id: script
+    type: text
+    required: true
+    cardinality: one
+    description: Narration the avatar reads.
+  - id: avatar_id
+    type: text
+    required: true
+    cardinality: one
+    description: The brand's avatar id. Not stored in this template.
+  - id: voice_id
+    type: text
+    required: true
+    cardinality: one
+    description: The brand's voice id. Not stored in this template.
+  - id: end_card
+    type: text
+    required: false
+    cardinality: one
+    description: Button label on the end card.
+  - id: cta
+    type: text
+    required: false
+    cardinality: one
+    description: Call to action. Short text can be the button's done label.
+  - id: palette
+    type: json
+    required: false
+    cardinality: one
+    description: Brand palette. Absent means navy-amber.
+
+output:
+  kind: video
+  aspect: "9:16"
+  cardinality: one
+  description: The finished 1080x1920 reel.
