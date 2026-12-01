@@ -1,5 +1,5 @@
 """Text rendering to RGBA float arrays (PIL), with outline, cached."""
-import functools, os
+import functools, math, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -46,7 +46,7 @@ def font(name="nunito", size=100):
 
 def measure(text, fname="nunito", size=100, stroke=0):
     f = font(fname, size); bb = ImageDraw.Draw(Image.new("L", (1, 1))).multiline_textbbox((0, 0), text, font=f, stroke_width=stroke, align="center")
-    return bb[2] - bb[0], bb[3] - bb[1]
+    return int(math.ceil(bb[2]) - math.floor(bb[0])), int(math.ceil(bb[3]) - math.floor(bb[1]))
 
 def fit_size(text, fname, max_w, max_h=10 ** 6, start=400, stroke_frac=0.0):
     s = start
@@ -62,6 +62,7 @@ def render(text, fname="nunito", size=100, fill=(255, 255, 255), stroke=0, strok
     f = font(fname, size); pad = pad if pad is not None else stroke + 8
     d0 = ImageDraw.Draw(Image.new("L", (1, 1)))
     bb = d0.multiline_textbbox((0, 0), text, font=f, stroke_width=stroke, align=align, spacing=int(size * spacing))
+    bb = (math.floor(bb[0]), math.floor(bb[1]), math.ceil(bb[2]), math.ceil(bb[3]))     # multi-line boxes are floats: round outward
     w, h = bb[2] - bb[0] + 2 * pad, bb[3] - bb[1] + 2 * pad
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(im).multiline_text((pad - bb[0], pad - bb[1]), text, font=f, fill=tuple(fill) + (255,), stroke_width=stroke,

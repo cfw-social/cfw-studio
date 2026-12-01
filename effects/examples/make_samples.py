@@ -1,13 +1,13 @@
 """Render a short sample of every effect on the synthetic mannequin clip (safe to commit: no real people).
 Writes examples/samples/<effect>.mp4 (360x640) and examples/samples/_grid.mp4.
 Usage: python examples/make_samples.py [effect ...]"""
-import json, os, subprocess, sys, tempfile
+import json, math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import fx
 
 CLIP = os.path.join(HERE, "assets", "synthetic_mannequin.mp4"); OUT = os.path.join(HERE, "samples")
 if not os.path.exists(CLIP): subprocess.run([sys.executable, os.path.join(HERE, "make_synthetic_clip.py")], check=True)
-P = {  # sample params per effect (defaults otherwise)
+P = {  # sample params per effect (an effect that is not listed uses its defaults)
     "backdrop_words": {"words": [{"text": "FOCUS", "at": 0.1}, {"text": "REPEAT", "at": 1.2, "color": "secondary"}], "y": 0.45},
     "glass_card": {"title": "One tip", "body": "Keep one idea per card."},
     "countdown_behind": {"start_value": 3, "end_value": 0, "y": 0.3},
@@ -23,6 +23,7 @@ P = {  # sample params per effect (defaults otherwise)
     "pullback": {"at": 0.2, "dur": 0.7, "caption": "your caption here"},
     "redact": {"rects": [[0.6, 0.12, 0.35, 0.12]], "mode": "pixelate"},
     "label": {"text": "LABEL", "index": 1},
+    "shot_index": {"footer": "More to come", "footer_chip_at": 1.6},
 }
 SKIP = {"grid_collage"}
 names = sys.argv[1:] or [n for n in fx.list_effects() if n not in SKIP]
@@ -36,9 +37,10 @@ for n in names:
                     "-preset", "slow", "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", os.path.join(OUT, n + ".mp4")], check=True)
     print("sample", n)
 if not sys.argv[1:]:
+    cols = 5 if len(names) <= 30 else math.ceil(math.sqrt(len(names))); rows = -(-len(names) // cols)   # 5 columns up to 30 samples, then a square grid (7 x 7 for 48) so every tile keeps 9:16
     allc = [{"src": os.path.join(OUT, n + ".mp4"), "dur": 2.5} for n in names]
     r = {"out": os.path.join(tmpd, "_grid.mp4"), "size": [1080, 1920], "fps": 30, "palette": "neutral-mono", "seg": seg,
-         "segments": [{"src": CLIP, "dur": 3.0, "effects": [{"name": "grid_collage", "params": {"clips": allc, "cols": 5, "rows": 6, "title": "fx samples", "labels": names}}]}]}
+         "segments": [{"src": CLIP, "dur": 3.0, "effects": [{"name": "grid_collage", "params": {"clips": allc, "cols": cols, "rows": rows, "title": "fx samples", "labels": names}}]}]}
     fx.run_recipe(r, log=lambda *a, **k: None)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", r["out"], "-vf", "scale=540:960", "-c:v", "libx264", "-crf", "28", "-pix_fmt", "yuv420p",
                     "-an", "-movflags", "+faststart", os.path.join(OUT, "_grid.mp4")], check=True)

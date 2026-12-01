@@ -1,0 +1,39 @@
+# Catalog entry for CFW Studio (MIT).
+# Implementation: fx effect "voice_note" in the effects library (MIT).
+# See ../README.md (License).
+id: e-voice-note
+kind: effect
+variation: default
+fx_name: voice_note
+label: "Voice note"
+summary: "A voice-message bubble slides in and plays: the waveform fills as the playhead moves."
+
+inputs:
+  - id: clip
+    type: video
+    required: true
+    cardinality: one
+    description: Vertical video this effect is applied to. Optional --start and --end (seconds) limit the window; other frames pass through and audio is kept.
+  - id: params
+    type: json
+    required: false
+    cardinality: one
+    description: Optional effect parameters. Defaults and the sample params are in SKILL.md.
+  - id: palette
+    type: text
+    required: false
+    cardinality: one
+    description: Preset name (neutral-mono or navy-amber), a path to palette JSON, or inline palette JSON.
+
+outputs:
+  - id: treated_clip
+    type: video
+    cardinality: one
+    description: The clip with this effect applied.
+
+needs:
+  tools:
+    - python3
+    - ffmpeg
+    - ffprobe
+  providers: []
