@@ -300,3 +300,72 @@ def test_match_cut_label_says_magazine():
     assert 'label: "Magazine (match cut)"' in yaml
     assert "locked" not in yaml.lower()
     assert "magazine" in skill
+
+
+def _defaults():
+    return {"name": "navy-amber", "swatches": dict(fx.palette.DEFAULT_PALETTE["swatches"]), "roles": dict(fx.palette.DEFAULT_PALETTE["roles"])}
+
+
+def _with(overrides, swatches=None, name="navy-amber"):
+    exp = _defaults()
+    exp["name"] = name
+    exp["roles"].update(overrides)
+    exp["swatches"].update(swatches or {})
+    return exp
+
+
+def test_a_swatch_named_like_a_role_fills_that_role():
+    pal = fx.load_palette({"name": "study", "swatches": {"ink": "#14201A", "cream": "#F3ECDD", "muted": "#AA0000", "line": "#00AA00"},
+                           "roles": {"outline": "ink", "text": "cream"}})
+    assert [fx.role_hex(pal, k) for k in ("ink", "outline", "muted", "line")] == ["#14201A", "#14201A", "#AA0000", "#00AA00"]
+    assert fx.role_hex(pal, "text") == "#F3ECDD"
+    assert fx.role_hex(pal, "ok") == "#1F9D6A"  # a role the palette does not touch keeps the default
+
+
+def test_explicit_role_wins_over_a_same_named_swatch():
+    pal = fx.load_palette({"swatches": {"ink": "#14201A", "navy": "#0000FF"}, "roles": {"ink": "navy"}})
+    assert fx.role_hex(pal, "ink") == "#0000FF"
+
+
+def test_brand_key_wins_over_a_same_named_swatch():
+    pal = fx.load_palette({"swatches": {"bg": "#111111"}, "bg": "#222222"})
+    assert fx.role_hex(pal, "bg") == "#222222" and fx.role_hex(pal, "panel") == "#222222"
+    pal = fx.load_palette({"swatches": {"accent": "#111111"}, "accent": "#222222"})
+    assert fx.role_hex(pal, "accent") == "#222222" and fx.role_hex(pal, "highlight") == "#222222"
+
+
+def test_top_level_role_key_wins_over_a_same_named_swatch():
+    pal = fx.load_palette({"swatches": {"muted": "#111111"}, "muted": "#222222"})
+    assert fx.role_hex(pal, "muted") == "#222222" and fx.role_hex(pal, "track4") == "#222222"
+
+
+def test_role_chain_follows_a_swatch():
+    pal = fx.load_palette({"swatches": {"bg": "#111111"}})
+    assert fx.role_hex(pal, "bg") == "#111111" and fx.role_hex(pal, "panel") == "#111111"
+    assert fx.role_hex(pal, "text") == "#FDFDFC"
+
+
+def test_a_non_hex_swatch_does_not_break_loading_or_other_roles():
+    pal = fx.load_palette({"swatches": {"ink": "not a colour", "mist": "#123456"}})
+    assert pal["swatches"]["ink"] == "not a colour"
+    assert fx.role_hex(pal, "ink") == "#0C1842" and fx.role_hex(pal, "muted") == "#123456"
+
+
+def _preset(name):
+    import json
+    with open(os.path.join(fx.palette.PRESETS, name + ".json")) as fh:
+        d = json.load(fh)
+    return _with(d["roles"], d["swatches"], d["name"])
+
+
+def test_palettes_without_a_name_clash_load_exactly_as_before():
+    assert fx.load_palette() == _preset("navy-amber") == _defaults()
+    assert fx.load_palette("navy-amber") == _defaults()
+    assert fx.load_palette("neutral-mono") == _preset("neutral-mono")
+    assert fx.load_palette(BRAND) == _with({"bg": "#102030", "panel": "#102030", "outline": "#102030", "text": "#F4F1EA", "paper": "#F4F1EA",
+                                            "accent": "#E24A3B", "punch": "#E24A3B", "glow": "#E24A3B", "highlight": "#E24A3B"})
+    social = {"primary": "#111111", "secondary": "#F4F4F4", "accent": "#3B82F6"}
+    assert fx.load_palette(social) == _with({"accent": "#3B82F6", "punch": "#3B82F6", "glow": "#3B82F6", "highlight": "#3B82F6",
+                                             "secondary": "#F4F4F4", "note": "#F4F4F4"})
+    caps = {"primary": "#FFFFFF", "punch": "#FFD400", "outline": "#000000"}
+    assert fx.load_palette(caps) == _with({"text": "#FFFFFF", "punch": "#FFD400", "outline": "#000000"})

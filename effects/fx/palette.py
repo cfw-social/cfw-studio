@@ -6,7 +6,8 @@ Precedence when an effect draws:
      (also ``background`` / ``text`` / ``highlight``). Mapped onto fx roles.
   3. The navy-amber default for every role still missing. ``DEFAULT_PRESET`` is ``navy-amber``.
 
-Explicit ``roles`` in the same object win over a brand key of the same name. Preset names
+A swatch named like a role (``ink``, ``muted``, ``bg``...) fills that role unless the same object sets the role itself,
+by ``roles``, a brand key or a top-level role key. Explicit ``roles`` in the same object win over a brand key of the same name. Preset names
 (``navy-amber``, ``neutral-mono``) load ``presets/<name>.json`` and then fill any missing role
 from navy-amber.
 
@@ -161,7 +162,9 @@ def load_palette(src=None):
     if not isinstance(src, dict):
         raise TypeError("palette must be a preset name, path, JSON object, or dict")
     if "name" in src: pal["name"] = src["name"]
-    for k, v in (src.get("swatches") or {}).items(): pal["swatches"][k] = v
+    for k, v in (src.get("swatches") or {}).items():
+        pal["swatches"][k] = v
+        if k in pal["roles"] and _norm_hex(v): pal["roles"][k] = _norm_hex(v)   # a swatch named like a role fills it; the steps below still win
     inferred, consumed = _convert(src)
     for k, v in inferred.items(): pal["roles"][k] = v
     explicit = src.get("roles") or {}

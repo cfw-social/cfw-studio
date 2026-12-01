@@ -217,6 +217,8 @@ Register a new effect with `@fx.register("name", defaults={...})` on `fn(ctx, pa
 
 Presets in `presets/` are JSON: `swatches` (name to hex) and `roles` (role to swatch, another role, or hex). Effects ask for a role. A colour parameter also accepts a swatch name or a `#hex` override for that one parameter.
 
+A swatch named like a role (for example `ink`, `muted`, `line` or `bg`) fills that role, so your own colour is used instead of the navy-amber one. It does not when the same palette sets that role itself: an entry in `roles`, a brand key such as `bg` or `accent`, or a top-level role key with a hex value.
+
 Precedence, highest first:
 
 1. **Palette passed in the call.** `--palette`, `apply_effect(..., palette=)`, or the recipe's `palette` field. A preset name, a path, or JSON.
