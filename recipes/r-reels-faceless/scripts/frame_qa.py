@@ -194,8 +194,22 @@ MIN_FG = 0.003                # under this share of pixels a frame has no foregr
 
 
 def foreground(frame):
+    """Share of a grey frame's pixels more than FG_DELTA from its median level (the settled-card comparison)."""
     bg = median(frame[::7])
     return sum(1 for p in frame if abs(p - bg) > FG_DELTA) / float(len(frame))
+
+
+def colour_foreground(rgb):
+    """Share of an rgb24 frame's pixels where ANY channel is more than FG_DELTA from that channel's median.
+    Colour counts, not only brightness: a magenta shape on light blue is foreground. Same measure as b-qa-gate."""
+    n = len(rgb) // 3
+    if n == 0:
+        return 0.0
+    planes = [rgb[c::3] for c in range(3)]
+    meds = [median(pl[::7]) for pl in planes]
+    return sum(1 for i in range(n)
+               if abs(planes[0][i] - meds[0]) > FG_DELTA or abs(planes[1][i] - meds[1]) > FG_DELTA
+               or abs(planes[2][i] - meds[2]) > FG_DELTA) / float(n)
 
 
 def cmd_first_frames(a):
@@ -364,7 +378,8 @@ def contrast_stats(path, t):
     m = mean(fr)
     rng = max(fr) - min(fr)
     bright = sum(1 for p in fr if p >= 128) / float(len(fr))
-    ok = (m > 48 or (m >= 8 and rng >= 128 and bright >= 0.02)) and foreground(fr) >= MIN_FG   # and not one flat colour
+    detail = colour_foreground(raw_frame(path, t, None, (270, 480), "rgb24"))     # colour counts, not only brightness
+    ok = (m > 48 or (m >= 8 and rng >= 128 and bright >= 0.02)) and detail >= MIN_FG   # and not one flat colour
     return ok, m, rng, bright
 
 
@@ -389,7 +404,7 @@ def cmd_cover_pick(a):
     if best is None:
         sys.stderr.write("FAIL cover-pick: no card frame passes the cover contrast rule "
                          "(mean > 48, or mean >= 8 + range >= 128 + >= 2%% bright pixels; and the frame is not one flat colour: "
-                         ">= 0.3%% of pixels more than %d luma levels from the median)\n" % FG_DELTA)
+                         "at least 0.3%% of its pixels differ clearly from the rest, more than %d levels in red, green or blue from that channel's median)\n" % FG_DELTA)
         return 1
     sys.stderr.write("cover-pick: planner's cover_at fails the contrast rule; using %s at %.2fs\n" % (best[2], best[0]))
     print("%.3f" % best[0])

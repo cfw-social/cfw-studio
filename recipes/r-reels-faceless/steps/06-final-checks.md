@@ -65,7 +65,7 @@ python3 "$BLOCKS_DIR/b-qa-gate/check.py" --kind reel --spec "$RECIPE_DIR/accepta
 
 The spec's mechanical rows are: `qa_gate` (video stream, audio, 1080x1920, 30 fps, length, loudness, the
 frame-0 cover rule: bright and not one flat colour, one row each), the 30 to 90 s window, the canvas size, the not-black samples at
-0.05/0.20/0.40/0.60/0.80/0.95, the cover contrast and detail at frame 0 (a bright but flat frame fails) and the -14 LUFS (1.5) loudness. A check kind
+0.05/0.20/0.40/0.60/0.80/0.95, the cover contrast and detail at frame 0 (a bright but flat frame fails; colour counts as detail, not only brightness) and the -14 LUFS (1.5) loudness. A check kind
 the block does not know is a FAIL, never a skip. Never lower a threshold to pass.
 
 Also measure true peak (at most -1 dBTP, no clipping) with FFmpeg, and run the recipe's guards on the final

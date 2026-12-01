@@ -65,7 +65,7 @@ fade. If it is not, move `cover_at` in the beat list (rerun this step) rather th
 ### 2. The checks: `b-qa-gate`, and the delivery check that stops the step
 
 `acceptance.json` lists the measured checks (reel floor: size, frame rate, length, loudness near
--14 LUFS, audio, frame 0; duration 20 to 62 s; canvas 1080×1920; no black sample) and the questions
+-14 LUFS, audio, frame 0 bright and not one flat colour; duration 20 to 62 s; canvas 1080×1920; no black sample) and the questions
 that need a look. A check kind the block does not know is a FAIL, never a skip. The gate runs on
 `work/final_video.mp4`; nothing is in `saves/` as the final video yet.
 
