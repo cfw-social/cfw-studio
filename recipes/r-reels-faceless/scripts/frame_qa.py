@@ -19,8 +19,9 @@ Each subcommand prints what it measured and exits 1 when the picture fails (2 = 
                               frame to --out for the vision pass. The types in --exempt (default hook,typing:
                               their text is revealed line by line, or typed) are exempt from that "at least half
                               of the settled card" comparison ONLY. Every card, exempt or not, fails as "first
-                              frame is empty" when frame 1 has no foreground (under 0.3 percent of pixels, any
-                              colour channel more than 96 levels from its median).
+                              frame is empty" (message "too little on screen at the first frame") when frame 1 has
+                              under 0.1 percent of pixels as foreground (any colour channel more than 96 levels
+                              from its median). A cover needs at least 0.3 percent (cover-pick).
   band-scan VIDEO             Scans the bottom band (y >= --top, default 1832) of EVERY frame for frames whose
                               band lost its top layers while the picture just above did not change.
                               --skip-broll leaves b-roll beats out (footage may move in the band).
@@ -193,7 +194,8 @@ def cmd_av_span(a):
 CARD_CROP = "1080:1380:0:0"   # the card area: above the caption band (captions ride at y 1450-1710)
 CARD_SIZE = (270, 345)
 FG_DELTA = 96                 # a pixel is foreground when it differs this much from the card's background
-MIN_FG = 0.003                # under this share of pixels a frame has no foreground: it is empty (b-qa-gate uses 0.3 percent too)
+MIN_FG = 0.003                # the cover rule and the settled-card test: under 0.3 percent of pixels there is no foreground (b-qa-gate uses 0.3 percent too)
+EMPTY_FG = 0.001              # the first-frame EMPTINESS test only: under 0.1 percent of pixels the frame is empty (flat 0.00%, heavy grain about 0.07%)
 
 
 def foreground(frame):
@@ -237,7 +239,8 @@ def cmd_first_frames(a):
         c0 = foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE))
         cref = median([foreground(raw_frame(a.video, t, CARD_CROP, CARD_SIZE)) for t in refs])
         ratio = c0 / cref if cref > 0 else 0.0
-        empty0 = colour_foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE, "rgb24")) < MIN_FG
+        c0_colour = colour_foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE, "rgb24"))
+        empty0 = c0_colour < EMPTY_FG
         if a.out:
             save_frame(a.video, t0, os.path.join(a.out, "first-%s.png" % slug))
         status = "PASS"
@@ -246,7 +249,9 @@ def cmd_first_frames(a):
             why = "card has no foreground even when settled (%.2f%% of pixels)" % (cref * 100)
         elif empty0:
             status = "FAIL"                               # no card type may open on an empty frame, exempt or not
-            why = "first frame is empty: no headline or hero yet (%.2f%% foreground, the settled card has %.2f%%)" % (c0 * 100, cref * 100)
+            why = "too little on screen at the first frame (%.2f%% of pixels, need at least %.1f%%)" % (c0_colour * 100, EMPTY_FG * 100)
+            if typ in exempt:
+                why += "; this is a block card type, so check that the template starts with its text visible instead of re-authoring the card"
         elif ratio < a.min_ratio:
             status = "EXEMPT" if typ in exempt else "FAIL"      # exempt types skip only the half-of-settled comparison
             why = "first frame shows %.0f%% of the settled card" % (ratio * 100)
@@ -260,7 +265,8 @@ def cmd_first_frames(a):
         print(r)
     if fails:
         print("FAIL first-frames: not whole on frame 1: %s (entrances must not fade the headline or hero in "
-              "from opacity 0; re-author those cards)" % ", ".join(fails))
+              "from opacity 0; re-author those cards, except block card types, whose template must start with its "
+              "text visible)" % ", ".join(fails))
         return 1
     print("PASS first-frames: %d card(s) whole on frame 1" % len(cards))
     return 0
