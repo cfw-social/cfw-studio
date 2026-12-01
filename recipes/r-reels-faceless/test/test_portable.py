@@ -129,7 +129,7 @@ class NativeInstructions(unittest.TestCase):
 
     def test_source_version_and_truthful_requirements(self):
         manifest = json.loads((ROOT / "manifest.json").read_text())
-        self.assertEqual(manifest["recipeVersion"], "2026.11.7")
+        self.assertEqual(manifest["recipeVersion"], "2026.12.1")
         self.assertEqual(set(manifest["needs"]["os"]), {"windows", "macos", "linux"})
         self.assertIn("whisper-cpp", manifest["needs"]["tools"])
         self.assertEqual(manifest["recipe"], "r-reels-faceless")

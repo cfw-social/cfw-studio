@@ -164,7 +164,7 @@ which timestamp so the right earlier step can be rerun.
 All of them are in section 3 and section 4, on `work/final_video.mp4` (and the delivery check again on the copy in `saves/`):
 
 - `qa_gate` — the `b-qa-gate` reel floor: video and audio streams, 1080×1920, 30 fps, length above 0,
-  loudness about −14 LUFS, and the frame-0 cover rule (a bright frame, not black or flat).
+  loudness about −14 LUFS, and the frame-0 cover rule (a bright frame that also shows real picture detail: not black, and not one flat colour).
 - `duration_window` — duration within 20–65 s. `canvas_1080x1920` — video stream exactly 1080×1920.
 - `frame_not_black` — frames at 5/20/40/60/80/95 % have mean luma above 16/255.
 - Looks (your vision pass, section 3): `captions_legible_not_on_face`, `latin_script_only`,

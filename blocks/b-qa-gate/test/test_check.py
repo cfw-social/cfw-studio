@@ -423,6 +423,64 @@ class StrictTests(Base):
             shutil.rmtree(outside, ignore_errors=True)
 
 
+class CoverDetailTests(Base):
+    """The cover rule is brightness AND picture detail: a frame of one flat colour fails, whatever its colour."""
+    SIZE = "540x960"
+    # (name, lavfi source). The headline frame is three large bars (text stand-ins; no font needed).
+    FRAMES = {
+        "cream": "color=c=0xF5EFE0:s=%s",
+        "white": "color=c=white:s=%s",
+        "black": "color=c=black:s=%s",
+        "grey": "color=c=0x808080:s=%s",
+        "headline": ("color=c=0xF5EFE0:s=%s,drawbox=x=40:y=300:w=460:h=80:color=0x111111:t=fill,"
+                     "drawbox=x=40:y=420:w=330:h=80:color=0x111111:t=fill,drawbox=x=40:y=540:w=400:h=80:color=0x111111:t=fill"),
+        "picture": "testsrc2=s=%s",
+        "gradient": "gradients=s=%s:c0=0x203040:c1=0xe0c080:x0=0:y0=0:x1=540:y1=960:d=1",
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        for name, src in cls.FRAMES.items():
+            ff("-f", "lavfi", "-i", src % cls.SIZE, "-t", "1", "-r", "30", *X264, name + ".mp4")
+
+    def cover(self, name, **extra):
+        s = self.spec([{"id": "cover", "type": "contrast_floor", "crop": "540:960:0:0", "samples": [0], **extra}])
+        p, card = self.run_check("reel", s, name + ".mp4")
+        return p, self.row(card, "cover")
+
+    def test_flat_frames_fail_whatever_their_colour(self):
+        for name in ("cream", "white", "black", "grey"):
+            p, row = self.cover(name)
+            self.assertEqual(row["status"], "FAIL", name)
+            self.assertIn("nearly one flat colour", row["detail"] + row["value"], name)
+
+    def test_the_flat_frames_that_pass_the_old_brightness_rule_now_fail_on_detail_alone(self):
+        for name in ("cream", "white", "grey"):
+            p, row = self.cover(name)
+            self.assertEqual(row["status"], "FAIL", name)
+            self.assertNotIn("flat, dark or blank", row["detail"], name)       # brightness was fine; detail was not
+
+    def test_text_on_a_flat_background_and_a_picture_pass(self):
+        for name in ("headline", "picture", "gradient"):
+            p, row = self.cover(name)
+            self.assertEqual(row["status"], "PASS", (name, row))
+            self.assertIn("detail", row["value"], name)
+
+    def test_the_qa_gate_cover_row_uses_the_same_rule(self):
+        s = self.spec([{"id": "gate", "type": "qa_gate"}])
+        p, card = self.run_check("reel", s, "cream.mp4")
+        self.assertEqual(self.row(card, "gate.cover")["status"], "FAIL")
+        self.assertIn("nearly one flat colour", self.row(card, "gate.cover")["detail"])
+
+    def test_detail_threshold_is_a_setting_and_cannot_be_switched_off(self):
+        p, row = self.cover("headline", min_detail_pct=99)
+        self.assertEqual(row["status"], "FAIL")
+        p, card = self.run_check("reel", self.spec([{"id": "cover", "type": "contrast_floor", "crop": "540:960:0:0",
+                                                      "samples": [0], "min_detail_pct": 0}]), "cream.mp4")
+        self.assertEqual(self.row(card, "cover")["status"], "FAIL")
+
+
 class ImageTests(Base):
     @classmethod
     def setUpClass(cls):

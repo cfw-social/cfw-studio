@@ -47,7 +47,7 @@
       "samples": [
         0.0
       ],
-      "_note": "Cover rule: frame 0 is a bright frame OR a dark card with a bright headline; a flat dark/black frame fails."
+      "_note": "Cover rule: frame 0 is a bright frame OR a dark card with a bright headline, AND it shows real picture detail (at least 0.3 percent of pixels more than 96 luma levels from the median). A frame of one flat colour fails, whatever its colour: cream, white, grey and black."
     },
     {
       "id": "no_overlapping_text",

@@ -11,7 +11,7 @@ or recipe version has been proven.
 - The first frame of a card shows its headline and hero, moving in without an opacity fade (`card_fill.py`
   does this). Ghost glyphs are thematic numbers or letters, never placeholders. Use SVG or CSS icons.
 - A brand's palette and fonts come from that brand's own data. An explicit call to action wins. With no
-  handle, show no handle. Near-black canvases must still pass the brightness check.
+  handle, show no handle. Near-black canvases must still pass the brightness check, and every first frame must show real detail, not one flat colour.
 - Local assets, GSAP and fonts only, and every named font declared with a local `@font-face`; the render
   wrapper refuses a page that is not local. Text goes into a page only through a filler. No raw input in a
   script or a shell.

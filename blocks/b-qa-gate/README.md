@@ -143,9 +143,9 @@ a crop compares the crop's mean luma to `floor`.
 | `luma_floor_windows` | reel | `windows`, `windows_from`, `crop`, `floor`, `samples`, `expected_duration_s`, `duration_tolerance_s` (0.5) | Same, at each sample and at the start, middle and end of every window. Windows come from `windows` (a list of `[start, end]` pairs or `{"start", "end"}` objects), from `windows_from`, or both. See below. |
 | `json_array_nonempty` | reel | `min_items` (1), `item_keys` | The input is a JSON array with at least `min_items` items. With `item_keys`, every item is an object whose named keys hold non-empty text. |
 | `json_words_nonempty` | reel | `path` ("words"), `min_items` (1), `expected_duration_s`, `tail_tolerance_s` | The input is either a bare JSON array of words (what `b-audio` writes) or a JSON object whose `path` list holds them. Both shapes are checked the same way. Each word is an object with non-empty `text` and numeric `start` and `end`. Starts do not go backwards, and no end is before its start. With `expected_duration_s` written into the spec, the last end is within `tail_tolerance_s` before it (and not more than 0.5 s after). `tail_tolerance_s` alone is a FAIL. |
-| `contrast_floor` | reel, image | `crop`, `samples` ([0]), `bright_mean` (48), `min_mean` (8), `min_range` (128), `min_bright_pct` (2) | Cover rule. A bright frame, or a dark card with a bright element. A flat dark or black frame fails. |
+| `contrast_floor` | reel, image | `crop`, `samples` ([0]), `bright_mean` (48), `min_mean` (8), `min_range` (128), `min_bright_pct` (2), `min_detail_pct` (0.3) | Cover rule, two parts that must both hold. Bright: a bright frame, or a dark card with a bright element. Detail: the frame shows real picture detail, meaning at least `min_detail_pct` percent of its pixels differ from the frame's median luma by more than 96 levels (text, a picture or a shape; the same measure as the first-frames check of `r-reels-faceless`). A frame of one flat colour fails, however bright it is: cream, white, grey and black all fail with "first frame is nearly one flat colour". Large text on a flat background passes. `min_detail_pct` cannot go below 0.1. |
 | `not_flat` | image | `crop`, `min_range` (32) | The luma range (max minus min) is above `min_range`. A single colour fails. A mostly blank card with real content passes. |
-| `qa_gate` | reel | `format` (reel), `expect_fps` (30), `lufs_target` (-14), `lufs_tol` (1.5) | The reel floor in one check: video stream, audio, size for the format (`reel` 1080x1920, `landscape` 1920x1080, `square` 1080x1080), frame rate, length above 0, loudness, and the frame 0 cover rule. |
+| `qa_gate` | reel | `format` (reel), `expect_fps` (30), `lufs_target` (-14), `lufs_tol` (1.5) | The reel floor in one check: video stream, audio, size for the format (`reel` 1080x1920, `landscape` 1920x1080, `square` 1080x1080), frame rate, length above 0, loudness, and the frame 0 cover rule (bright, and not one flat colour: see `contrast_floor`). |
 | `perceptual` | reel, image | `desc` | Never passes or fails here. It becomes a LOOK row with `desc` as the question. |
 
 ### `windows_from`
@@ -212,7 +212,7 @@ A short summary of the limits below. Where this README does not say, it reads "n
 
 | What | Status | Detail |
 |---|---|---|
-| Automated tests | 55 tests, as of 2026-11-22 | `python3 -m unittest discover -s blocks/b-qa-gate/test`, from the repository root. They build small media with `ffmpeg`. |
+| Automated tests | 60 tests, as of 2026-12-01 | `python3 -m unittest discover -s blocks/b-qa-gate/test`, from the repository root. They build small media with `ffmpeg`. |
 | Run on which operating systems | macOS (Apple silicon) only; Linux and Windows not run | Python 3.15.2, Node 25.9.0, ffmpeg 8.1 on one Apple-silicon Mac. |
 | Run with a real provider account | no provider | No network, no key. |
 | Used in a real start-to-finish recipe run | yes, in recipe template runs with stand-in media on macOS, 2026-11-22 | Recipe runs used generated clips and generated speech, not a real reel from a provider. |
@@ -232,7 +232,7 @@ Run from the repository root. Needs `ffmpeg` and `ffprobe` on `PATH`.
 - A spec with an unexpected value never ends in a traceback: a check that cannot run becomes a FAIL row and the scorecard is still written. A spec nested too deeply to read is exit 2.
 - It measures; it does not judge. A reel can pass every check and still look wrong. The LOOK rows exist for that.
 - `loudness` and `mean_volume` read the whole file. A silent reel fails both.
-- `luma_floor` and `contrast_floor` use the mean luma of a crop at a few moments. A brief black flash between samples is not seen. Use `luma_floor_windows` or more `samples` to look closer.
+- `luma_floor` and `contrast_floor` use the luma of a crop at a few moments. A brief black flash between samples is not seen. The detail part of `contrast_floor` is a pixel count, not a judgement: a frame of tiny text or a very soft, low-contrast picture can fall under the 0.3 percent line, and a noisy flat frame can pass it. The look questions still apply. Use `luma_floor_windows` or more `samples` to look closer.
 - `luma_floor_windows` reads window files only by the `windows_from` rules above.
 - `json_words_nonempty` checks the shape and order of the words, not that they are right. The spotlight recipe's own check on words per second stays in the recipe.
 - There is no green-screen residual check.

@@ -32,6 +32,11 @@ import sys
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_LOOKS = 0, 1, 2, 4
 TIMEOUT_S = 300
 MAX_PIXELS = 100_000_000
+# "Picture detail" (the cover rule's second part): a pixel is detail when its luma differs by more than
+# DETAIL_DELTA from the frame's median luma. The same measure and numbers as the first-frames check of
+# r-reels-faceless (frame_qa.py: FG_DELTA 96, no foreground under 0.3 percent of pixels).
+DETAIL_DELTA = 96
+MIN_DETAIL_PCT = 0.3
 CROP_RE = re.compile(r"^(\d{1,5}):(\d{1,5}):(\d{1,5}):(\d{1,5})$")
 FORMATS = {
     "reel": (1080, 1920), "portrait": (1080, 1920),
@@ -148,7 +153,10 @@ class Tools:
             raise CheckFail("ffprobe gave unreadable output")
 
     def luma(self, path, crop, t):
-        """Full-range 0-255 luma stats of one frame: (mean, min, max, bright_fraction)."""
+        """Full-range 0-255 luma stats of one frame: (mean, min, max, bright_fraction, detail_fraction).
+
+        detail_fraction is the share of pixels whose luma differs from the frame's median luma by more than
+        DETAIL_DELTA: 0 for any one flat colour, a few percent for large text on a flat background."""
         vf = ((crop + ",") if crop else "") + "format=gray"
         args = ["-v", "error"]
         if t:
@@ -163,7 +171,14 @@ class Tools:
         n = len(out)
         mean = sum(k * v for k, v in hist.items()) / n
         bright = sum(v for k, v in hist.items() if k >= 128) / n
-        return mean, min(hist), max(hist), bright
+        seen, median = 0, 0
+        for k in sorted(hist):
+            seen += hist[k]
+            if seen * 2 >= n:
+                median = k
+                break
+        detail = sum(v for k, v in hist.items() if abs(k - median) > DETAIL_DELTA) / n
+        return mean, min(hist), max(hist), bright, detail
 
     def loudness(self, path):
         rc, _, err = self.run("ffmpeg", ["-hide_banner", "-nostats", "-i", path,
@@ -489,24 +504,40 @@ def cover_ok(mean, rng, bright, c):
         f"need mean>{bright_mean:g}, or mean>={min_mean:g} with range>={min_range:g} and >={min_bright * 100:g}% bright pixels"
 
 
+def detail_ok(detail, c):
+    """Brightness is not enough: the frame must also show real picture detail (not one flat colour)."""
+    min_pct = num(c, "min_detail_pct", MIN_DETAIL_PCT, lo=0.1, hi=100)
+    return detail * 100 >= min_pct, \
+        f"first frame is nearly one flat colour: need at least {min_pct:g}% of pixels more than {DETAIL_DELTA} luma levels away from the frame's main level (text, a picture or a shape)"
+
+
 def c_contrast_floor(ctx, c):
     crop = crop_of(c)
-    bad, vals = [], []
+    bad, flat, vals = [], [], []
     times = times_for(ctx, samples_of({"samples": c.get("samples", [0.0])}))
+    rule = detail_rule = ""
     for t in times:
-        mean, lo, hi, bright = ctx.tools.luma(ctx.input, crop, t)
+        mean, lo, hi, bright, detail = ctx.tools.luma(ctx.input, crop, t)
         ok, rule = cover_ok(mean, hi - lo, bright, c)
-        vals.append(f"t={t:g}: mean {mean:.0f}, range {hi - lo}, bright {bright * 100:.1f}%")
+        d_ok, detail_rule = detail_ok(detail, c)
+        vals.append(f"t={t:g}: mean {mean:.0f}, range {hi - lo}, bright {bright * 100:.1f}%, detail {detail * 100:.2f}%")
         if not ok:
             bad.append(t)
-    if bad:
-        raise CheckFail("flat, dark or blank at t=" + str(bad) + "; " + rule + " (" + "; ".join(vals) + ")")
+        if not d_ok:
+            flat.append(t)
+    if bad or flat:
+        parts = []
+        if flat:
+            parts.append(f"at t={flat}: {detail_rule}")
+        if bad:
+            parts.append(f"flat, dark or blank at t={bad}: {rule}")
+        raise CheckFail("; ".join(parts) + " (" + "; ".join(vals) + ")")
     return "; ".join(vals)
 
 
 def c_not_flat(ctx, c):
     min_range = num(c, "min_range", 32, lo=0, hi=255)
-    mean, lo, hi, _ = ctx.tools.luma(ctx.input, crop_of(c), 0.0)
+    mean, lo, hi = ctx.tools.luma(ctx.input, crop_of(c), 0.0)[:3]
     if hi - lo <= min_range:
         raise CheckFail(f"flat or blank: luma range {hi - lo}, needs more than {min_range:g}")
     return f"luma range {hi - lo}"

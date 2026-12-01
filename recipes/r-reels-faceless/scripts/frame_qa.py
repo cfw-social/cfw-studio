@@ -16,7 +16,8 @@ Each subcommand prints what it measured and exits 1 when the picture fails (2 = 
                               "Mid-clip source exhaustion ... stays blank"), so the reel ended on black.
   first-frames VIDEO BEATS    Frame 1 of every card must be whole: its foreground (headline + hero) must be
                               at least --min-ratio of the same card's settled foreground. Writes each first
-                              frame to --out for the vision pass.
+                              frame to --out for the vision pass. No card type is exempt unless the caller
+                              passes --exempt; a card whose first frame has no foreground fails as "empty".
   band-scan VIDEO             Scans the bottom band (y >= --top, default 1832) of EVERY frame for frames whose
                               band lost its top layers while the picture just above did not change.
                               --skip-broll leaves b-roll beats out (footage may move in the band).
@@ -189,6 +190,7 @@ def cmd_av_span(a):
 CARD_CROP = "1080:1380:0:0"   # the card area: above the caption band (captions ride at y 1450-1710)
 CARD_SIZE = (270, 345)
 FG_DELTA = 96                 # a pixel is foreground when it differs this much from the card's background
+MIN_FG = 0.003                # under this share of pixels a frame has no foreground: it is empty (b-qa-gate uses 0.3 percent too)
 
 
 def foreground(frame):
@@ -221,12 +223,15 @@ def cmd_first_frames(a):
         if a.out:
             save_frame(a.video, t0, os.path.join(a.out, "first-%s.png" % slug))
         status = "PASS"
-        if cref < 0.003:
+        if cref < MIN_FG:
             status = "FAIL"
             why = "card has no foreground even when settled (%.2f%% of pixels)" % (cref * 100)
         elif ratio < a.min_ratio:
             status = "EXEMPT" if typ in exempt else "FAIL"
-            why = "first frame shows %.0f%% of the settled card" % (ratio * 100)
+            if c0 < MIN_FG:
+                why = "first frame is empty: no headline or hero yet (%.2f%% foreground, the settled card has %.2f%%)" % (c0 * 100, cref * 100)
+            else:
+                why = "first frame shows %.0f%% of the settled card" % (ratio * 100)
         else:
             why = "first frame shows %.0f%% of the settled card" % (min(ratio, 9.99) * 100)
         rows.append("%-6s %-24s type=%-10s t=%.2fs  fg0=%.2f%% fgref=%.2f%%  %s"
@@ -359,7 +364,7 @@ def contrast_stats(path, t):
     m = mean(fr)
     rng = max(fr) - min(fr)
     bright = sum(1 for p in fr if p >= 128) / float(len(fr))
-    ok = m > 48 or (m >= 8 and rng >= 128 and bright >= 0.02)
+    ok = (m > 48 or (m >= 8 and rng >= 128 and bright >= 0.02)) and foreground(fr) >= MIN_FG   # and not one flat colour
     return ok, m, rng, bright
 
 
@@ -383,7 +388,8 @@ def cmd_cover_pick(a):
             best = (t, bright, name)
     if best is None:
         sys.stderr.write("FAIL cover-pick: no card frame passes the cover contrast rule "
-                         "(mean > 48, or mean >= 8 + range >= 128 + >= 2%% bright pixels)\n")
+                         "(mean > 48, or mean >= 8 + range >= 128 + >= 2%% bright pixels; and the frame is not one flat colour: "
+                         ">= 0.3%% of pixels more than %d luma levels from the median)\n" % FG_DELTA)
         return 1
     sys.stderr.write("cover-pick: planner's cover_at fails the contrast rule; using %s at %.2fs\n" % (best[2], best[0]))
     print("%.3f" % best[0])
@@ -445,8 +451,10 @@ def main(argv=None):
     s.add_argument("--outro", type=float, default=None, help="outro card start time in VIDEO (checked too)")
     s.add_argument("--out", default="", help="write first-<slug>.png here for the vision pass")
     s.add_argument("--min-ratio", type=float, default=0.5)
-    s.add_argument("--exempt", default="hook,typing",
-                   help="card types reported but not failed (the b-typing-ui hook and typing cards animate their text in by design)")
+    s.add_argument("--exempt", default="",
+                   help="comma-separated card types reported but not failed. Default: none, so every card type must show "
+                        "real content on its first frame. Pass it only when the caller has decided a type may start empty "
+                        "(for example --exempt hook,typing)")
     s.set_defaults(fn=cmd_first_frames)
     s = sub.add_parser("band-scan"); s.add_argument("video")
     s.add_argument("--beats", default="", help="beat list: scan each beat as its own segment")

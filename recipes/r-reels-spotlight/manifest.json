@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-spotlight",
-  "recipeVersion": "2026.11.6",
+  "recipeVersion": "2026.12.1",
   "label": "Spotlight reel",
   "deliverable": {
     "kind": "video",

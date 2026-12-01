@@ -271,6 +271,55 @@ class FirstFrameWhole(Base):
 
 
 @need_ffmpeg
+class FirstFrameNoExemptionByDefault(Base):
+    """No card type is exempt unless the caller passes --exempt."""
+
+    def clips(self):
+        whole = os.path.join(self.tmp, "whole.mp4")
+        card_clip(whole, 2.0)                       # text-like bars on a flat background, there from frame 1
+        empty = os.path.join(self.tmp, "empty.mp4")
+        card_clip(empty, 2.0, late=0.5)             # a flat background for the first half second
+        body = os.path.join(self.tmp, "body.mp4")
+        concat([whole, empty], body)
+        return body
+
+    def beats(self, types):
+        beats = os.path.join(self.tmp, "beats.json")
+        beats_json(beats, [2.0, 2.0], types=types, slugs=["beat0-text", "beat1-blank"])
+        return beats
+
+    def test_a_hook_or_typing_card_that_starts_on_text_passes_with_no_exemption(self):
+        body = self.clips()
+        for typ in ("hook", "typing"):
+            r = qa("first-frames", body, self.beats([typ, "standard"]))
+            self.assertRegex(r.stdout, r"PASS\s+beat0-text\s+type=%s" % typ)
+
+    def test_a_hook_or_typing_card_that_starts_empty_fails_as_empty_by_default(self):
+        body = self.clips()
+        for typ in ("hook", "typing"):
+            r = qa("first-frames", body, self.beats(["standard", typ]))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"FAIL\s+beat1-blank\s+type=%s" % typ)
+            self.assertIn("first frame is empty", r.stdout)
+
+    def test_the_exemption_still_works_when_the_caller_passes_it(self):
+        body = self.clips()
+        r = qa("first-frames", body, self.beats(["standard", "hook"]), "--exempt", "hook,typing")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertRegex(r.stdout, r"EXEMPT\s+beat1-blank\s+type=hook")
+        r = qa("first-frames", body, self.beats(["standard", "standard"]), "--exempt", "hook,typing")
+        self.assertEqual(r.returncode, 1, r.stdout)            # a standard card is never exempted by that list
+
+    def test_cover_pick_refuses_a_flat_bright_frame(self):
+        flat = os.path.join(self.tmp, "flat.mp4")
+        ff("-f", "lavfi", "-i", "color=c=0xF5EFE0:s=1080x1920:r=30:d=4", "-c:v", "libx264", "-preset", "ultrafast",
+           "-pix_fmt", "yuv420p", flat)
+        r = qa("cover-pick", flat, self.beats(["standard", "standard"]), "--cover-at", "1.0")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("not one flat colour", r.stderr)
+
+
+@need_ffmpeg
 class BottomBand(Base):
     """Every frame is scanned: the fault hit single frames and short runs, so a sample would miss it."""
     BAD = [7, 31] + list(range(70, 83)) + [150]
