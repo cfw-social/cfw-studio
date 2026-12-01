@@ -57,6 +57,35 @@ def test_older_text_effects_accept_a_line_break(name, key):
     assert out.shape == F.shape and np.isfinite(out).all()
 
 
+@pytest.mark.parametrize("raw", ["a\r\nb", "a\rb"])
+def test_text_treats_a_carriage_return_as_a_line_break(raw):
+    from fx import text as T
+    assert np.array_equal(T.render(raw, "nunito", 40), T.render("a\nb", "nunito", 40))
+    assert T.measure(raw, "nunito", 40) == T.measure("a\nb", "nunito", 40)
+    assert T.fit_size(raw, "nunito", 300) == T.fit_size("a\nb", "nunito", 300)
+
+
+def test_text_render_stays_a_cached_function():
+    from fx import text as T
+    assert all(hasattr(T.render, n) for n in ("cache_info", "cache_clear", "__wrapped__"))
+
+
+def test_text_still_takes_bytes():
+    """Bytes text rendered before the carriage-return fix; the fix only rewrites real strings."""
+    from fx import text as T
+    assert np.array_equal(T.render(b"abc", "nunito", 40), T.render("abc", "nunito", 40))
+    assert T.measure(b"abc", "nunito", 40) == T.measure("abc", "nunito", 40)
+
+
+@pytest.mark.parametrize("name,params", [("stamp", {"text": "BIG{}HIT"}), ("label", {"text": "BIG{}HIT"}), ("backdrop_words", {"text": "BIG{}HIT", "drift": 0})])
+def test_older_text_effects_accept_a_carriage_return(name, params):
+    F = np.full((320, 180, 3), 0.4, np.float32); M = np.zeros((320, 180), np.float32); M[80:300, 50:130] = 1
+    def run(sep):
+        p = {k: v.format(sep) if isinstance(v, str) else v for k, v in params.items()}
+        return fx.apply_frame(name, F, F, M, 0.5, 1.0, 15, 30, fx.load_palette(), p, {})
+    assert np.array_equal(run("\r\n"), run("\n"))
+
+
 @pytest.mark.parametrize("name,params", [
     ("limelight", {"word": "LIT", "bg_blur": 2, "beam": False, "sparkles": 0}),
     ("backdrop_words", {"text": "PUNCH", "bg_dim": 0.2, "drift": 0}),

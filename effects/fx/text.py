@@ -45,6 +45,7 @@ def font(name="nunito", size=100):
     return f
 
 def measure(text, fname="nunito", size=100, stroke=0):
+    if isinstance(text, str): text = text.replace("\r\n", "\n").replace("\r", "\n")   # PIL's raqm layout raises on a carriage return
     f = font(fname, size); bb = ImageDraw.Draw(Image.new("L", (1, 1))).multiline_textbbox((0, 0), text, font=f, stroke_width=stroke, align="center")
     return int(math.ceil(bb[2]) - math.floor(bb[0])), int(math.ceil(bb[3]) - math.floor(bb[1]))
 
@@ -59,6 +60,7 @@ def fit_size(text, fname, max_w, max_h=10 ** 6, start=400, stroke_frac=0.0):
 @functools.lru_cache(maxsize=256)
 def render(text, fname="nunito", size=100, fill=(255, 255, 255), stroke=0, stroke_fill=(0, 0, 0), align="center", spacing=0.0, pad=None):
     """-> float32 RGBA (h,w,4). Cached; treat as read-only."""
+    if isinstance(text, str): text = text.replace("\r\n", "\n").replace("\r", "\n")
     f = font(fname, size); pad = pad if pad is not None else stroke + 8
     d0 = ImageDraw.Draw(Image.new("L", (1, 1)))
     bb = d0.multiline_textbbox((0, 0), text, font=f, stroke_width=stroke, align=align, spacing=int(size * spacing))
