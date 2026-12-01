@@ -161,8 +161,10 @@
     tl.fromTo("#hs-title-stack", { scale: 0.98 },
       { scale: 1.02, duration: DURATION / pulseCycles, ease: "sine.inOut", repeat: pulseCycles - 1, yoyo: true }, 0);
 
-    tl.fromTo("#hs-eyebrow", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.1);
-    tl.fromTo("#hs-line1", { y: 22, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power4.out" }, 0.2);
+    /* The eyebrow and the first line are on screen at full opacity from frame 1 and only settle into place
+       (no fade from nothing), so a video that opens on this card never opens on an empty frame. */
+    tl.fromTo("#hs-eyebrow", { y: 22 }, { y: 0, duration: 0.45, ease: "power3.out" }, 0);
+    tl.fromTo("#hs-line1", { y: 22, scale: 0.94 }, { y: 0, scale: 1, duration: 0.45, ease: "power4.out" }, 0);
     if (hasLine2) tl.fromTo("#hs-line2", { y: 22, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power4.out" }, 0.37);
     if (hasLine3) tl.fromTo("#hs-line3", { y: 22, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power4.out" }, 0.52);
     if (hasSub) tl.fromTo("#hs-subhead", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.65);

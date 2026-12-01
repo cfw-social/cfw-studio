@@ -53,6 +53,10 @@ Other arguments:
 
 Both scripts print one line on stdout, and a note on stderr if `gsap.min.js` is not yet beside the page.
 
+## The first frame
+
+Text is on screen from frame 1. The hook card's eyebrow and first line, and the typing card and its label, start at full opacity at time 0 and only settle into place (a small move and scale); nothing fades in from nothing. Later hook lines, the subhead, the bottom tag and the typing itself still animate in at their own times. A video that opens on one of these cards therefore never opens on an empty frame, and the card passes the first-frame check of `r-reels-faceless` with no exemption. The typing card's prompt starts empty (typing begins at 0.5 s); the card, its label and the cursor are the frame-1 content.
+
 ## Where the caption band sits
 
 Recipes that burn captions into the reel place a caption band 260 px tall. Its top edge is the `--cap-top` setting of `b-reel-premium`, about 1180 for a full-frame speaker, 1020 when a card sits at the bottom, and 1450 for a motion-graphics layout. Two places on these cards fall inside that band:
@@ -145,7 +149,7 @@ A short summary of the limits below. Where this README does not say, it reads "n
 
 | What | Status | Detail |
 |---|---|---|
-| Automated tests | 58 tests, as of 2026-11-22 | `python3 -m unittest discover -s blocks/b-typing-ui/test`, from the repository root. They do not render the pages. |
+| Automated tests | 62 tests, as of 2026-12-01 | `python3 -m unittest discover -s blocks/b-typing-ui/test`, from the repository root. They do not render the pages. |
 | Run on which operating systems | macOS (Apple silicon) only; Linux and Windows not run | Python 3.15.2, Node 25.9.0, ffmpeg 8.1 on one Apple-silicon Mac. |
 | Run with a real provider account | no provider | No network, no key. |
 | Used in a real start-to-finish recipe run | yes, in recipe template runs with stand-in media on macOS, 2026-11-22 | Part of the reel recipe template runs. The media was generated, not a real reel. |

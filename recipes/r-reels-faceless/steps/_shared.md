@@ -157,7 +157,7 @@ report it before any paid call.
 - Every graphics beat has a bright headline, an illustrative hero, a thematic ghost number or letter,
   ambient motion for its whole span and one paused, seekable timeline. Frame 1 is whole: the headline
   and hero never fade in from `opacity: 0`. `card_fill.py` does this. The `hook` and `typing` cards of
-  `b-typing-ui` (given the palette's `--bg` and `--fg`) animate their text in today. The first-frame check does not exempt them: a card whose first frame is empty fails with "first frame is empty". Fix the card so its text is on screen from frame 1. Only a caller who has chosen to accept an empty first frame passes `--exempt hook,typing`.
+  `b-typing-ui` (given the palette's `--bg` and `--fg`) have their text on screen from frame 1 and settle into place. The first-frame check exempts no card type: a card whose first frame is empty fails with "first frame is empty". Only a caller who has chosen to accept an empty first frame passes `--exempt hook,typing`.
 - Narration is normalised once to -14 LUFS and never cut, retimed or normalised again. The mixed
   reel is mastered once more after the sound effects (step 5).
 - Options and defaults: `target_seconds=45` (30 to 90 including the 0.4 second cover and the outro),
