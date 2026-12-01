@@ -1,0 +1,39 @@
+# Catalog entry for CFW Studio (MIT).
+# Implementation: fx effect "studio_split" in the effects library (MIT).
+# See ../README.md (License).
+id: e-studio-split
+kind: effect
+variation: default
+fx_name: studio_split
+label: "Studio split"
+summary: "Split screen: a generic editing-app window on a light page fills the top (the clip plays in its preview pane, a sound list with waveforms, a timeline with a playhead, a cursor that clicks one row); the speaker stays on the bottom."
+
+inputs:
+  - id: clip
+    type: video
+    required: true
+    cardinality: one
+    description: Vertical video this effect is applied to. Optional --start and --end (seconds) limit the window; other frames pass through and audio is kept.
+  - id: params
+    type: json
+    required: false
+    cardinality: one
+    description: Optional effect parameters. Defaults and the sample params are in SKILL.md.
+  - id: palette
+    type: text
+    required: false
+    cardinality: one
+    description: Preset name (neutral-mono or navy-amber), a path to palette JSON, or inline palette JSON.
+
+outputs:
+  - id: treated_clip
+    type: video
+    cardinality: one
+    description: The clip with this effect applied.
+
+needs:
+  tools:
+    - python3
+    - ffmpeg
+    - ffprobe
+  providers: []

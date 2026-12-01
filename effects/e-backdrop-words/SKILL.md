@@ -53,6 +53,36 @@ import fx
 fx.apply_effect('backdrop_words', "in.mp4", "out.mp4", palette="neutral-mono", params={'words': [{'text': 'FOCUS', 'at': 0.1}, {'text': 'REPEAT', 'at': 1.2, 'color': 'secondary'}], 'y': 0.45})
 ```
 
+## Preset: punch (one word, no movement after it lands)
+
+One giant word slams in behind the subject and then holds still. `bg_dim` (off by default) darkens the room, not the subject, as it lands. Set `drift` to 0 so the word does not creep after landing. Nothing circles or orbits.
+
+```bash
+python -m fx apply --effect backdrop_words --in "$CLIP" --out "$OUT" --size 1080x1920 \
+  --matte "$MATTE" \
+  --params '{"text": "GROWTH", "punch_from": 2.4, "punch": 0.45, "drift": 0, "bg_dim": 0.2, "y": 0.26, "max_h": 0.2, "shake": 10}'
+```
+
+`--matte` is optional (see Matte below). Without it, `fx` segments the clip itself.
+
+## Preset: neon (glowing words behind the subject)
+
+`glow` (off by default) adds a soft halo of one colour around the letters, also behind the subject, so the word reads like a lit sign. Pair a light fill with a warmer glow and keep `drift` at 0. Use `\n` for two stacked lines.
+
+```bash
+python -m fx apply --effect backdrop_words --in "$CLIP" --out "$OUT" --size 1080x1920 \
+  --matte "$MATTE" \
+  --params '{"text": "LIGHTS\\nON", "color": "paper", "glow": "glow", "glow_size": 36, "drift": 0, "bg_dim": 0.25, "y": 0.2, "max_h": 0.3, "width": 0.8}'
+```
+
+## Matte
+
+Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
+
+## Palette
+
+Every colour this effect draws is a palette role (`accent`, `outline`, each word's `color`, and the optional neon `glow`). Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. The punch preset uses these same roles; `bg_dim` only darkens the room.
+
 ## Defaults
 
 ```json
@@ -72,7 +102,11 @@ fx.apply_effect('backdrop_words', "in.mp4", "out.mp4", palette="neutral-mono", p
   "angle": 0.0,
   "shadow": 0.45,
   "opacity": 1.0,
-  "shake": 6
+  "shake": 6,
+  "bg_dim": 0.0,
+  "glow": null,
+  "glow_size": 36,
+  "glow_strength": 0.9
 }
 ```
 
@@ -80,4 +114,5 @@ fx.apply_effect('backdrop_words', "in.mp4", "out.mp4", palette="neutral-mono", p
 
 - The words pass behind the subject.
 - Timed words change across the clip.
+- With `glow`, the halo stays behind the subject too.
 - The output duration matches the source.

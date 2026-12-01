@@ -1,0 +1,14 @@
+{
+  "recipe": "r-checklist-explainer",
+  "spec_version": 1,
+  "checks": [
+    {"id": "qa_gate", "kind": "mechanical", "type": "qa_gate", "format": "reel"},
+    {"id": "duration_window", "kind": "mechanical", "type": "duration_window", "min_s": 20, "max_s": 62},
+    {"id": "canvas_1080x1920", "kind": "geometry", "type": "dims", "w": 1080, "h": 1920},
+    {"id": "frame_not_black", "kind": "geometry", "type": "luma_floor", "crop": "1080:1920:0:0", "floor": 16, "samples": [0.1, 0.3, 0.5, 0.7, 0.9]},
+    {"id": "beats_in_order", "kind": "perceptual", "type": "perceptual", "desc": "The ten effects appear in order: progress list, glass widgets, comment sheet, app card, studio split, clone wall, limelight word, editor timeline, neon backdrop words, follow button."},
+    {"id": "limelight_word", "kind": "perceptual", "type": "perceptual", "desc": "The limelight beat shows the supplied word, with the background blurred and the person still lit."},
+    {"id": "neon_word", "kind": "perceptual", "type": "perceptual", "desc": "The backdrop-words beat shows a glowing word behind the person. The glow follows the palette."},
+    {"id": "end_card", "kind": "perceptual", "type": "perceptual", "desc": "The last beat is the follow button. Its label is the supplied end-card text when one was given, and the call to action is the supplied CTA, not a line invented by the template."}
+  ]
+}

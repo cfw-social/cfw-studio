@@ -1,0 +1,53 @@
+# Checklist explainer: shared rules (read before every step)
+
+You are the bot running ONE step of `r-checklist-explainer`. You are given this file, your step's file, the order brief and the files the step lists. Do not run other steps.
+
+This is a teaching template. It does not run for a brand by itself. A brand's own recipe is a separate copy the bot builds and saves. There is no import that makes a `my-` recipe inherit this folder.
+
+## Where things are
+
+`RECIPE_DIR` and `BLOCKS_DIR` are absolute paths. Set `RECIPE_DIR` once before any step. A relative path breaks because the commands run from the step workdir.
+
+```bash
+RECIPE_DIR="$(cd /path/to/the/repository/recipes/r-checklist-explainer && pwd)" || exit 1
+BLOCKS_DIR="$(cd "$RECIPE_DIR/../../blocks" && pwd)" || exit 1
+EFFECTS_DIR="$(cd "$RECIPE_DIR/../../effects" && pwd)" || exit 1
+```
+
+A step calls a block as `"$BLOCKS_DIR/b-<name>/..."` and a script of this recipe as `"$RECIPE_DIR/scripts/<name>.py"`. It never refers to a folder outside the workdir, this recipe, `"$BLOCKS_DIR"` or `"$EFFECTS_DIR"`.
+
+## The step workdir
+
+| Where | What |
+|---|---|
+| `inputs/script/` | Narration, plain text or `script.json` with `{"text": "..."}`. |
+| `inputs/avatar_id/` | Provider avatar id as text. Absent: `brief.json.brand.heygen.avatarId`. |
+| `inputs/voice_id/` | Provider voice id as text. Absent: `brief.json.brand.heygen.voiceId`. |
+| `inputs/end_card/` | End-card button text. `end_card.txt` or `end_card.md`. |
+| `inputs/cta/` | Call to action. `cta.txt` or `cta.md`. |
+| `inputs/checklist/checklist.json` | Optional `{"items": ["...", ...]}` for the progress list. |
+| `inputs/word/word.txt` | Optional limelight word. Absent: the first long word of the narration. |
+| `inputs/comment/comment.txt` | Optional typed comment. |
+| `inputs/app/app.json` | Optional `{"owner", "name"}` for the app card. |
+| `inputs/matte/` | Optional person matte video, white = subject, same timing as the avatar. |
+| `brief.json` | `brand.palette` when the brand overrides navy-amber. `brand.heygen` for ids when the input folders are absent. |
+| `prior/` | Saves from earlier steps. |
+| `saves/` | This step's saves. |
+| `work/` | Scratch. Do not write outside `work/`, `saves/` and the renderer folders a block makes. |
+| `needs_input.json` | Written only when a listed input is missing. Then stop with no other output. |
+
+If you run every step in one folder, copy saves forward yourself: `mkdir -p prior && cp saves/* prior/`.
+
+## Palette
+
+Default is the navy-amber preset. A brand override is `brief.json.brand.palette`, shaped `{bg, fg, accent}` or `{primary, secondary, accent}`. `scripts/palette_resolve.py` loads `effects/fx/palette.py` and writes `work/palette.json`. Do not type a colour into a shell command. Do not invent a palette.
+
+## Copy
+
+Avatar id, voice id, end-card text, CTA, checklist lines, the limelight word, the comment and the app-card names are parameters. This folder does not contain them. No end-card text means the follow button keeps the effect's own default label. No CTA means no done-label is set. Never invent a handle, a name or a line of copy.
+
+## Safety
+
+Only step 0 uses a provider key. The key is a plain unexported shell variable for that one command. It is never read from a file, never printed, never written. Order text and brand text go into files the scripts read. They are never placed in a shell command.
+
+Latin script only. A missing tool is a failure, not a guess at another tool.

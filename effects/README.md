@@ -19,14 +19,14 @@ Dependencies below are installed from PyPI or downloaded separately. They keep t
 
 ## Checked-in effects
 
-There are 49 `fx` effects (`grid_collage` and the utilities `label`, `redact` and `grade` among them) and 52 `e-*` folders, because three folders are standalone effects without an `fx` name: `e-camera-motion`, `e-page-scroll` and `e-selected-card`. 35 of the 49 `fx` effects can use the person matte (to sit behind the subject, follow the head or cut the subject out; `glass_card` only with `"layer": "behind"`). The other 14 never read it and work on any frame: `chat_window`, `comment_drop`, `grid_collage`, `letter_dive`, `paper_tear`, `predict_keys`, `profile_wall`, `pullback`, `shot_index`, `stamp`, `tier_list`, `label`, `redact` and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin.
+Twenty-five subject-aware effects (including `clone_wall`), eleven UI overlays (`glass_widgets`, `checklist`, `editor_timeline`, `match_cut`, `toggles`, `command_window`, `progress_list`, `app_card`, `comment_sheet`, `studio_split`, `follow_button`), plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. Twenty-one more came in one pack: `clone_row`, `day_dial`, `orbit_ring`, `post_wall`, `sketch_words`, `impact_frame`, `banknote`, `press_front`, `live_cursor`, `predict_keys`, `comment_drop`, `voice_note`, `shot_index`, `head_stack`, `code_body`, `rack_focus`, `blade_slice`, `letter_dive`, `layer_explode`, `paper_tear`, `blow_away`. Of those, `comment_drop`, `letter_dive`, `paper_tear`, `predict_keys` and `shot_index` never read the person matte and work on any frame. That makes 61 `fx` effects. There are also three standalone effects, listed below: `e-camera-motion`, and the two newest, `e-page-scroll` and `e-selected-card`. That is 64 `e-*` folders in all.
 
 | Effect | `fx` name | Layer | What it does | Sample |
 | --- | --- | --- | --- | --- |
 | [e-vertigo](e-vertigo/) | `vertigo` | background | Dolly-zoom: the background zooms around a locked subject, with a radial streak and a vignette. | [vertigo.mp4](examples/samples/vertigo.mp4) |
 | [e-paper-cut](e-paper-cut/) | `paper_cut` | background + cutout | Torn-edge paper sticker, drop shadow, procedural paper background. | [paper_cut.mp4](examples/samples/paper_cut.mp4) |
-| [e-spotlight](e-spotlight/) | `spotlight` | background + foreground | Dimmed background, light pool, rim glow, beam, and sparkles. | [spotlight.mp4](examples/samples/spotlight.mp4) |
-| [e-backdrop-words](e-backdrop-words/) | `backdrop_words` | behind subject | Giant timed words behind the subject, with a punch-in. | [backdrop_words.mp4](examples/samples/backdrop_words.mp4) |
+| [e-limelight](e-limelight/) | `limelight` | background + foreground | Dimmed background, light pool, rim glow, beam, and sparkles. `spotlight` is a deprecated alias. | [limelight.mp4](examples/samples/limelight.mp4) |
+| [e-backdrop-words](e-backdrop-words/) | `backdrop_words` | behind subject | Giant timed words behind the subject, with a punch-in; optional neon `glow`. | [backdrop_words.mp4](examples/samples/backdrop_words.mp4) |
 | [e-scribble-outline](e-scribble-outline/) | `scribble_outline` | foreground | Boiling hand-drawn contour around the subject. | [scribble_outline.mp4](examples/samples/scribble_outline.mp4) |
 | [e-countdown-behind](e-countdown-behind/) | `countdown_behind` | behind subject | Flip-clock or plain digits counting behind the subject. | [countdown_behind.mp4](examples/samples/countdown_behind.mp4) |
 | [e-glass-card](e-glass-card/) | `glass_card` | foreground or behind | Frosted note card that slides in and out. | [glass_card.mp4](examples/samples/glass_card.mp4) |
@@ -72,6 +72,18 @@ There are 49 `fx` effects (`grid_collage` and the utilities `label`, `redact` an
 | [e-label](e-label/) | `label` | foreground | Pill chip that names the shot. | [label.mp4](examples/samples/label.mp4) |
 | [e-redact](e-redact/) | `redact` | full frame | Blur, pixelate, or fill rectangular regions. | [redact.mp4](examples/samples/redact.mp4) |
 | [e-grade](e-grade/) | `grade` | full frame | Light global contrast, saturation, warmth, and lift. | [grade.mp4](examples/samples/grade.mp4) |
+| [e-glass-widgets](e-glass-widgets/) | `glass_widgets` | foreground or behind | Several frosted widgets (label, stat, progress, dots) pop in around the subject and bob; never circle. | [glass_widgets.mp4](examples/samples/glass_widgets.mp4) |
+| [e-checklist](e-checklist/) | `checklist` | foreground | To-do panel whose items tick one by one, with a counter. | [checklist.mp4](examples/samples/checklist.mp4) |
+| [e-editor-timeline](e-editor-timeline/) | `editor_timeline` | foreground | Generic mini editor with tracks and a glowing playhead sweep. | [editor_timeline.mp4](examples/samples/editor_timeline.mp4) |
+| [e-match-cut](e-match-cut/) | `match_cut` | full frame | Magazine pages swap; one boxed word stays in the same place. | [match_cut.mp4](examples/samples/match_cut.mp4) |
+| [e-toggles](e-toggles/) | `toggles` | foreground | Generic settings card under the chin; switches flip on one by one. | [toggles.mp4](examples/samples/toggles.mp4) |
+| [e-command-window](e-command-window/) | `command_window` | full frame | Generic app window: a slash command types out, enter, hard cut to the clip. | [command_window.mp4](examples/samples/command_window.mp4) |
+| [e-progress-list](e-progress-list/) | `progress_list` | foreground | Side list of every step: current row bold, earlier rows tick, badge counts up, plus a step pill. | [progress_list.mp4](examples/samples/progress_list.mp4) |
+| [e-clone-wall](e-clone-wall/) | `clone_wall` | background | Wall of small playing tiles behind the cut-out subject, dimmed with a vignette; optional glowing word. | [clone_wall.mp4](examples/samples/clone_wall.mp4) |
+| [e-app-card](e-app-card/) | `app_card` | foreground | Generic dark app-screen card drops in, then pushes in while a marker sweeps one phrase. | [app_card.mp4](examples/samples/app_card.mp4) |
+| [e-comment-sheet](e-comment-sheet/) | `comment_sheet` | foreground | Dark comments sheet with drawn reactions; a reply types out and posts. | [comment_sheet.mp4](examples/samples/comment_sheet.mp4) |
+| [e-studio-split](e-studio-split/) | `studio_split` | full frame | Generic editing-app window on the top half (clip in the preview, sound list, cursor click); speaker on the bottom. | [studio_split.mp4](examples/samples/studio_split.mp4) |
+| [e-follow-button](e-follow-button/) | `follow_button` | foreground | Pill button pops in, tap ripple, label flips Follow to Following. | [follow_button.mp4](examples/samples/follow_button.mp4) |
 
 `orbit`, `phone_fan`, `profile_wall`, and `grid_collage` take `clips` (paths or `{"src", "in", "dur"}`). With no clips they use delayed copies of the current clip. Chat, phone, feed, camera, and tier-board chrome are generic drawings.
 
@@ -132,18 +144,27 @@ Do not commit `.venv/`, `cache/`, or files downloaded into `models/`.
 Apply one effect to your own clip (frames outside `--start` / `--end` pass through, audio is kept):
 
 ```bash
-python -m fx apply --effect spotlight --in clip.mp4 --out out.mp4 --start 1.0 --end 4.0 \
+python -m fx apply --effect limelight --in clip.mp4 --out out.mp4 --start 1.0 --end 4.0 \
     --params '{"sparkles": 40, "dim": 0.25}' --palette neutral-mono --size 1080x1920
 ```
 
 The committed subject is procedural. Segment it with chroma (no model files):
 
 ```bash
-python -m fx apply --effect spotlight \
-    --in examples/assets/synthetic_mannequin.mp4 --out /tmp/spotlight.mp4 \
+python -m fx apply --effect limelight \
+    --in examples/assets/synthetic_mannequin.mp4 --out /tmp/limelight.mp4 \
     --palette neutral-mono --size 360x640 --backend chroma \
     --seg '{"chroma_hue": 290, "chroma_tol": 22, "chroma_subject": "key"}'
 ```
+
+A precomputed subject matte skips segmentation. Use it when a model drops part of the subject (a microphone, a held object). The matte is a video with the same timing and framing as the clip, white = subject:
+
+```bash
+python -m fx apply --effect backdrop_words --in clip.mp4 --matte clip_matte.mp4 --out out.mp4 --size 1080x1920 \
+    --params '{"text": "FOCUS", "drift": 0, "bg_dim": 0.2}'
+```
+
+In a recipe, set `"matte": "clip_matte.mp4"` on the segment.
 
 Each `e-*/SKILL.md` has the same shape for that effect. Rebuild every sample with `python examples/make_samples.py`. Chain effects with `python -m fx recipe examples/recipe_example.json`. Check a matte with `python -m fx masks --in clip.mp4 --out mask_check.mp4`.
 
@@ -195,9 +216,15 @@ Register a new effect with `@fx.register("name", defaults={...})` on `fn(ctx, pa
 
 ## Palettes
 
-Presets in `presets/` are JSON: `swatches` (name to hex) and `roles` (role to swatch or hex). Effects ask for `bg, outline, text, paper, accent, punch, glow, secondary, note, hot, split`. A colour param also accepts a swatch name or `#hex`.
+Presets in `presets/` are JSON: `swatches` (name to hex) and `roles` (role to swatch, another role, or hex). Effects ask for a role. A colour parameter also accepts a swatch name or a `#hex` override for that one parameter.
 
-Included: `navy-amber` (default example palette) and `neutral-mono`. Flat caption palettes (`{"primary": "#..", "punch": "#..", "outline": "#.."}`) are accepted. Set `FX_PALETTE` to change the default.
+Precedence, highest first:
+
+1. **Palette passed in the call.** `--palette`, `apply_effect(..., palette=)`, or the recipe's `palette` field. A preset name, a path, or JSON.
+2. **Brand palette.** When that value is `{bg, fg, accent}` or `{primary, secondary, accent}` (also `background`, `text`, `highlight`), those keys map onto roles: background and panel, text, and accent / punch / glow / highlight. `secondary` maps to the secondary role. A brand's `primary` is its colour. It fills accent only when `accent` is absent. It does not become the text colour. Explicit `roles` in the same object win over a brand key of the same name.
+3. **navy-amber default.** Any role still missing comes from `presets/navy-amber.json`. That preset is `DEFAULT_PRESET`. Passing nothing uses it for every role.
+
+`neutral-mono` is the other built-in preset. Both presets define the same roles: `bg, outline, text, paper, ink, panel, field, accent, punch, glow, highlight, secondary, note, hot, split, muted, line, chrome, ok, track1, track2, track3, track4`. Flat caption palettes (`{"primary": "#..", "punch": "#..", "outline": "#.."}`) still map `primary` to text, because that primary is the caption fill. Set `FX_PALETTE` to change the default preset name.
 
 ## Segmentation
 
@@ -214,11 +241,11 @@ These two blurred stills are the only overview images in the tree. They are stil
 
 ![Blurred still of an effects test reel](docs/preview/fx_test_reel.jpg)
 
-Blurred still from a 28-second effects pass: vertigo, paper cut, spotlight, backdrop words, scribble outline, countdown behind, and glass card.
+Blurred still from a 28-second effects pass: vertigo, paper cut, limelight, backdrop words, scribble outline, countdown behind, and glass card.
 
 ![Blurred still of a narrated reel with effects applied](docs/preview/stone_grinder_fx_reel.jpg)
 
-Blurred still from a 28-second narrated reel (`docs/preview/stone_grinder_fx_reel.jpg`): digital zoom, spotlight, backdrop words, glass card, and moody grade. Wall and banner text in the source was softened before this still was saved.
+Blurred still from a 28-second narrated reel (`docs/preview/stone_grinder_fx_reel.jpg`): digital zoom, limelight, backdrop words, glass card, and moody grade. Wall and banner text in the source was softened before this still was saved.
 
 ## Dependency licenses
 

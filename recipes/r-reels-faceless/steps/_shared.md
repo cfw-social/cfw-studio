@@ -141,9 +141,10 @@ report it before any paid call.
 ## Colour, call to action, timing and looks
 
 - Resolve the palette once: `python3 "$RECIPE_DIR/scripts/brand_palette.py" --brief brief.json --out work/palette.json`
-  (prints JSON; read it as data). Resolve the call to action once:
+  (prints JSON; read it as data). With no brand colours it uses the shared navy-amber preset
+  (background, text, accent), through the same conversion the effects use. Resolve the call to action once:
   `python3 "$RECIPE_DIR/scripts/cta_copy.py" resolve --inputs inputs/cta --brief brief.json --out work/cta.json`.
-  The palette falls back to generic colours only when the brand has none.
+  That navy-amber fallback is used only when the brand has none.
 - Near-black canvases are lifted so frames pass the brightness check. Every card paints a solid
   `BAND` below y=1392; light `CAP_FG` captions sit near y=1450 to 1700. Cards keep the headline and
   hero in the top 65%, above y=1330.
