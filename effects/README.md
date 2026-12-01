@@ -136,7 +136,7 @@ pytest
 python -m fx list
 ```
 
-From the repository root, with the same dependencies installed, `pytest` uses the root `pytest.ini` (`pythonpath = effects`). Either way the suite is `tests/test_smoke.py` (every effect on a synthetic frame, plus one short chroma-key recipe), `tests/test_catalog.py` (every effect has an `e-*` entry, and private media links are absent), `tests/test_scene_helpers.py` (the shared helpers), and `tests/test_pack_g1.py` to `tests/test_pack_g5.py` (the 21 newer effects).
+From the repository root, with the same dependencies installed, `pytest` uses the root `pytest.ini` (`pythonpath = effects`). Either way the suite is `tests/test_smoke.py` (every effect on a synthetic frame, plus one short chroma-key recipe), `tests/test_catalog.py` (every effect has an `e-*` entry, and private media links are absent), `tests/test_scene_helpers.py` (the shared helpers), and `tests/test_pack_g1.py` to `tests/test_pack_g5.py` (the 20 newer effects).
 
 Do not commit `.venv/`, `cache/`, or files downloaded into `models/`.
 

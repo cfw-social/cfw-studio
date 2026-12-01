@@ -14,6 +14,10 @@ Use when a number is the point: views, followers, a price, a count.
 
 `dot_mosaic` puts a dot screen over the frame. This lays out a whole note: borders, a number that counts, and the live face as an engraved portrait in an oval. A page layout is not a setting of a dot screen.
 
+## Subject matte
+
+Needed. The portrait in the oval is cropped round the head, which is found from the matte (see Matte below).
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.
@@ -55,6 +59,14 @@ import fx
 fx.apply_effect('banknote', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
 
+## Matte
+
+Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
+
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. A colour parameter may be a role name or a `#hex` override for that one parameter.
+
 ## Defaults
 
 ```json
@@ -65,7 +77,7 @@ fx.apply_effect('banknote', "in.mp4", "out.mp4", palette="neutral-mono", params=
   "title": "ONE BIG NUMBER",
   "footer": "THIS NOTE IS NOT MONEY",
   "count_end": 0.72,
-  "ink": "bg",
+  "ink": "outline",
   "paper": "paper",
   "engrave_lines": 84,
   "engrave_angle": 14.0,

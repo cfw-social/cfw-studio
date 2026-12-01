@@ -197,6 +197,81 @@ def test_comment_drop_post_label_is_readable_on_a_light_brand():
     assert np.abs(with_label - no_label).max() > 0.3       # the label differs strongly from the button colour
 
 
+LIGHT_BRAND = {"bg": "#F4F4F4", "accent": "#3B82F6"}      # light bg, navy text, off-white paper
+
+
+def _lum(a):
+    return a @ np.array([0.299, 0.587, 0.114], np.float32)
+
+
+def test_banknote_ink_is_readable_on_a_light_brand():
+    out = frame("banknote", LIGHT_BRAND, {}, t=1.0)
+    assert _lum(out).min() < 0.4        # engraving and numbers are dark on the paper (the old bg-coloured ink gave 0.84: a blank note)
+
+
+def test_code_body_head_is_readable_on_a_light_brand():
+    L = _lum(frame("code_body", LIGHT_BRAND, {}, t=1.0))
+    head, room = L[150:200, 105:165], L[20:80, 10:60]            # head cells of the 270 x 480 test matte / the dimmed room
+    assert head.max() > room.mean() + 0.3                         # bright head on a dark room (old navy head: 0.09 on 0.10)
+
+
+def test_voice_note_play_button_is_readable_on_a_light_brand():
+    L = _lum(frame("voice_note", LIGHT_BRAND, {}, t=1.0))
+    pos = fx.list_effects()["voice_note"]["defaults"]["pos"]; x0, y0 = pos[0] * 270, pos[1] * 480
+    disc, bubble = L[int(y0 + 15), int(x0 + 8)], L[int(y0 + 2), int(x0 + 15)]      # left part of the play disc / the bubble just above it
+    assert abs(disc - bubble) > 0.5                                  # old bg-coloured disc: 0.96 on 0.99
+
+
+def test_post_wall_counters_and_tiles_are_readable_on_a_light_brand():
+    L = _lum(frame("post_wall", LIGHT_BRAND, {}, t=1.0))
+    band, tiles = L[5:32, 150:265], L[42:125, 5:265]                 # the counters row / the tile grid of the 270 x 480 test frame
+    assert band.max() - np.median(band) > 0.5                        # old navy counters on the dimmed room: 0.06
+    assert tiles.max() - np.median(tiles) > 0.5                      # old navy tiles: 0.40
+
+
+OLD_DEFAULTS = {"banknote": {"ink": "bg"}, "code_body": {"tint": ["text", "hot"]}, "post_wall": {"color": "text", "tile_a": "text"}}
+
+
+@pytest.mark.parametrize("palette", [None, "neutral-mono"])
+@pytest.mark.parametrize("name", sorted(OLD_DEFAULTS))
+def test_readable_defaults_keep_the_look_on_the_two_presets(name, palette):
+    """bg == outline and text == paper in both presets, so the role swaps for light brands change nothing there."""
+    assert np.array_equal(frame(name, palette, {}, t=1.0), frame(name, palette, OLD_DEFAULTS[name], t=1.0))
+
+
+def _paint(out, rgb, lo=0.6, hi=0.3):
+    """Mask of pixels close to a pure colour (channels at 1 are > lo, channels at 0 are < hi)."""
+    m = np.ones(out.shape[:2], bool)
+    for c, v in enumerate(rgb):
+        m &= (out[..., c] > lo) if v else (out[..., c] < hi)
+    return m
+
+
+def test_post_wall_grey_tiles_follow_the_muted_role():
+    green = _paint(frame("post_wall", {"roles": {"muted": "#00FF00"}}, {}, t=1.5), (0, 1, 0))
+    assert green.sum() > 20                                          # a literal grey would give none
+    assert _paint(frame("post_wall", None, {}, t=1.5), (0, 1, 0)).sum() == 0
+
+
+def _cursor_paint(palette):
+    """Magenta masks around a selection handle and around the arrow of live_cursor with an explicit box (frame 270 x 480, box 54,144 to 189,288)."""
+    out = frame("live_cursor", palette, {"target": [0.2, 0.3, 0.5, 0.3]}, t=1.5)
+    mg = _paint(out, (1, 0, 1), lo=0.9, hi=0.1)
+    return int(mg[138:151, 48:61].sum()), int(mg[292:318, 192:219].sum())           # the top-left handle / the arrow body below-right of the tip
+
+
+def test_live_cursor_handles_follow_the_paper_role():
+    handle, _ = _cursor_paint({"roles": {"paper": "#FF00FF"}})
+    assert handle >= 4                                               # a literal white handle gives none
+    assert _cursor_paint(None)[0] == 0
+
+
+def test_live_cursor_arrow_fill_follows_the_paper_role():
+    _, arrow = _cursor_paint({"roles": {"paper": "#FF00FF"}})
+    assert arrow >= 15                                               # a literal white arrow gives none
+    assert _cursor_paint(None)[1] == 0
+
+
 def test_pack_role_names_exist():
     roles = set(fx.DEFAULT_PALETTE["roles"])
     used = set()

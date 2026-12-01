@@ -76,7 +76,7 @@ def layer_explode(ctx, p):
         tc = S.rgbf(ctx, p["plate_color"]); sprites = []
         for q in pl:
             f255 = tuple(int(round(v * 255)) for v in tc)
-            spr = _T.render(str(q.get("text", "")), S.pick_font("serif"), max(8, int(q.get("size", 0.15) * W)), f255, 0, (0, 0, 0), align="left")
+            spr = _T.render(S.normalize_newlines(q.get("text", "")), S.pick_font("serif"), max(8, int(q.get("size", 0.15) * W)), f255, 0, (0, 0, 0), align="left")
             tex = np.zeros((H, W, 4), np.float32); h, w = spr.shape[:2]
             x, y = int(q.get("pos", [0.08, 0.07])[0] * W), int(q.get("pos", [0.08, 0.07])[1] * H)
             x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)

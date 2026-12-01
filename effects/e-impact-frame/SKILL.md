@@ -12,7 +12,11 @@ Use when a beat needs a hard hit: a big claim, a surprise, a punchline.
 
 ## Why a new effect
 
-`shadow_puppet` makes a flat silhouette and `stamp` adds a mark on top. This re-inks the whole live picture in two colours, adds speed lines aimed at the head and a slow, capped flash. No existing effect redraws the picture.
+`shadow_puppet` makes a flat silhouette, `dot_mosaic` redraws the frame as dots, and `stamp` adds a mark on top. This re-inks the live picture as hard two-tone line art, adds speed lines aimed at the head and a slow, capped flash. It is not a setting of any of those.
+
+## Subject matte
+
+Needed. The subject is inked apart from the room, and the speed lines aim at the head, which is found from the matte (see Matte below).
 
 ## Steps
 
@@ -55,6 +59,14 @@ import fx
 fx.apply_effect('impact_frame', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
 
+## Matte
+
+Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
+
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. A colour parameter may be a role name or a `#hex` override for that one parameter.
+
 ## Defaults
 
 ```json
@@ -81,7 +93,7 @@ fx.apply_effect('impact_frame', "in.mp4", "out.mp4", palette="neutral-mono", par
 
 ## Flash safety
 
-A strobe can trigger seizures in people with photosensitive epilepsy, and the accepted limit is three flashes per second. `flash_hz` (full-frame light/dark flips per second, default 2.0) and `line_hz` (how often the speed lines are re-drawn, default 3.0) are timed in seconds, so 30 and 60 fps behave the same, and both are capped at 3.0 per second. Only a caller who passes `"allow_fast_flash": true` can go faster. The old frame-based `flash_every` and `line_every` are still read if given, converted to a rate and capped the same way. `flash_hz: 0` turns the strobe off.
+A strobe can trigger seizures in people with photosensitive epilepsy, and the accepted limit is three flashes per second. `flash_hz` (full-frame light/dark flips per second, default 2.0) and `line_hz` (how often the speed lines are re-drawn, default 3.0) are timed in seconds, so 30 and 60 fps behave the same, and both are capped at 3.0 per second. Only a caller who passes `"allow_fast_flash": true` (the boolean; the text `"true"` or the number 1 do not count) can go faster. The old frame-based `flash_every` and `line_every` are still read if given, converted to a rate and capped the same way. `flash_hz: 0` turns the strobe off.
 
 ## What each setting does
 
@@ -90,7 +102,7 @@ A strobe can trigger seizures in people with photosensitive epilepsy, and the ac
 - `zoom`: Scale of the picture about the head for the whole effect. 1 is none.
 - `flash_hz`: Full-frame light and dark flips per second. 0 turns the strobe off. Capped at 3 (see Flash safety).
 - `line_hz`: How often the speed lines are redrawn, per second. Capped at 3.
-- `allow_fast_flash`: Lifts both caps. Leave it off.
+- `allow_fast_flash`: Lifts both caps when it is the boolean `true`; any other value keeps them. Leave it off.
 - `punch`, `punch_span`: Start scale of the punch-in and the share of the effect it takes.
 - `shake`: Shake size at the start, as a fraction of the short side.
 - `white`, `black`: The light and the dark colour, the only two colours drawn. By default they are the `paper` and `ink` palette roles, so a brand palette recolours the frame. A palette role, hex or RGB also works.

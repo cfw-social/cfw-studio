@@ -14,6 +14,10 @@ Use as a transition into the next beat: the clip is hidden behind a big word, th
 
 `backdrop_words` puts words behind the subject, and `rabbit_hole` zooms through nested frames. Here the word is a window onto the clip and the camera dives through one letter. A letter-shaped window is not a setting of either.
 
+## Subject matte
+
+Not needed. The effect works on the whole frame.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.
@@ -54,6 +58,10 @@ Python API, with `effects/` on `PYTHONPATH`:
 import fx
 fx.apply_effect('letter_dive', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
+
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. A colour parameter may be a role name or a `#hex` override for that one parameter.
 
 ## Defaults
 

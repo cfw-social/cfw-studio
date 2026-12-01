@@ -54,7 +54,7 @@ def _rates(p, fps):
     fh = float(p.get("flash_hz", 0.0)); lh = float(p.get("line_hz", 0.0))
     if "flash_every" in p: fh = fps / int(p["flash_every"]) if int(p["flash_every"]) > 0 else 0.0
     if "line_every" in p: lh = fps / int(p["line_every"]) if int(p["line_every"]) > 0 else 0.0
-    if not p.get("allow_fast_flash", False): fh, lh = min(fh, MAX_HZ), min(lh, MAX_HZ)
+    if p.get("allow_fast_flash") is not True: fh, lh = min(fh, MAX_HZ), min(lh, MAX_HZ)       # only the boolean True lifts the cap, not "false" or 1
     return max(0.0, fh), max(0.0, lh)
 
 
@@ -73,7 +73,7 @@ def impact_frame(ctx, p):
     flash_hz: light/dark flips per second (0 = no strobe), default 2.0. line_hz: new speed-line patterns per second, default 3.0.
     Flash safety: a strobe can trigger seizures in people with photosensitive epilepsy, and the accepted limit is
     three flashes per second. Both rates are therefore timed in seconds (not frames, so 30 and 60 fps behave the same)
-    and capped at 3.0 per second, unless the caller passes allow_fast_flash: true. The old flash_every / line_every
+    and capped at 3.0 per second, unless the caller passes allow_fast_flash: true (the boolean; "true", "false" or 1 do not lift it). The old flash_every / line_every
     (frames) are still read if present, converted to a rate and capped the same way.
     punch: start scale of the punch-in (1 = none). punch_span: fraction of the effect length it takes. shake: shake size,
     fraction of the short side. white / black: the light and the dark colour, the only two colours drawn (default: the paper and ink palette roles; a hex, another role or RGB also works). edge: edge line weight.
@@ -104,7 +104,7 @@ def impact_frame(ctx, p):
     key = ("_if_text", W, H, p["text"], p["text_w"])
     if key not in st:
         size = int(Sz * 0.5); stroke = max(2, int(Sz * 0.012))
-        spr = S.text_sprite(p["text"], "sans-black", size, rgb=(1, 1, 1), stroke=stroke, stroke_rgb=(0, 0, 0))
+        spr = S.text_sprite(p["text"], "sans-black", size, rgb=(1, 1, 1), stroke=stroke, stroke_rgb=(0, 0, 0), cache=False)   # only the resized copy is kept
         k = min(W * p["text_w"] / spr.shape[1], 1.0 * H * 0.3 / spr.shape[0] * 1.6)
         spr = cv2.resize(spr, (max(8, int(spr.shape[1] * k)), max(8, int(spr.shape[0] * k))), interpolation=cv2.INTER_AREA)
         st[key] = spr

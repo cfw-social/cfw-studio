@@ -12,7 +12,11 @@ Use when the clip should read as the news: an announcement, a result, a story.
 
 ## Why a new effect
 
-`dot_mosaic` is a dot screen, and `match_cut` swaps magazine pages around one locked word. This builds one newspaper front page with measured type and the live clip as its halftone photo. Neither existing effect does that.
+`dot_mosaic` is a dot screen over the frame. `match_cut` also lays out printed pages with photo slots that show the clip, but its point is the cut: pages swap fast while one boxed word stays in place. This is one newspaper front page that stays on screen, with a masthead, a dateline, text columns and the live clip as a halftone photo cropped round the head. As a `match_cut` preset it would need the swap and the locked word turned off and a halftone photo added.
+
+## Subject matte
+
+Needed. The halftone photo is cropped round the head, which is found from the matte (see Matte below).
 
 ## Steps
 
@@ -54,6 +58,14 @@ Python API, with `effects/` on `PYTHONPATH`:
 import fx
 fx.apply_effect('press_front', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
+
+## Matte
+
+Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
+
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. A colour parameter may be a role name or a `#hex` override for that one parameter.
 
 ## Defaults
 

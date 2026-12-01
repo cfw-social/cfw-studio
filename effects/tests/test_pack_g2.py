@@ -336,3 +336,26 @@ def test_press_front_very_short_headline_draws(size):
     W, H = size; F = np.full((H, W, 3), 0.4, np.float32); M = np.zeros((H, W), np.float32); M[H // 5:H * 4 // 5, W // 4:W * 3 // 4] = 1
     out = fx.apply_frame("press_front", F, F, M, 1.0, 2.0, 30, 30, fx.load_palette(), {"headline": "A B"}, {})
     assert out.shape == F.shape and np.isfinite(out).all()
+
+
+# ---- review fixes
+def test_impact_flash_cap_lifts_only_for_the_boolean_true():
+    from fx.effects.impact_frame import _rates
+    P = {"flash_hz": 30.0, "line_hz": 30.0}
+    for v in ("false", "False", "true", "yes", 1, 2.0, 0, None, "", [True]):
+        assert _rates({**P, "allow_fast_flash": v}, 30) == (3.0, 3.0), repr(v)       # old: "false" and 1 lifted the cap
+    assert _rates({**P, "allow_fast_flash": True}, 30) == (30.0, 30.0)
+    assert _rates(P, 30) == (3.0, 3.0)
+    n, _ = _reversals(30, params={"flash_hz": 30.0, "allow_fast_flash": "false"}); assert n <= 3 * 2.5
+    n, _ = _reversals(30, params={"flash_hz": 30.0, "allow_fast_flash": 1}); assert n <= 3 * 2.5
+
+
+def test_sketch_words_and_impact_frame_do_not_fill_the_shared_text_cache():
+    """Both draw the word at half the frame width but keep only a resized copy: the big sprite stays out of fx.text's 256-slot cache."""
+    from fx import text as T
+    for name in ("sketch_words", "impact_frame"):
+        T.render.cache_clear()
+        F, m = scene(180, 320)
+        for k in range(8):
+            apply_frame(name, F, F, m, 0.6, 2.0, 18, 30, PAL, {"text": "wordnumber%d" % k}, {})
+        assert T.render.cache_info().currsize <= 2, (name, T.render.cache_info())      # old: +8 (about 30 MB each at 1080 x 1920)

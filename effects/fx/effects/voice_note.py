@@ -46,7 +46,7 @@ def voice_note(ctx, p):
     fractions of the effect. accent: colour of the send button and the playhead."""
     F = ctx.frame; H, W = ctx.H, ctx.W; S_ = min(W, H); u = S.progress(ctx)
     pw = int(min(0.56 * W, 0.75 * S_)); ph = int(pw * 0.2); x0, y0 = p["pos"][0] * W, p["pos"][1] * H
-    paper, dark, ink = S.rgbf(ctx, "paper"), S.rgbf(ctx, "bg"), S.rgbf(ctx, "outline"); acc = S.rgbf(ctx, p["accent"])
+    paper, ink = S.rgbf(ctx, "paper"), S.rgbf(ctx, "outline"); dark = ink; acc = S.rgbf(ctx, p["accent"])
     grey = S.mix(ink, paper, 0.72)
     sin_, sout = max(p["slide_in"], 1e-3), max(p["slide_out"], 1e-3)
     e = ease("out_back", u / sin_) * (1 - ease("in_cubic", (u - (1 - sout)) / sout))

@@ -14,6 +14,10 @@ Use when a short phrase should look typed on a phone. The word chips change as e
 
 `key_rain` drops keycaps, and `command_window` types into a full-frame app window. This is a phone keyboard over the lower part of the clip, with a suggestion row that changes as the word is typed. A keyboard with suggestions is not a setting of either.
 
+## Subject matte
+
+Not needed. The keyboard is drawn over the frame.
+
 ## What it does
 
 A generic phone keyboard slides up from the bottom, types `text` one key at a time and slides away.
@@ -70,6 +74,10 @@ Python API, with `effects/` on `PYTHONPATH`:
 import fx
 fx.apply_effect('predict_keys', "in.mp4", "out.mp4", palette="neutral-mono", params={"text": "Predict keys"})
 ```
+
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. A colour parameter may be a role name or a `#hex` override for that one parameter.
 
 ## Defaults
 

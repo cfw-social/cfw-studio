@@ -61,11 +61,16 @@ def _fit_radius(R, hx, hy, W, H, keep=0.75):
 
 
 def _angles(H, W, cx, cy):
-    """Clockwise angle from 12 o'clock for every pixel, 0..2pi (computed on a half-size grid and upsampled)."""
+    """Clockwise angle from 12 o'clock for every pixel, 0..2pi.
+
+    The direction (sin, cos) is interpolated from a half-size grid and the angle is taken after upsampling. Upsampling
+    the angle itself would blend 2pi with 0 across the line straight up from the hub and leave a one-pixel seam there."""
     h2, w2 = (H + 1) // 2, (W + 1) // 2
-    yy = (np.arange(h2, dtype=np.float32) * 2 - cy)[:, None]; xx = (np.arange(w2, dtype=np.float32) * 2 - cx)[None, :]
-    a = np.arctan2(xx, -yy); a = np.where(a < 0, a + _TAU, a).astype(np.float32)
-    return cv2.resize(a, (W, H), interpolation=cv2.INTER_LINEAR)
+    yy = (np.arange(h2, dtype=np.float32) * 2 + 0.5 - cy)[:, None]; xx = (np.arange(w2, dtype=np.float32) * 2 + 0.5 - cx)[None, :]      # centre of each 2 x 2 block
+    r = np.maximum(np.hypot(xx, yy), 1e-6)
+    s = cv2.resize(xx / r + 0 * yy, (W, H), interpolation=cv2.INTER_LINEAR); c = cv2.resize(-yy / r + 0 * xx, (W, H), interpolation=cv2.INTER_LINEAR)
+    a = np.arctan2(s, c)
+    return np.where(a < 0, a + _TAU, a).astype(np.float32)
 
 
 @register("day_dial", defaults=dict(word="day", paper="paper", ink="outline", hand="accent", radius=0.44, speed=14.0,

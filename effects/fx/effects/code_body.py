@@ -47,7 +47,7 @@ def _index(c):
 @functools.lru_cache(maxsize=16)
 def _tape(code, cols, extra):
     """Index grid (rows, cols) of char numbers: each row is one code line, then the next lines, until it is full."""
-    lines = [l.rstrip() for l in code.split("\n") if l.strip()] or ["x"]; nl = len(lines); rows = []
+    lines = [l.rstrip() for l in code.replace("\r\n", "\n").replace("\r", "\n").split("\n") if l.strip()] or ["x"]; nl = len(lines); rows = []
     for r in range(nl + extra):
         s = ""; j = r
         while len(s) < cols: s += lines[j % nl] + "   "; j += 1
@@ -107,7 +107,7 @@ def _layer(ctx, p, ch, hot, fine=False):
     cov = np.pad(cov, ((0, H - cov.shape[0]), (0, W - cov.shape[1])))
     return up, cov
 
-@register("code_body", defaults=dict(code=_CODE, tint=["text", "hot"], saturation=1.6, contrast=1.0, dim=0.85, coarse=28,
+@register("code_body", defaults=dict(code=_CODE, tint=["paper", "hot"], saturation=1.6, contrast=1.0, dim=0.85, coarse=28,
                                      fine=95, scroll=3.0, scan="accent", scan_lines=0.05, intro=0.3, fine_at=0.3,
                                      out_at=0.8))
 def code_body(ctx, p):

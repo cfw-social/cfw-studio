@@ -14,6 +14,10 @@ Use to cut from a printed or graphic look to the live clip. It works on its own 
 
 `paper_cut` is a sticker look on the subject. This is a transition: a sheet tears down the middle, the halves fall away and the clip is underneath. It works on any frame and reads no matte.
 
+## Subject matte
+
+Not needed. The effect works on the whole frame.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.
@@ -54,6 +58,10 @@ Python API, with `effects/` on `PYTHONPATH`:
 import fx
 fx.apply_effect('paper_tear', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
+
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. A colour parameter may be a role name or a `#hex` override for that one parameter.
 
 ## Defaults
 

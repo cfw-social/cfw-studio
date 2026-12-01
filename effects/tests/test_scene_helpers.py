@@ -1,5 +1,5 @@
 """Tests for fx.effects._scene (synthetic frame + person matte, no models)."""
-import os
+import math, os
 import numpy as np, cv2, pytest
 import fx
 from fx.core import Ctx
@@ -316,3 +316,96 @@ def test_fit_text_size_fits_the_box_and_respects_the_floor():
     assert S.fit_text_size("HELLO WORLD", "sans-bold", 200, 60, 400) >= S.fit_text_size("HELLO WORLD", "sans-bold", 100, 60, 400)
     assert S.fit_text_size("a long line of text " * 20, "sans-bold", 20, 10, 50, lo=14) == 14      # nothing fits: the floor wins
     assert S.fit_text_size("x", "sans-bold", 10 ** 5, 10 ** 5, 40) == 40
+
+
+# ---- review fixes: windows that start between frames, carriage returns in text ----
+def _window_frames(start, end, fps):
+    """What fx.run_recipe renders for an effect window [start, end): (frame index i given to the effect, local t, dur)."""
+    es = int(round(start * fps)); n_all = int(math.ceil(end * fps)) + 1
+    return [(i - es, i / fps - start, end - start) for i in range(n_all) if start <= i / fps < end]
+
+def _ctx_at(i, t, dur, fps):
+    F = frame(); return Ctx(F, F, person(), t, dur, i, fps, load_palette(), {})
+
+@pytest.mark.parametrize("start,end,fps", [(0.35, 2.0, 30), (0.35, 1.0, 30), (0.1, 1.55, 25), (0.02, 0.5, 60), (1.0 / 3 + 0.01, 2.5, 30)])
+def test_progress_is_one_on_the_last_rendered_frame_when_the_window_starts_between_frames(start, end, fps):
+    fr = _window_frames(start, end, fps)
+    vals = [S.progress(_ctx_at(i, t, dur, fps)) for i, t, dur in fr]
+    assert vals[-1] == 1.0, vals[-3:]                    # old formula: 0.98 for start=0.35, end=2.0 at 30 fps (one frame late)
+    assert vals[-2] < 1.0 and vals == sorted(vals) and vals[0] < 0.1
+
+def test_progress_whole_frame_windows_keep_the_old_timing():
+    """A window that starts on a frame is timed exactly as before, even when dur * fps is a half frame (1.65 s at 30 fps)."""
+    for start, end, fps in [(0.0, 2.5, 25), (1.0, 2.65, 30), (0.0, 1.55, 30), (2.0, 4.0, 30), (0.0, 1.65, 30)]:
+        fr = _window_frames(start, end, fps); dur = end - start; n = max(1, int(round(dur * fps)))
+        for i, t, d in fr:
+            v = S.progress(_ctx_at(i, t, d, fps)); last_t = (n - 1) / fps
+            want = 1.0 if t / last_t > 1 - 1e-9 else max(0.0, t / last_t)
+            assert v == pytest.approx(want, abs=1e-9), (start, end, fps, i)
+
+@pytest.mark.parametrize("name,params", [("banknote", {}), ("press_front", {}), ("sketch_words", {}), ("predict_keys", {}), ("orbit_ring", {}), ("live_cursor", {})])
+def test_last_frame_of_a_window_that_starts_between_frames_is_the_plain_frame(name, params):
+    fps, start, end = 30, 0.35, 2.0; F = frame(); M = person(); st = {}; out = None
+    for i, t, dur in _window_frames(start, end, fps):
+        out = fx.apply_frame(name, F, F, M, t, dur, i, fps, load_palette("neutral-mono"), params, st)
+    assert np.abs(out - F).max() < 1e-3                  # old timing: the effect was still 2% from done (banknote mean diff 0.18)
+
+def test_banknote_last_frame_is_the_plain_frame_in_a_real_run_with_an_off_grid_start(tmp_path):
+    import json, shutil
+    from PIL import Image
+    if not shutil.which("ffmpeg"): pytest.skip("ffmpeg not on PATH")
+    clip = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "examples", "assets", "synthetic_mannequin.mp4"))
+    fps, dur = 30, 2.0
+    def run(name, effects):
+        r = {"out": str(tmp_path / (name + ".mp4")), "size": [180, 320], "fps": fps,
+             "seg": {"backend": "chroma", "chroma_hue": 290, "chroma_tol": 22, "chroma_subject": "key"},
+             "segments": [{"src": clip, "in": 0.0, "dur": dur, "effects": effects}]}
+        p = tmp_path / (name + ".json"); p.write_text(json.dumps(r)); t_last = (int(round(dur * fps)) - 1) / fps
+        fx.run_recipe(str(p), stills=[t_last], log=lambda *a: None)
+        return np.asarray(Image.open(str(tmp_path / ("%s_still_%06.2f.jpg" % (name, t_last)))), np.float32) / 255
+    plain = run("plain", []); note = run("note", [{"name": "banknote", "start": 0.35, "end": 2.0}])
+    assert np.abs(note - plain).mean() < 0.03            # old timing: 0.18
+
+_CR_TEXT = {  # effect -> (time of a 2 s window, text params that take a line or a word)
+    "day_dial": (1.0, ["word"]), "orbit_ring": (1.0, ["text"]), "post_wall": (1.0, ["count_label", "day_label", "legend"]),
+    "sketch_words": (1.0, ["text", "kicker"]), "impact_frame": (0.4, ["text"]), "banknote": (1.0, ["serial", "count_suffix", "title", "footer"]),
+    "press_front": (1.0, ["masthead", "dateline", "headline", "subhead", "caption"]), "live_cursor": (0.9, ["name"]),
+    "predict_keys": (1.0, ["text"]), "comment_drop": (1.5, ["word", "placeholder", "handle", "post_label", "time_label", "reply_handle"]),
+    "voice_note": (1.0, ["label"]), "letter_dive": (1.0, ["text"]), "layer_explode": (1.0, ["room_label", "you_label", "sound_label"]),
+    "code_body": (1.0, ["code"]),
+}
+_CR_CASES = [(n, k) for n, (_t, ks) in _CR_TEXT.items() for k in ks] + [
+    ("press_front", "ear_left"), ("press_front", "ear_right"), ("press_front", "columns"), ("head_stack", "labels"), ("layer_explode", "plates")]
+
+def _cr_value(key, text):
+    if key in ("ear_left", "ear_right", "labels"): return [text, text]
+    if key == "plates": return [{"text": text, "label": text}]
+    if key == "columns": return [{"head": text, "body": text + "\r\n" + text}, {"head": text, "body": text}] if "\r" in text else [{"head": text, "body": text + "\n" + text}, {"head": text, "body": text}]
+    if key == "dateline": return [text, text, text]
+    return text
+
+@pytest.mark.parametrize("name,key", _CR_CASES)
+def test_carriage_returns_in_text_params_draw_like_line_breaks(name, key):
+    t = _CR_TEXT.get(name, (1.0, []))[0]; F = frame(); M = person(); pal = load_palette("neutral-mono")
+    ref = None
+    for text in ("one\ntwo", "one\r\ntwo", "one\rtwo"):                  # old: RuntimeError raqm_layout() failed (not for every parameter)
+        out = fx.apply_frame(name, F, F, M, t, 2.0, int(t * 30), 30, pal, {key: _cr_value(key, text)}, {})
+        assert np.isfinite(out).all()
+        if ref is None: ref = out
+        else: assert np.array_equal(out, ref), (name, key, repr(text))
+
+def test_normalize_newlines_and_text_sprite_take_carriage_returns():
+    assert S.normalize_newlines("a\r\nb\rc\nd") == "a\nb\nc\nd" and S.normalize_newlines(5) == "5"
+    a = S.text_sprite("one\ntwo", "sans-bold", 30, cache=False)
+    assert np.array_equal(S.text_sprite("one\r\ntwo", "sans-bold", 30, cache=False), a)
+    assert np.array_equal(S.text_sprite("one\rtwo", "sans-bold", 30), a)
+    assert S.fit_text_size("one\r\ntwo", "sans-bold", 200, 100, 80) == S.fit_text_size("one\ntwo", "sans-bold", 200, 100, 80)
+    assert S.text_w("one\r\ntwo", "sans", 20) == S.text_w("one two", "sans", 20)
+
+def test_text_sprite_cache_false_leaves_the_shared_cache_alone():
+    from fx import text as T
+    T.render.cache_clear()
+    for k in range(5): S.text_sprite("word%d" % k, "sans-bold", 40, cache=False)
+    assert T.render.cache_info().currsize == 0 and T.render.cache_info().misses == 0
+    for k in range(5): S.text_sprite("word%d" % k, "sans-bold", 40)
+    assert T.render.cache_info().currsize == 5

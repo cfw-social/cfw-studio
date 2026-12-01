@@ -12,7 +12,11 @@ Use when a line should feel like a voice message. A bubble with a waveform, time
 
 ## Why a new effect
 
-`chat_window` shows text messages around the clip. This is one voice-message bubble: a waveform fills as the playhead moves, and a round live crop of the face sits beside it. No existing effect draws a waveform.
+`chat_window` shows text messages around the clip, and `editor_timeline` and `studio_split` draw waveforms as tracks inside an editor window. This is one voice-message bubble laid over the clip: its waveform fills as the playhead moves, and a round live crop of the face sits beside it. A message bubble is not a setting of an editor window.
+
+## Subject matte
+
+Needed only for the small face crop beside the bubble, which is taken round the head (see Matte below). The bubble itself is drawn over the frame.
 
 ## What it does
 
@@ -68,6 +72,14 @@ Python API, with `effects/` on `PYTHONPATH`:
 import fx
 fx.apply_effect('voice_note', "in.mp4", "out.mp4", palette="neutral-mono", params={"label": "Voice note"})
 ```
+
+## Matte
+
+Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
+
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. A colour parameter may be a role name or a `#hex` override for that one parameter.
 
 ## Defaults
 

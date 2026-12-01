@@ -66,7 +66,7 @@ def live_cursor(ctx, p):
     x0, y0, x1, y1 = _keep_inside(_box_target(ctx, p, st), W, H, S_)
     acc = S.rgbf(ctx, p["color"]); line_rgb = S.mix(acc, (1, 1, 1), 0.45)
     dark = S.rgbf(ctx, "outline"); tagc = S.rgbf(ctx, p["tag_color"]); tagt = S.rgbf(ctx, p["tag_text"])
-    g, d1 = max(p["glide"], 1e-3), max(p["drag_end"], p["glide"] + 1e-3)
+    g = max(p["glide"], 1e-3); d1 = max(p["drag_end"], g + 1e-3)       # d1 > g always: the drag has a length even for glide = drag_end = 0
     e = ease("in_out_cubic", (u - g) / (d1 - g))
     op = clamp((1 - u) / max(p["fade_out"], 1e-3), 0, 1)
     tipx, tipy = lerp(x0, x1, e), lerp(y0, y1, e)               # the corner the cursor is dragging

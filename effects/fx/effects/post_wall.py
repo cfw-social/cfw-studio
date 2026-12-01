@@ -42,7 +42,7 @@ def _wall(ctx, p, S, W, H):
 
 @register("post_wall", defaults=dict(cols=28, rows=12, area=(0.0, 0.0, 1.0, 0.55), margin=0.035, fill="rows", fill_to=1.0, seed=3,
                                      count_from=0, count_to=1500, count_label="POSTS", day_label="DAY", day_to=365, legend="NO DATA",
-                                     tile_a="text", tile_b="accent", color="text", dim=0.35, outro=0.12))
+                                     tile_a="paper", tile_b="accent", color="paper", dim=0.35, outro=0.12))
 def post_wall(ctx, p):
     """A wall of small tiles fills up behind the subject while a counter runs: "this many posts".
     cols x rows tiles sit in the top part of the frame (area = x0, y0, x1, y1 as fractions). Empty cells show as a faint
@@ -52,7 +52,7 @@ def post_wall(ctx, p):
     separators, then count_label. Top left: a small label that counts too (day_label, up to day_to). Bottom left of the
     grid: a tiny swatch and `legend` for empty cells. The counters run on the same curve as the fill, but they always end on count_to and day_to, whatever fill_to is.
     Everything sits behind the subject and the room is dimmed by `dim` so the wall reads.
-    color = text colour (default "text"); tile_a, tile_b = tile tone colours (defaults "text" and "accent"; role, #rrggbb or RGB).
+    color = text colour (default "paper"); tile_a, tile_b = tile tone colours (defaults "paper" and "accent"; role, #rrggbb or RGB).
     margin = gap between the grid and the edges of the area, as a fraction of the shorter frame side (default 0.035).
     seed = seed for the tile tones and the random fill order (default 3; any number). outro = fraction of the effect that
     fades the wall out (default 0.12). A grid wider than the area draws fewer cells (never smaller than 1 px).

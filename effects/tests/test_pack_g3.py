@@ -267,3 +267,11 @@ def test_odd_size_and_extreme_legal_params(name):
 def test_every_param_is_named_in_the_docstring(name):
     from fx.core import get_effect
     e = get_effect(name); assert [k for k in e["defaults"] if k not in e["fn"].__doc__] == []
+
+
+# ---- review fixes
+@pytest.mark.parametrize("glide,drag_end", [(0, 0), (0.0, 0.0), (0.4, 0.4), (0.0, 0.001), (0.9, 0.2)])
+def test_live_cursor_zero_length_glide_and_drag_do_not_divide_by_zero(glide, drag_end):
+    for u in (0.0, 0.0005, 0.3, 0.7, 1.0):
+        F, out = run("live_cursor", u, params={"glide": glide, "drag_end": drag_end})      # old: ZeroDivisionError for glide = drag_end = 0
+        assert out.shape == F.shape and np.isfinite(out).all()

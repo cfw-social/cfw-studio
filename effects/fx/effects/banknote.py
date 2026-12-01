@@ -212,7 +212,7 @@ def _portrait(ctx, p, f):
 
 
 @register("banknote", defaults=dict(serial="A 00000000 Z", count_to=100000, count_suffix=".", title="ONE BIG NUMBER",
-                                    footer="THIS NOTE IS NOT MONEY", count_end=0.72, ink="bg", paper="paper",
+                                    footer="THIS NOTE IS NOT MONEY", count_end=0.72, ink="outline", paper="paper",
                                     engrave_lines=84, engrave_angle=14.0, contrast=1.5, zoom=1.75, shift=0.3,
                                     fade_in=0.06, fade_out=0.06, seed=0))
 def banknote(ctx, p):

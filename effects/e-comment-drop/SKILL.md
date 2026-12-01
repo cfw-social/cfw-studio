@@ -14,6 +14,10 @@ Use for a call to action such as "comment this word". The word drops in, the com
 
 `comment_sheet` slides a comments sheet down and types a reply, and `chat_window` puts the clip inside a chat thread. This tells a different beat: one big word drops into the comment box, is posted, and hearts and replies arrive. Adding the falling word and the reply burst to `comment_sheet` would change its defaults and purpose, so it is a new effect.
 
+## Subject matte
+
+Not needed. The comment card is drawn over the frame.
+
 ## What it does
 
 A big bold word falls from the top edge into a comment box (it squashes on landing and shrinks into the field),
@@ -74,6 +78,10 @@ Python API, with `effects/` on `PYTHONPATH`:
 import fx
 fx.apply_effect('comment_drop', "in.mp4", "out.mp4", palette="neutral-mono", params={"word": "HELLO", "handle": "you", "likes": 4})
 ```
+
+## Palette
+
+Every colour this effect draws is a palette role. Precedence: the palette passed in the call (`--palette`, `apply_effect(..., palette=)`, or the recipe `palette`), then a brand palette (`{bg, fg, accent}` or `{primary, secondary, accent}`), then the navy-amber default for any role still missing. `neutral-mono` is the other built-in preset. A brand's `primary` is its colour, not the text colour. A colour parameter may be a role name or a `#hex` override for that one parameter.
 
 ## Defaults
 

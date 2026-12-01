@@ -12,7 +12,11 @@ Use to pull the viewer's eye to the person, or to a new subject, without adding 
 
 ## Why a new effect
 
-`e-camera-motion` and `vertigo` move or zoom the picture, and `limelight` dims the room around the subject. This is a lens focus pull: it blurs the room, or the subject, by the matte, with no halo at the edge. No existing effect changes focus.
+`e-camera-motion` and `vertigo` move or zoom the picture. `limelight` can soften the room by a fixed amount (`bg_blur`), but only together with its dimming and light pool. This is the focus change alone: the blur ramps like a lens pull, can sit on the subject instead of the room or pulse and return, and does not bleed colour across the subject's edge. Making that a `limelight` option would mean switching the rest of `limelight` off.
+
+## Subject matte
+
+Needed. The blur goes on the room or on the subject by the matte (see Matte below).
 
 ## Steps
 
@@ -54,6 +58,14 @@ Python API, with `effects/` on `PYTHONPATH`:
 import fx
 fx.apply_effect('rack_focus', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
+
+## Matte
+
+Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
+
+## Palette
+
+This effect draws no palette colour. It only moves, copies or blurs the clip's own pixels, so a palette does not change it.
 
 ## Defaults
 

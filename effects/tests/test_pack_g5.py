@@ -288,3 +288,68 @@ def test_paper_tear_auto_never_flashes_paper_while_the_choice_is_open():
         near_paper = float(np.abs(out - sheet).mean()); near_frame = float(np.abs(out - mid).mean())
         kinds.append("paper" if near_paper < 0.5 * near_frame else "frame")
     assert "paper" not in kinds, kinds
+
+
+# ---- review fixes
+def _big(W, H):
+    F = np.full((H, W, 3), 0.4, np.float32); M = np.zeros((H, W), np.float32); M[H // 4:3 * H // 4, W // 3:2 * W // 3] = 1
+    return F, M
+
+
+@pytest.mark.parametrize("txt,W,H", [("A", 1920, 1080), ("!", 1080, 1920), ("I", 1280, 720), ("A\nB\nC", 1080, 1920), ("I", 1080, 1920)])
+def test_letter_dive_one_letter_and_stacked_short_words_render(txt, W, H):
+    """Old: DecompressionBombError (262 million pixels) for "A" at 1920 x 1080, "!" at 1080 x 1920 and "I" at 1280 x 720."""
+    F, M = _big(W, H); st = {}
+    for t in (0.0, 0.9, 1.3):
+        out = fx.apply_frame("letter_dive", F, F, M, t, 1.4, int(t * 30), 30, load_palette("neutral-mono"), {"text": txt}, st)
+        assert out.shape == F.shape and np.isfinite(out).all() and out.min() >= -1e-3 and out.max() <= 1 + 1e-3
+    g = st["_ld"]
+    assert g["sdf_lo"].size <= letter_dive.LO_BUDGET and g["hi"].size <= letter_dive.LO_BUDGET     # the biggest rasters it asks for
+    assert g["sdf_lo"].size < 5e7 and g["hi"].size < 1e7                                            # well under Pillow's 89 million pixel warning
+    big_glyph = max((i["bb"][2] - i["bb"][0]) * (i["bb"][3] - i["bb"][1]) for i in g["items"]) * g["K_hi"] ** 2
+    assert big_glyph <= letter_dive.HI_GLYPH_BUDGET * 1.01 and big_glyph < 5e7                      # old: 152 million pixels for "I" at 1080 x 1920
+
+
+@pytest.mark.parametrize("txt,W,H", [("A", 1080, 1920), ("A\nB\nC", 1080, 1920), ("A\nB\nC\nD", 1920, 1080), ("dive.", 1920, 1080), ("I", 1920, 1080)])
+def test_letter_dive_word_block_fits_the_frame_in_both_directions(txt, W, H):
+    F, M = _big(W, H); ctx = Ctx(F, F, M, 0.8, 1.4, 24, 30, load_palette("neutral-mono"), {})
+    p = {**fx.get_effect("letter_dive")["defaults"], "text": txt}
+    g = letter_dive._build(ctx, p); bb = [i["bb"] for i in g["items"]]
+    w = max(b[2] for b in bb) - min(b[0] for b in bb); h = max(b[3] for b in bb) - min(b[1] for b in bb)       # the block in sheet units = frame px at the word view
+    assert w <= p["fit"] * W * 1.02 and h <= p["fit"] * H * 1.02, (w, h)        # old: "A\nB\nC" at 1080 x 1920 was 1.6 frame heights tall
+
+
+def test_letter_dive_coarse_sheet_stays_inside_a_pixel_budget(monkeypatch):
+    monkeypatch.setattr(letter_dive, "LO_BUDGET", 5e5)
+    F, M = _big(640, 360); ctx = Ctx(F, F, M, 0.8, 1.4, 24, 30, load_palette("neutral-mono"), {})
+    g = letter_dive._build(ctx, {**fx.get_effect("letter_dive")["defaults"], "text": "WIDE WORD"})
+    assert g["sdf_lo"].size <= 5e5 and g["K_lo"] < letter_dive.K_LO
+
+
+# the normal look must not move: block-average fingerprints (4 x 6 grid of the mean over the colour channels, in 1/100) of the
+# default word, taken from the version before the size cap and pixel budget
+_LD_REF = {
+    (360, 640, 0.2): [98, 86, 64, 57, 83, 98, 71, 85, 59, 47, 80, 95, 89, 98, 69, 54, 82, 98, 70, 84, 76, 73, 83, 92],
+    (360, 640, 1.1): [91, 98, 98, 98, 99, 98, 62, 92, 82, 85, 97, 88, 50, 98, 81, 57, 81, 83, 82, 94, 99, 91, 90, 97],
+    (640, 360, 0.5): [98, 97, 98, 99, 98, 98, 90, 66, 74, 91, 86, 99, 74, 72, 71, 76, 70, 90, 98, 98, 98, 98, 98, 98],
+}
+
+
+@pytest.mark.parametrize("W,H,t", sorted(_LD_REF))
+def test_letter_dive_default_word_looks_as_before(W, H, t):
+    F = frame(W, H); M = person(W, H)
+    out = fx.apply_frame("letter_dive", F, F, M, t, 1.4, int(round(t * 30)), 30, load_palette(), {}, {})
+    grid = cv2.resize(out.mean(2), (6, 4), interpolation=cv2.INTER_AREA).ravel()
+    assert np.abs(grid * 100 - np.array(_LD_REF[(W, H, t)])).max() < 1.01, np.round(grid * 100).astype(int).tolist()
+
+
+def test_letter_dive_sdf_matches_the_plain_numpy_formula():
+    """The in-place _sdf (it runs on sheets of millions of pixels) gives exactly the old values."""
+    r = np.random.default_rng(1); m = (cv2.GaussianBlur((r.random((120, 160)) > 0.5).astype(np.float32), (0, 0), 3) * 255).astype(np.uint8)
+    m = np.clip((m.astype(np.float32) - 110) * 4, 0, 255).astype(np.uint8)
+    a = m.astype(np.float32) / 255.0; ins = (a >= 0.5).astype(np.uint8)
+    din = cv2.distanceTransform(ins, cv2.DIST_L2, 5); dout = cv2.distanceTransform(1 - ins, cv2.DIST_L2, 5)
+    want = np.where(ins > 0, din - 0.5, -(dout - 0.5)).astype(np.float32)
+    edge = (a > 0.02) & (a < 0.98); want[edge] = np.clip(a[edge] - 0.5, -0.5, 0.5)
+    assert np.array_equal(letter_dive._sdf(m), want)
+

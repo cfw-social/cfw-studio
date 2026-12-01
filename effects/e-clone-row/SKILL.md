@@ -14,6 +14,10 @@ Use when one idea should feel multiplied: many versions of you, a crowd of one, 
 
 `clone_wall` fills the room with small playing tiles of the whole clip, and `profile_wall` is a full-frame grid. Neither redraws the cut-out person. This effect scales live copies of the subject and lines them up behind the real one, so it is not an option of either.
 
+## Subject matte
+
+Needed. The copies are cut out with the matte and sit behind the real subject (see Matte below).
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.
@@ -54,6 +58,14 @@ Python API, with `effects/` on `PYTHONPATH`:
 import fx
 fx.apply_effect('clone_row', "in.mp4", "out.mp4", palette="neutral-mono", params={})
 ```
+
+## Matte
+
+Subject-aware effects need a subject matte. By default `fx` makes one with the segmentation backends (see [the effects README](../README.md#segmentation)). A model can drop part of the subject, for example a hand-held or desk microphone. Then pass a precomputed matte instead: `--matte matte.mp4` on `python -m fx apply`, or `"matte": "matte.mp4"` on a recipe segment. The matte is a video with the same timing and framing as the clip, white where the subject is (read from luma). Segmentation is skipped when it is given. To turn an alpha video into one: `ffmpeg -c:v libvpx-vp9 -i person.webm -vf alphaextract -pix_fmt yuv420p matte.mp4`. Add any part the model missed (a mic) by painting it white in that matte before you use it.
+
+## Palette
+
+This effect draws no palette colour. It only moves, copies or blurs the clip's own pixels, so a palette does not change it.
 
 ## Defaults
 

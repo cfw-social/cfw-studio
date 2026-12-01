@@ -337,3 +337,18 @@ def test_every_param_is_named_in_the_docstring(name):
     from fx.core import get_effect
     e = get_effect(name); doc = e["fn"].__doc__
     assert [k for k in e["defaults"] if k not in doc] == []
+
+
+# ---- review fixes
+@pytest.mark.parametrize("H,W,cx,cy", [(1920, 1080, 540, 636), (1080, 1920, 960, 300), (480, 270, 135, 144), (481, 271, 100.5, 200), (333, 517, 258, 190)])
+def test_day_dial_angle_map_has_no_seam_at_12_oclock(H, W, cx, cy):
+    """The clockwise angle map must jump from ~2*pi straight to ~0 across the line up from the hub, never through other
+    values (the old half-size map was upsampled as angles and gave [6.28, 4.71, 1.57, 0.0] in one row)."""
+    tau = 2 * np.pi; a = day_dial._angles(H, W, cx, cy)
+    assert a.shape == (H, W) and a.dtype == np.float32 and a.min() >= 0 and a.max() < tau + 1e-6
+    above = a[:max(1, int(cy) - 40)]                                    # rows well above the hub, where a pixel step turns the angle < 0.03 rad
+    d = np.abs(np.diff(above, axis=1)); d = np.minimum(d, tau - d)      # neighbour difference, modulo 2*pi
+    assert d.max() < 0.05, d.max()
+    lo, hi = (int(cx) - 1, int(cx) + 1) if cx == int(cx) else (int(np.floor(cx)), int(np.floor(cx)) + 1)   # the pixels either side of the line (one centred on it is 0 or 2*pi)
+    left, right = above[:, lo], above[:, hi]
+    assert (left > np.pi).all() and (right < np.pi).all()               # just left of the line the angle is ~2*pi, just right ~0

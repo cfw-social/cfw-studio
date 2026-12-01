@@ -22,7 +22,7 @@ def _wipe(w, prog, soft):
 def _build_static(ctx, p):
     """Word mask and layout, cached once per frame size and text settings."""
     W, H = ctx.W, ctx.H; Sz = min(W, H)
-    spr = S.text_sprite(p["text"], "serif-bold", int(Sz * 0.5), rgb=(1, 1, 1))
+    spr = S.text_sprite(p["text"], "serif-bold", int(Sz * 0.5), rgb=(1, 1, 1), cache=False)   # only the resized copy is kept
     sh, sw = spr.shape[:2]
     st_ = max(0.5, float(p["stretch"]))
     k = min(W * p["width"] / sw, H * p["max_h"] / (sh * st_))

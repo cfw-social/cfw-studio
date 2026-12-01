@@ -8,6 +8,8 @@ from . import _scene as S
 
 K_LO = 3.0          # sheet resolution: pixels per sheet unit (one unit = one frame pixel at the word view)
 HI_SWITCH = 12.0    # zoom (frame px per unit) above which a sharper local sheet around the dive point is used
+LO_BUDGET = 24e6    # most pixels the coarse sheet may have; K_LO drops below 3 for a huge word block (Pillow warns at 89M, fails at 179M)
+HI_GLYPH_BUDGET = 40e6   # most pixels one glyph may take when the sharp sheet draws it (a huge single letter would need 150M+)
 
 
 def _items(text, fontname, size, line_gap):
@@ -29,10 +31,12 @@ def _has_ink(text, fontname):
 
 def _sdf(mask_u8):
     """Signed distance in pixels (positive inside the glyphs) from an antialiased 0..255 mask."""
-    a = mask_u8.astype(np.float32) / 255.0; ins = (a >= 0.5).astype(np.uint8)
-    din = cv2.distanceTransform(ins, cv2.DIST_L2, 5); dout = cv2.distanceTransform(1 - ins, cv2.DIST_L2, 5)
-    sdf = np.where(ins > 0, din - 0.5, -(dout - 0.5)).astype(np.float32)
-    edge = (a > 0.02) & (a < 0.98); sdf[edge] = np.clip(a[edge] - 0.5, -0.5, 0.5)
+    ins = (mask_u8 >= 128).astype(np.uint8)                                        # coverage >= 0.5
+    sdf = cv2.distanceTransform(ins, cv2.DIST_L2, 5); dout = cv2.distanceTransform(1 - ins, cv2.DIST_L2, 5)
+    sdf -= 0.5; dout -= 0.5; np.negative(dout, out=dout)                           # in place: the sheet is millions of pixels
+    np.copyto(sdf, dout, where=ins == 0); del dout
+    edge = (mask_u8 >= 6) & (mask_u8 <= 249)                                       # coverage strictly between 0.02 and 0.98
+    sdf[edge] = np.clip(mask_u8[edge].astype(np.float32) / 255.0 - 0.5, -0.5, 0.5)
     return sdf
 
 
@@ -46,28 +50,38 @@ def _draw(items, fontname, size, ox, oy, scale, shape, only=None):
 
 
 def _build(ctx, p):
-    W, H = ctx.W, ctx.H; fontname = S.pick_font(p["font"]); text = str(p["text"])
+    W, H = ctx.W, ctx.H; fontname = S.pick_font(p["font"]); text = S.normalize_newlines(p["text"])
     ref = _items(text, fontname, 200, p["line_gap"])
     x0 = min(i["bb"][0] for i in ref); x1 = max(i["bb"][2] for i in ref)
-    fs_u = 200.0 * (p["fit"] * W) / max(1.0, x1 - x0)                                    # font size in sheet units
-    it = _items(text, fontname, fs_u * K_LO, p["line_gap"])
-    bx0 = min(i["bb"][0] for i in it); bx1 = max(i["bb"][2] for i in it)
-    by0 = min(i["bb"][1] for i in it); by1 = max(i["bb"][3] for i in it)
+    y0 = min(i["bb"][1] for i in ref); y1 = max(i["bb"][3] for i in ref)
+    # font size in sheet units: the word block fits `fit` of the width AND of the height (a one-letter word or stacked
+    # short lines would otherwise be sized by their width alone and come out taller than the frame)
+    fs_u = 200.0 * min((p["fit"] * W) / max(1.0, x1 - x0), (p["fit"] * H) / max(1.0, y1 - y0))
+    K = K_LO
+    for _ in range(2):                                                                    # second pass only when the sheet is over budget
+        it = _items(text, fontname, fs_u * K, p["line_gap"])
+        bx0 = min(i["bb"][0] for i in it); bx1 = max(i["bb"][2] for i in it)
+        by0 = min(i["bb"][1] for i in it); by1 = max(i["bb"][3] for i in it)
+        iw, ih = (bx1 - bx0) / K, (by1 - by0) / K; pad = 0.14 * iw
+        area = (iw + 2 * pad) * K * (ih + 2 * pad) * K
+        if area <= LO_BUDGET: break
+        K = max(0.5, K * math.sqrt(LO_BUDGET / area) * 0.995)
     cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
     for i in it:                                                                          # unit coordinates, ink centre = origin
-        i["x"] = (i["x"] - cx) / K_LO; i["y"] = (i["y"] - cy) / K_LO
-        i["bb"] = tuple((v - c) / K_LO for v, c in zip(i["bb"], (cx, cy, cx, cy)))
-    iw, ih = (bx1 - bx0) / K_LO, (by1 - by0) / K_LO; pad = 0.14 * iw
-    wl, hl = int((iw + 2 * pad) * K_LO), int((ih + 2 * pad) * K_LO)
-    lo = _draw(it, fontname, fs_u * K_LO, wl / 2, hl / 2, K_LO, (hl, wl))
-    sdf_lo = _sdf(lo)
+        i["x"] = (i["x"] - cx) / K; i["y"] = (i["y"] - cy) / K
+        i["bb"] = tuple((v - c) / K for v, c in zip(i["bb"], (cx, cy, cx, cy)))
+    wl, hl = int((iw + 2 * pad) * K), int((ih + 2 * pad) * K)
+    lo = _draw(it, fontname, fs_u * K, wl / 2, hl / 2, K, (hl, wl))
+    sdf_lo = _sdf(lo); del lo
     n = len(it); k = p["dive_letter"]; k = n // 2 if k is None else int(k) % n
-    dl = _draw(it, fontname, fs_u * K_LO, wl / 2, hl / 2, K_LO, (hl, wl), only=k)
+    dl = _draw(it, fontname, fs_u * K, wl / 2, hl / 2, K, (hl, wl), only=k)
     dt = cv2.distanceTransform((dl > 127).astype(np.uint8), cv2.DIST_L2, 5)
     j = np.unravel_index(int(np.argmax(dt)), dt.shape)
-    P = ((j[1] - wl / 2) / K_LO, (j[0] - hl / 2) / K_LO); r = float(dt.max()) / K_LO
+    P = ((j[1] - wl / 2) / K, (j[0] - hl / 2) / K); r = float(dt.max()) / K
     # sharp local sheet around the dive point (used at high zoom, where the coarse sheet would show wobbly edges)
-    half = 1.5 * 0.5 * math.hypot(W, H) / HI_SWITCH; K_hi = float(min(12.0, 2800.0 / (2 * half)))
+    half = 1.5 * 0.5 * math.hypot(W, H) / HI_SWITCH
+    gmax = max(1.0, max((i["bb"][2] - i["bb"][0]) * (i["bb"][3] - i["bb"][1]) for i in it))             # biggest glyph box, sheet units squared
+    K_hi = float(min(12.0, 2800.0 / (2 * half), math.sqrt(HI_GLYPH_BUDGET / gmax)))
     nh = int(2 * half * K_hi); hx0, hy0 = P[0] - half, P[1] - half
     hi = _draw(it, fontname, fs_u * K_hi, -hx0 * K_hi, -hy0 * K_hi, K_hi, (nh, nh))
     sdf_hi = _sdf(hi)
@@ -77,7 +91,7 @@ def _build(ctx, p):
     jj = np.unravel_index(int(np.argmax(win)), win.shape)
     if win.max() > 0:
         P = (hx0 + (c0 - w + jj[1]) / K_hi, hy0 + (c0 - w + jj[0]) / K_hi); r = float(win.max()) / K_hi
-    return dict(sdf_lo=sdf_lo, M0=(wl / 2, hl / 2), pad=pad, hi=sdf_hi, hi_o=(hx0, hy0), K_hi=K_hi, nh=nh,
+    return dict(sdf_lo=sdf_lo, K_lo=K, M0=(wl / 2, hl / 2), pad=pad, hi=sdf_hi, hi_o=(hx0, hy0), K_hi=K_hi, nh=nh,
                 P=P, r=r * 0.92, first=it[0], items=it, fs_u=fs_u)
 
 
@@ -120,18 +134,19 @@ def letter_dive(ctx, p):
     sans-black, ...), a name from fx.text.FONTS or the path of a font file (via pick_font); line_gap = line spacing
     multiplier for several lines; dive_letter =
     index of the letter to dive through (default the middle one); sheet = paper colour (role, #hex or RGB);
-    fit = word width as a fraction of the frame; pull / dive_at = share of the time when the pull-back ends and the dive
+    fit = word width as a fraction of the frame width (the whole word block is also kept within that fraction of the frame
+    height, so a one-letter word or stacked short lines stay inside the frame); pull / dive_at = share of the time when the pull-back ends and the dive
     starts; start_zoom = zoom of the opening shot (default: first letter taller than the frame); shadow = strength of
     the soft inner shadow that gives the paper some thickness."""
     F = ctx.frame; W, H = ctx.W, ctx.H; st = ctx.state
-    if not _has_ink(str(p["text"]), S.pick_font(p["font"])): return F.copy()     # no word (or only blanks / zero-width marks): nothing to cut out
+    if not _has_ink(S.normalize_newlines(p["text"]), S.pick_font(p["font"])): return F.copy()     # no word (or only blanks / zero-width marks): nothing to cut out
     if "_ld" not in st: st["_ld"] = _build(ctx, p)
     g = st["_ld"]; z, c = _camera(ctx, p, g)
     vw, vh = 0.5 * W / z, 0.5 * H / z; hx0, hy0 = g["hi_o"]; nh = g["nh"] / g["K_hi"]; m = 3.0 / g["K_hi"]
     use_hi = z > HI_SWITCH and c[0] - vw > hx0 + m and c[0] + vw < hx0 + nh - m and c[1] - vh > hy0 + m and c[1] + vh < hy0 + nh - m
     S_ = min(W, H); sh = 0.012 * S_
     if use_hi: sdf_img, K, o = g["hi"], g["K_hi"], (-hx0 * g["K_hi"], -hy0 * g["K_hi"])
-    else: sdf_img, K, o = g["sdf_lo"], K_LO, g["M0"]
+    else: sdf_img, K, o = g["sdf_lo"], g["K_lo"], g["M0"]
     d = _warp(sdf_img, K, o, z, c, W, H)
     d2 = _warp(sdf_img, K, o, z, c, W, H, shift=(0.6 * sh, 0.8 * sh))                 # SDF seen from the light (top-left)
     a = np.clip(d + 0.5, 0, 1)[..., None]

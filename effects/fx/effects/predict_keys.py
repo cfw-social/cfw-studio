@@ -103,7 +103,7 @@ def predict_keys(ctx, p):
     accent: colour of the send button, the tapped chip and the completed word.
     width: keyboard width as a fraction of the frame width (default 1.0; use 0.7 to sit beside a side panel).
     align: "left", "center" or "right" place of a keyboard narrower than the frame."""
-    F = ctx.frame; H, W = ctx.H, ctx.W; st = ctx.state; u = S.progress(ctx); text = str(p["text"])
+    F = ctx.frame; H, W = ctx.H, ctx.W; st = ctx.state; u = S.progress(ctx); text = S.normalize_newlines(p["text"])
     Hk = max(24, int(min(p["height"], 0.48) * H)); c = _cols(ctx, p)
     Wp = int(round(min(max(float(p["width"]), 0.2), 1.0) * W)); al = str(p["align"]).lower()
     px = 0 if al == "left" else (W - Wp if al == "right" else (W - Wp) // 2)

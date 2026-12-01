@@ -61,12 +61,12 @@ def _wrap(words, f, width):
 
 def _one(s):
     """Single-line text: line breaks and tabs become spaces (the drawing calls here cannot lay out breaks)."""
-    return str(s).replace("\r", " ").replace("\n", " ").replace("\t", " ")
+    return S.normalize_newlines(s).replace("\n", " ").replace("\t", " ")
 
 
 def _draw_column(d, col, x0, y0, x1, y1, bs, S_):
     """Small bold subhead, a rule, then justified body text, stopping at y1. Returns nothing; clips by height."""
-    cw = x1 - x0; head = _one(col.get("head", "")); body = str(col.get("body", ""))
+    cw = x1 - x0; head = _one(col.get("head", "")); body = S.normalize_newlines(col.get("body", ""))
     y = y0
     if head:
         f = _font("serif-bold", bs * 1.25); h = _ink_box(f, head)[3]

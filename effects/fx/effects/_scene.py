@@ -28,11 +28,17 @@ def head(ctx, smooth=0.75):
 def progress(ctx):
     """Timing 0..1 that reaches exactly 1.0 on the LAST RENDERED frame of the window.
 
-    The runner renders n = round(dur * fps) frames (at least 1), so the last one is at t = (n - 1) / fps, which is
-    below `dur`; `ctx.u` therefore stops short of 1 and a fade-out is cut off. This divides by that last time instead,
-    for any fps and dur. Use it for every intro/outro/fade; it is 1.0 for a window of one frame."""
-    n = max(1, int(round(float(ctx.dur) * float(ctx.fps))))
-    last_t = (n - 1) / max(1e-6, float(ctx.fps))
+    The runner renders the frames whose time falls inside the window. When the window starts on a frame the last one is
+    at t = (n - 1) / fps with n = round(dur * fps), which is below `dur`; `ctx.u` therefore stops short of 1 and a
+    fade-out is cut off. When the window starts between two frames (for example 0.35 s at 30 fps) the last frame can be
+    up to one frame earlier than that, at t >= dur - 1 / fps, so the last time is capped at dur - 1 / fps. The runner
+    gives frame index i = (frame number) - round(start * fps) and t = (frame number) / fps - start, so t - i / fps is 0
+    for a window that starts on a frame (those keep the formula above unchanged) and not 0 for one that does not.
+    This divides by that last time instead, for any fps and dur. Use it for every intro/outro/fade; it is 1.0 for a
+    window of one frame."""
+    fps = max(1e-6, float(ctx.fps)); n = max(1, int(round(float(ctx.dur) * fps)))
+    last_t = (n - 1) / fps
+    if abs(float(ctx.t) - float(ctx.i) / fps) > 1e-6: last_t = min(last_t, float(ctx.dur) - 1.0 / fps)   # window starts between frames
     if last_t <= 0: return 1.0
     v = float(ctx.t) / last_t
     return 1.0 if v > 1 - 1e-9 else float(max(0.0, v))
@@ -149,13 +155,18 @@ def put_behind(dst, rgba, cx, cy, mask, scale=1.0, angle=0.0, opacity=1.0):
     """Like put, but the sprite sits behind the subject (alpha x (1 - mask))."""
     return _put(dst, rgba, cx, cy, scale, angle, opacity, mask)
 
-def text_sprite(text, kind="sans-bold", size=64, rgb=(1, 1, 1), stroke=0, stroke_rgb=(0, 0, 0), cache=True):
-    """fx.text.render with pick_font(kind); colours are floats 0..1.
+def normalize_newlines(text):
+    """str(text) with "\\r\\n" and a lone "\\r" turned into "\\n": the raqm layout engine refuses a carriage return."""
+    return str(text).replace("\r\n", "\n").replace("\r", "\n")
 
-    cache=False skips the shared fx.text.render lru cache (use it for text that changes every frame, e.g. counters)."""
+def text_sprite(text, kind="sans-bold", size=64, rgb=(1, 1, 1), stroke=0, stroke_rgb=(0, 0, 0), cache=True):
+    """fx.text.render with pick_font(kind); colours are floats 0..1. Carriage returns in `text` become line breaks.
+
+    cache=False skips the shared fx.text.render lru cache (use it for text that changes every frame, e.g. counters, and
+    for a big sprite of which only a resized copy is kept: the cache holds up to 256 sprites)."""
     c = lambda v: tuple(int(round(float(x) * 255)) for x in v[:3])
     fn = _text.render if cache else _text.render.__wrapped__
-    return fn(text, pick_font(kind), int(size), c(rgb), int(stroke), c(stroke_rgb))
+    return fn(normalize_newlines(text), pick_font(kind), int(size), c(rgb), int(stroke), c(stroke_rgb))
 
 def rgbf(ctx, value):
     """Float RGB 0..1 from a palette name, '#rrggbb', or a 3-sequence (floats 0..1, or ints/floats with any value > 1 = 0..255)."""
@@ -176,8 +187,9 @@ def seeded(seed, *shape):
     return float(r.random()) if not shape else r.random(shape).astype(np.float32)
 
 def _one_line(text):
-    """Text with every line break or tab (\\r, \\n, \\t) replaced by a space: the single-line helpers cannot lay out breaks."""
-    return str(text).replace("\r", " ").replace("\n", " ").replace("\t", " ")
+    """Text with every line break or tab (\\r, \\n, \\t) replaced by a space: the single-line helpers cannot lay out breaks.
+    A "\\r\\n" pair counts as one break."""
+    return normalize_newlines(text).replace("\n", " ").replace("\t", " ")
 
 def _line(text, kind, size, rgb, pad):
     """One line of text as an RGBA sprite whose height and baseline do not depend on the letters.
@@ -212,7 +224,7 @@ def fit_text_size(text, kind, max_w, max_h, start, lo=6):
 
     `kind` goes through pick_font; the box limits are floored at 4 px. Multi-line text is measured as drawn by
     fx.text.render (centred lines)."""
-    return max(lo, _text.fit_size(text, pick_font(kind), max(4, int(max_w)), max(4, int(max_h)), start=int(start)))
+    return max(lo, _text.fit_size(normalize_newlines(text), pick_font(kind), max(4, int(max_w)), max(4, int(max_h)), start=int(start)))
 
 def text_w(text, kind, size):
     """Width in px of `text` as `line` draws it (the font's advance width, no padding; line breaks count as spaces)."""

@@ -2,7 +2,7 @@ import math
 import numpy as np, cv2
 from ..core import register
 from ..anim import ease, clamp
-from ._scene import head, put, put_behind, text_sprite, rgbf, stagger, shadowed, progress
+from ._scene import head, put, put_behind, text_sprite, rgbf, stagger, shadowed, progress, normalize_newlines
 
 _GLYPH_CACHE = 64                                                  # most glyph sprites kept per effect instance
 _STEP = 1.06                                                       # glyph sizes are quantised to steps of about 6%
@@ -37,7 +37,7 @@ def orbit_ring(ctx, p):
     Defaults: text "ORBIT RING", color "text", shade "outline", font "serif", radius_x 1.25, radius_y 0.2, tilt -8,
     y_offset 0.62, size 0.34, speed 0.45, min_scale 0.62, intro 0.25, outro 0.2."""
     F, M = ctx.frame, ctx.mask; st = ctx.state
-    chars = list(p["text"]); n = len(chars)
+    chars = list(normalize_newlines(p["text"])); n = len(chars)
     out = np.array(F, np.float32)
     if n == 0: return out
     hx, hy, hw, hh = head(ctx); cx, cy = hx, hy + p["y_offset"] * hh
