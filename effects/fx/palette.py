@@ -7,7 +7,8 @@ Precedence when an effect draws:
   3. The navy-amber default for every role still missing. ``DEFAULT_PRESET`` is ``navy-amber``.
 
 A swatch named like a role (``ink``, ``muted``, ``bg``...) fills that role unless the same object sets the role itself,
-by ``roles``, a brand key or a top-level role key. Explicit ``roles`` in the same object win over a brand key of the same name. Preset names
+by ``roles``, a brand key or a top-level role key. A top-level ``text`` or ``ink`` is a brand foreground key, not a role key, and a light
+``bg`` with no ``fg`` sets text and ink to navy even over a swatch of that name. Explicit ``roles`` in the same object win over a brand key of the same name. Preset names
 (``navy-amber``, ``neutral-mono``) load ``presets/<name>.json`` and then fill any missing role
 from navy-amber.
 

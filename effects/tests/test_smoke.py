@@ -70,6 +70,13 @@ def test_text_render_stays_a_cached_function():
     assert all(hasattr(T.render, n) for n in ("cache_info", "cache_clear", "__wrapped__"))
 
 
+def test_text_still_takes_bytes():
+    """Bytes text rendered before the carriage-return fix; the fix only rewrites real strings."""
+    from fx import text as T
+    assert np.array_equal(T.render(b"abc", "nunito", 40), T.render("abc", "nunito", 40))
+    assert T.measure(b"abc", "nunito", 40) == T.measure("abc", "nunito", 40)
+
+
 @pytest.mark.parametrize("name,params", [("stamp", {"text": "BIG{}HIT"}), ("label", {"text": "BIG{}HIT"}), ("backdrop_words", {"text": "BIG{}HIT", "drift": 0})])
 def test_older_text_effects_accept_a_carriage_return(name, params):
     F = np.full((320, 180, 3), 0.4, np.float32); M = np.zeros((320, 180), np.float32); M[80:300, 50:130] = 1
