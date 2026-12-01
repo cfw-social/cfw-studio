@@ -1,6 +1,6 @@
 # e-day-dial
 
-The room turns into a printed clock face on cream paper with the subject's head as the hub, revealed by a clock wipe.
+The room turns into a printed clock face on paper with the subject's head as the hub, revealed by a clock wipe.
 
 This folder is the CFW Studio catalog entry (`kind: effect`, variation `default`). The implementation is the shared `fx` package, effect `day_dial`, in [`../fx/effects/day_dial.py`](../fx/effects/day_dial.py). Run commands from `effects/` so `python -m fx` imports that package.
 
@@ -9,6 +9,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 ## When to use
 
 Use for time, routine, daily habits or a streak: every day, every hour, a schedule. The word in each sector is yours to change.
+
+## Why a new effect
+
+`countdown_behind` draws digits behind the subject. This turns the room into a printed clock face with the head as its hub and reveals it with a clock wipe. A dial built around the head is not a setting of a digit counter.
 
 ## Steps
 

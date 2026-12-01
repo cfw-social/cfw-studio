@@ -142,7 +142,7 @@ def comment_drop(ctx, p):
     pcol = S.mix(S.rgbf(ctx, "bg"), (1, 1, 1), 0.25 * press)
     pill = S.rrect(int(pw * (1 - 0.06 * press)), int(ph * (1 - 0.06 * press)), int(ph / 2), pcol)
     S.blit(field, pill, cw - pad - pw / 2 - pill.shape[1] / 2, fcy - pill.shape[0] / 2)
-    S.text(field, str(p["post_label"]), cw - pad - pw / 2, fcy, ps * (1 - 0.06 * press), (1, 1, 1), "sans-bold", "c")
+    S.text(field, str(p["post_label"]), cw - pad - pw / 2, fcy, ps * (1 - 0.06 * press), S.rgbf(ctx, "text"), "sans-bold", "c")
     S.blit(card, field, 0, 0, fo)
     # posted contents (fade in during phase C)
     if pc > 0:

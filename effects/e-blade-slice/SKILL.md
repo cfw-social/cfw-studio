@@ -1,6 +1,6 @@
 # e-blade-slice
 
-One thin white line cuts the frame; the two halves slide apart along the cut and keep playing, then close again.
+One thin light line cuts the frame; the two halves slide apart along the cut and keep playing, then close again.
 
 This folder is the CFW Studio catalog entry (`kind: effect`, variation `default`). The implementation is the shared `fx` package, effect `blade_slice`, in [`../fx/effects/blade_slice.py`](../fx/effects/blade_slice.py). Run commands from `effects/` so `python -m fx` imports that package.
 
@@ -9,6 +9,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 ## When to use
 
 Use for a sharp transition moment or to cut between two ideas on the same shot.
+
+## Why a new effect
+
+No existing effect splits the frame. This cuts the live picture along a line, slides the two halves apart while both keep playing, and closes them again.
 
 ## Steps
 
@@ -59,7 +63,7 @@ fx.apply_effect('blade_slice', "in.mp4", "out.mp4", palette="neutral-mono", para
   "angle": -20.0,
   "offset": 0.045,
   "gap": "bg",
-  "line": "#ffffff",
+  "line": "text",
   "gap_dark": 0.35,
   "spread": 0.003,
   "draw": 0.15,

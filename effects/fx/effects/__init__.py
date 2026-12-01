@@ -6,5 +6,5 @@ from . import (vertigo, paper_cut, limelight, backdrop_words, scribble_outline, 
                glass_widgets, checklist, editor_timeline, match_cut, toggles, command_window,
                progress_list, clone_wall, app_card, comment_sheet, studio_split, follow_button,
                clone_row, day_dial, orbit_ring, post_wall, sketch_words, impact_frame, banknote, press_front,
-               live_cursor, predict_keys, comment_drop, voice_note, shot_index, head_stack, code_body,
+               live_cursor, predict_keys, comment_drop, voice_note, head_stack, code_body,
                rack_focus, blade_slice, letter_dive, layer_explode, paper_tear, blow_away)

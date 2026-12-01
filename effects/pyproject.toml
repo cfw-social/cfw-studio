@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fx-effects"
 version = "0.1.0"
-description = "Short-form video effects: person segmentation + layered compositing (61 effects, most of them subject-aware and some plain overlays: vertigo, paper cut, limelight, backdrop words, glass card and more)."
+description = "Short-form video effects: person segmentation + layered compositing (60 effects, most of them subject-aware and some plain overlays: vertigo, paper cut, limelight, backdrop words, glass card and more)."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

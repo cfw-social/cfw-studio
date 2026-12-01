@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use to show that a clip is built from layers, or as a short 3D beat between two talking moments.
 
+## Why a new effect
+
+`pullback` shrinks the clip into a phone. This tips the frame into 3D and pulls the room, the person, the graphics and the sound apart into labelled sheets. No existing effect separates layers.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

@@ -6,7 +6,7 @@ kind: effect
 variation: default
 fx_name: impact_frame
 label: "Impact Frame"
-summary: "A comic-book impact frame: black and white ink, speed lines, one big word, and a strobe flip."
+summary: "A comic-book impact frame: two-tone ink (the paper and ink colours), speed lines, one big word, and a strobe flip."
 
 inputs:
   - id: clip

@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use when one word should be drawn on screen like a quick sketch, for a key idea or a title beat.
 
+## Why a new effect
+
+`backdrop_words` shows solid words and `scribble_outline` draws round the person. This draws one word by hand on paper: the outline first, then pencil hatching. The drawing order and the paper are the effect, so it is not a text style of `backdrop_words`.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

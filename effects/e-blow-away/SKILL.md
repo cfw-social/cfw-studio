@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use as the last beat of a clip. The person is gone at the end, so nothing should follow that needs them.
 
+## Why a new effect
+
+No existing effect removes the subject. This turns the person into dust that blows away and leaves the empty room, using a clean plate it builds or one you supply.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

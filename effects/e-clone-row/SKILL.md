@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use when one idea should feel multiplied: many versions of you, a crowd of one, scale. The copies talk and move in sync with the real subject.
 
+## Why a new effect
+
+`clone_wall` fills the room with small playing tiles of the whole clip, and `profile_wall` is a full-frame grid. Neither redraws the cut-out person. This effect scales live copies of the subject and lines them up behind the real one, so it is not an option of either.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

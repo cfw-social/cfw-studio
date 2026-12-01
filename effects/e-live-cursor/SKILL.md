@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use for a quick 'selected and measured' beat on the speaker, like a design tool. It marks the head and chest with a box, eight handles and a size pill.
 
+## Why a new effect
+
+`locked_on` re-frames the shot with brackets, `e-selected-card` is a standalone card with handles, and `studio_split` shows a cursor click inside an editing window. This is an overlay on the live clip: a named cursor drags a selection box round the subject while the size numbers update.
+
 ## What it does
 
 A design-tool arrow cursor glides in, then drags a selection box around the subject.

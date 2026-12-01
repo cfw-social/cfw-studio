@@ -6,7 +6,7 @@ kind: effect
 variation: default
 fx_name: blade_slice
 label: "Blade slice"
-summary: "One thin white line cuts the frame; the two halves slide apart along the cut and keep playing, then close again."
+summary: "One thin light line cuts the frame; the two halves slide apart along the cut and keep playing, then close again."
 
 inputs:
   - id: clip

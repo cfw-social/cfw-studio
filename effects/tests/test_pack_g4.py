@@ -1,11 +1,11 @@
-"""Tests for the g4 effects: shot_index, head_stack, code_body, rack_focus, blade_slice (synthetic frames, no models)."""
+"""Tests for the g4 effects: head_stack, code_body, rack_focus, blade_slice (synthetic frames, no models)."""
 import numpy as np, cv2, pytest
 import fx
 from fx.core import Ctx
 from fx.palette import load_palette
-from fx.effects import shot_index, head_stack, code_body, rack_focus, blade_slice  # noqa: F401  (registers them)
+from fx.effects import head_stack, code_body, rack_focus, blade_slice  # noqa: F401  (registers them)
 
-NAMES = ["shot_index", "head_stack", "code_body", "rack_focus", "blade_slice"]
+NAMES = ["head_stack", "code_body", "rack_focus", "blade_slice"]
 SIZES = [(270, 480), (320, 320), (480, 270)]
 DUR = 2.0
 
@@ -24,9 +24,6 @@ def textured(W, H, seed=1):
     return np.clip(f + n[..., None], 0, 1).astype(np.float32)
 
 PAL = load_palette()
-
-def flat(W, H, v=(0.1, 0.1, 0.12)):
-    f = np.zeros((H, W, 3), np.float32); f[...] = v; return f
 
 def smooth(W, H):
     """A soft gradient: no detail of its own, so any detail in the output comes from the effect."""
@@ -69,55 +66,6 @@ def test_empty_matte(name):
     for u in (0.1, 0.5, 0.9):
         out, F, _ = run(name, 270, 480, u, mask=m)
         assert out.shape == F.shape and np.isfinite(out).all()
-
-# ---------------------------------------------------------------- shot_index
-ITEMS = [f"Row {i}" for i in range(24)]
-
-def panel_box(W, H):
-    pw = int(round(min(0.29 * W, 0.42 * H))); x1 = W - int(round(0.015 * W)); return x1 - pw, x1
-
-def test_shot_index_only_draws_the_panel():
-    out, F, _ = run("shot_index", 320, 320, 0.5, None, F=flat(320, 320))
-    x0, x1 = panel_box(320, 320)
-    assert np.abs(out - F)[:, :x0 - 2].max() < 1e-6                     # nothing left of the panel
-    assert np.abs(out - F)[:, x0:x1].max() > 0.1                        # the panel itself is drawn
-
-def test_shot_index_side_left():
-    out, F, _ = run("shot_index", 320, 320, 0.5, {"side": "left"}, F=flat(320, 320))
-    d = np.abs(out - F).max(2); assert d[:, :150].max() > 0.1 and d[:, 200:].max() < 1e-6
-
-def test_shot_index_active_row_moves_the_bar():
-    a = run("shot_index", 320, 320, 0.5, {"items": ITEMS[:10], "active": 1}, F=flat(320, 320))[0]
-    b = run("shot_index", 320, 320, 0.5, {"items": ITEMS[:10], "active": 7}, F=flat(320, 320))[0]
-    x0, x1 = panel_box(320, 320)
-    bright = lambda im: np.nonzero(im[:, x1 - 14].mean(1) > 0.7)[0].mean()   # rows covered by the light bar
-    assert bright(b) > bright(a) + 40
-
-def test_shot_index_slides_between_rows():
-    p = {"items": ITEMS[:10], "schedule": [[0.0, 1], [1.0, 6]]}
-    ys = []
-    for t in (0.95, 1.02, 1.07, 1.3):
-        out, F, _ = run("shot_index", 320, 320, t / DUR, p, F=flat(320, 320))
-        x0, x1 = panel_box(320, 320); col = out[:, x1 - 14].mean(1); ys.append(np.nonzero(col > 0.7)[0].mean())
-    assert ys[0] < ys[1] < ys[2] <= ys[3] and ys[3] - ys[0] > 40
-
-def test_shot_index_counter_and_dot_rows_do_not_crash_and_fit_24_rows():
-    items = ITEMS[:5] + [{"text": "Break", "number": False}] + ITEMS[5:24]
-    out, F, _ = run("shot_index", 270, 480, 0.9, {"items": items}, F=flat(270, 480))
-    x0, x1 = panel_box(270, 480); ph = np.nonzero(np.abs(out - F).max(2)[:, x0:x1].max(1) > 0.05)[0]
-    assert ph.max() < 0.93 * 480                                         # all rows inside the panel
-
-def test_shot_index_footer_chip_appears():
-    p = {"footer": "More", "footer_chip_at": 1.0}
-    before = run("shot_index", 320, 320, 0.3, p, F=flat(320, 320))[0]; after = run("shot_index", 320, 320, 0.8, p, F=flat(320, 320))[0]
-    acc = np.array(fx.palette.colorf(PAL, "accent"))                    # accent colour of the palette
-    near = lambda im: (np.abs(im - acc).max(2) < 0.08).sum()
-    assert near(after) > 200 and near(before) < 20
-
-def test_shot_index_intro_slides_in():
-    a = run("shot_index", 320, 320, 0.02, {"intro": 0.5}, F=flat(320, 320))[0]; b = run("shot_index", 320, 320, 0.5, {"intro": 0.5}, F=flat(320, 320))[0]
-    F = flat(320, 320); x0, _ = panel_box(320, 320)
-    assert (np.abs(a - F).max(2)[:, x0:] > 0.1).sum() < (np.abs(b - F).max(2)[:, x0:] > 0.1).sum() * 0.5
 
 # ---------------------------------------------------------------- head_stack
 def test_head_stack_more_tiles_over_time():
@@ -255,33 +203,7 @@ def test_blade_slice_through_param_moves_the_cut():
     assert rb > ra + 100
 
 
-# ---------------------------------------------------------------- shot_index layout, chip and outro; code_body brightness
-def test_shot_index_panel_uses_the_bg_role_colour_not_a_darker_one():
-    out, F, _ = run("shot_index", 320, 320, 0.5, {"items": ITEMS[:6], "active": 0}, F=flat(320, 320, (0.0, 0.0, 0.0)))
-    bg = np.array(fx.palette.colorf(PAL, "bg")); x0, x1 = panel_box(320, 320)
-    inner = out[int(0.07 * 320) + 3:int(0.07 * 320) + 8, x0 + 20:x0 + 24].reshape(-1, 3).mean(0)
-    assert np.abs(inner - bg * 0.95).max() < 0.03                                          # ~ the role colour at 95 %
-
-def test_shot_index_fills_the_panel_height_with_many_rows():
-    items = [f"Effect {i:02d}" for i in range(21)]
-    out, F, _ = run("shot_index", 1080, 1080, 0.5, {"items": items, "active": 3}, F=flat(1080, 1080))
-    rows = np.nonzero(np.abs(out - F).max(2)[:, 760:1060].max(1) > 0.05)[0]
-    assert rows.min() <= 0.075 * 1080 and rows.max() >= 0.9 * 1080                          # panel runs ~y 0.07 .. 0.93
-
-def test_shot_index_row_text_is_large():
-    items = [f"Effect {i:02d}" for i in range(21)]
-    out, F, _ = run("shot_index", 1080, 1080, 0.5, {"items": items, "active": 3}, F=flat(1080, 1080))
-    pitch = 0.86 * 1080 / 21; pan = out[:, 740:1060]
-    row = pan[int(0.07 * 1080 + 36 + 8 * pitch):int(0.07 * 1080 + 36 + 9 * pitch)]          # one upcoming row
-    ink = np.nonzero((row.max(2) > 0.5).any(1))[0]
-    assert (ink.max() - ink.min()) > 0.4 * pitch                                           # glyph height is a good share of the pitch
-
-def test_shot_index_negative_chip_time_means_already_a_chip_without_a_pop():
-    p = {"footer": "More", "footer_chip_at": -5.0, "active": 0}
-    a = run("shot_index", 320, 320, 0.05, p, F=flat(320, 320))[0]; b = run("shot_index", 320, 320, 0.9, p, F=flat(320, 320))[0]
-    acc = np.array(fx.palette.colorf(PAL, "accent"))
-    assert (np.abs(a - acc).max(2) < 0.08).sum() > 200 and np.array_equal(a, b)
-
+# ---------------------------------------------------------------- code_body brightness
 def test_code_body_is_bright_from_the_first_frame_and_in_both_phases():
     m = person(320, 320) > 0.95; m[int(320 * 0.4):] = False                              # the head rows (typed from the first frame)
     for u in (0.0, 0.1, 0.6):
@@ -315,12 +237,7 @@ def test_last_rendered_frame_is_back_to_the_plain_frame(name):
     out, F = _last_rendered(name, params={"mode": "pulse"} if name == "rack_focus" else None)
     assert np.abs(out - F).max() < 1e-3
 
-def test_shot_index_outro_slides_the_panel_out_by_the_last_frame():
-    out, F = _last_rendered("shot_index", params={"outro": 0.5})
-    assert np.abs(out - F).max() < 1e-3
-
 EXTREME = {
-    "shot_index": [dict(items=[]), dict(items=["Only"]), dict(items=["A very long line of text " * 6] * 3), dict(title="", footer="x"), dict(width=0.9), dict(side="left", intro=0.5, outro=0.5)],
     "head_stack": [dict(labels=[]), dict(labels=["One"], second_pile=0), dict(labels=["A very long tile label indeed " * 5]), dict(second_pile=0, ghosts=0), dict(fall=0.0)],
     "code_body": [dict(code=""), dict(code="\t"), dict(code='const s = "café"; ☃'), dict(code="x" * 3000), dict(coarse=1, fine=1), dict(intro=0.0)],
     "rack_focus": [dict(amount=0.0), dict(mode="pulse"), dict(mode="to_room"), dict(feather=0)],

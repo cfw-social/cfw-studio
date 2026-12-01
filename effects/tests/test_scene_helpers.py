@@ -296,7 +296,7 @@ def test_every_new_effect_accepts_a_line_break_in_every_text_param():
            "digital_zoom", "dot_mosaic", "giant_captions", "glass_card", "grid_collage", "head_stack", "impact_frame", "key_rain",
            "layer_explode", "letter_dive", "live_cursor", "locked_on", "moody_grade", "orbit", "orbit_ring", "paper_cut", "paper_tear",
            "post_wall", "predict_keys", "press_front", "profile_wall", "rabbit_hole", "rack_focus", "receipt_scroll",
-           "scribble_outline", "shadow_puppet", "shot_index", "sketch_words", "tier_list", "vertigo", "voice_note"]
+           "scribble_outline", "shadow_puppet", "sketch_words", "tier_list", "vertigo", "voice_note"]
     reg = list_effects(); F = frame(); M = person(); pal = load_palette(); bad = []; ran = 0
     for n in new:
         if n not in reg: continue

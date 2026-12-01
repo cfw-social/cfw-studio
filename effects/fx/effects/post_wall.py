@@ -7,7 +7,7 @@ from ._scene import rrect, text_sprite, rgbf, seeded, seed_int, progress
 
 def _tones(ctx, p):
     t, a = np.array(rgbf(ctx, p["tile_a"]), np.float32), np.array(rgbf(ctx, p["tile_b"]), np.float32)
-    grey = np.array([0.55, 0.55, 0.55], np.float32)
+    grey = np.array(rgbf(ctx, "muted"), np.float32)
     return np.stack([t, a, (t + a) / 2, grey, (grey + a) / 2])
 
 

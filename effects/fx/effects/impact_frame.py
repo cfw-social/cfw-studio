@@ -60,23 +60,23 @@ def _rates(p, fps):
 
 @register("impact_frame", defaults=dict(text="IMPACT", text_y=0.8, text_w=0.92, lines=170, burst=0.36, zoom=1.5, flash_hz=2.0,
                                         line_hz=3.0, punch=1.08, punch_span=0.2, shake=0.006,
-                                        white="#F4EEDD", black="#0B0B0B", edge=1.0, seed=0))
+                                        white="paper", black="ink", edge=1.0, seed=0))
 def impact_frame(ctx, p):
-    """A comic-book impact frame in pure black and white.
-    The subject becomes hard two-tone ink with a dark edge line. The background becomes a burst of black speed lines that
+    """A comic-book impact frame in two palette colours: a light one (the paper role) and a dark one (the ink role).
+    The subject becomes hard two-tone ink with a dark edge line. The background becomes a burst of dark speed lines that
     all point at the head and chest, with an empty ring around the subject. One big word sits across the lower third,
     overlapping the subject. The picture is punched in on the face (zoom) so the head fills the upper half; midtones
-    in the face are drawn as a coarse line hatch. The whole frame flips black and white a couple of times a second, like a slow strobe (see flash safety). At the start the
+    in the face are drawn as a coarse line hatch. The whole frame flips light and dark a couple of times a second, like a slow strobe (see flash safety). At the start the
     frame punches in and shakes a little.
     zoom: scale of the picture about the head for the whole effect (1 = none). text: the big word (capitals work best). text_y: centre of the word, fraction of height. text_w: word width, fraction
     of frame width. lines: number of speed-line slots (thin wedges). burst: radius of the empty ring, fraction of the short side.
-    flash_hz: black/white flips per second (0 = no strobe), default 2.0. line_hz: new speed-line patterns per second, default 3.0.
+    flash_hz: light/dark flips per second (0 = no strobe), default 2.0. line_hz: new speed-line patterns per second, default 3.0.
     Flash safety: a strobe can trigger seizures in people with photosensitive epilepsy, and the accepted limit is
     three flashes per second. Both rates are therefore timed in seconds (not frames, so 30 and 60 fps behave the same)
     and capped at 3.0 per second, unless the caller passes allow_fast_flash: true. The old flash_every / line_every
     (frames) are still read if present, converted to a rate and capped the same way.
     punch: start scale of the punch-in (1 = none). punch_span: fraction of the effect length it takes. shake: shake size,
-    fraction of the short side. white / black: the only two colours (hex, palette role or RGB). edge: edge line weight.
+    fraction of the short side. white / black: the light and the dark colour, the only two colours drawn (default: the paper and ink palette roles; a hex, another role or RGB also works). edge: edge line weight.
     seed: changes the speed lines. allow_fast_flash: lift the 3 per second cap (default false)."""
     F, m = ctx.frame, ctx.mask; H, W = ctx.H, ctx.W; Sz = min(W, H); st = ctx.state
     frame_no = int(round(ctx.t * ctx.fps))

@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use when a number is the point: views, followers, a price, a count.
 
+## Why a new effect
+
+`dot_mosaic` puts a dot screen over the frame. This lays out a whole note: borders, a number that counts, and the live face as an engraved portrait in an oval. A page layout is not a setting of a dot screen.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

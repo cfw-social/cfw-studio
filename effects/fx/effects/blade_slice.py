@@ -4,14 +4,14 @@ from ..core import register
 from ..anim import ease
 from ._scene import rgbf, head, progress
 
-@register("blade_slice", defaults=dict(through=None, angle=-20.0, offset=0.045, gap="bg", line="#ffffff", gap_dark=0.35,
+@register("blade_slice", defaults=dict(through=None, angle=-20.0, offset=0.045, gap="bg", line="text", gap_dark=0.35,
                                        spread=0.003, draw=0.15, split=0.45, back_at=0.75, glow=0.5))
 def blade_slice(ctx, p):
-    """One thin white line cuts the frame. The two halves slide apart along the cut and keep playing, then slide back.
+    """One thin light line cuts the frame. The two halves slide apart along the cut and keep playing, then slide back.
     through: [x, y] as fractions of the frame the cut passes through (default: the subject's neck, about 0.85 head
     heights below the head centre; the frame centre when there is no subject). angle: cut angle in
     degrees (negative = rising to the right). offset: how far each half slides, as a fraction of the width.
-    gap: colour that shows where the halves leave a gap (darkened by gap_dark). line: colour of the hairline and the rims.
+    gap: colour that shows where the halves leave a gap (darkened by gap_dark). line: colour of the hairline and the rims (default: the text palette role).
     spread: tiny opening between the halves (fraction of the short side). glow: strength of the soft glow of the line.
     draw / split / back_at: the line draws in over the first `draw` of the effect, the halves split until `split`, and
     slide back from `back_at` on (all as fractions of the effect length). The last rendered frame is the plain frame."""

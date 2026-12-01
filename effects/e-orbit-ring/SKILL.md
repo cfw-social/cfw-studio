@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use for a short phrase or a word that should wrap around the person, such as a topic, a name or a promise.
 
+## Why a new effect
+
+`orbit` flies clip cards round the body. This sets the letters of a phrase round the head, in front on the near side and behind on the far side. Only the depth-sort idea is shared, so it is not a preset of `orbit`.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

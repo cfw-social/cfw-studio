@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use when a line should feel like a voice message. A bubble with a waveform, timer and a small face slides in and plays.
 
+## Why a new effect
+
+`chat_window` shows text messages around the clip. This is one voice-message bubble: a waveform fills as the playhead moves, and a round live crop of the face sits beside it. No existing effect draws a waveform.
+
 ## What it does
 
 A light voice-message bubble slides in from the left (small overshoot) and plays.

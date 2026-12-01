@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use to show a list of names or ideas piling up on the person, one tile at a time.
 
+## Why a new effect
+
+`key_rain` drops keycaps down the frame, and `label` names a shot. Here tiles land on the tracked head, pile up, sway with it and fall off. The pile follows the head, which neither existing effect does.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

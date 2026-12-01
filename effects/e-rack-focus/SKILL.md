@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use to pull the viewer's eye to the person, or to a new subject, without adding any graphic.
 
+## Why a new effect
+
+`e-camera-motion` and `vertigo` move or zoom the picture, and `limelight` dims the room around the subject. This is a lens focus pull: it blurs the room, or the subject, by the matte, with no halo at the edge. No existing effect changes focus.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

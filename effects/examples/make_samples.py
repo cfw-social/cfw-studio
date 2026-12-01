@@ -45,7 +45,6 @@ P = {  # sample params per effect (an effect that is not listed uses its default
     "studio_split": {"tabs": ["Clips", "Sound", "Captions"], "click_at": 1.2},
     "follow_button": {"tap_at": 1.2},
     "command_window": {"name": "punch", "type_at": 0.3, "type_dur": 1.0, "done": ["glass-cards"], "ui_scale": 1.3},
-    "shot_index": {"footer": "More to come", "footer_chip_at": 1.6},
 }
 SKIP = {"grid_collage"}
 names = argv or [n for n in fx.list_effects() if n not in SKIP]

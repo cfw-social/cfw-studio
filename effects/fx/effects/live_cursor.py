@@ -9,8 +9,8 @@ from . import _scene as S
 _ARROW = [(0.0, 0.0), (0.0, 0.86), (0.20, 0.68), (0.33, 0.98), (0.46, 0.92), (0.33, 0.62), (0.60, 0.62)]
 
 @functools.lru_cache(maxsize=32)
-def _cursor(size, edge_rgb):
-    """White arrow with a dark outline. Returns (rgba, tip_x, tip_y)."""
+def _cursor(size, edge_rgb, fill_rgb):
+    """Arrow filled with the fill colour with a dark outline. Returns (rgba, tip_x, tip_y)."""
     ss = 4; pad = max(2, size // 8); w = int(size * 0.7) + 2 * pad; h = size + 2 * pad
     pts = (np.array(_ARROW, np.float64) * size + pad) * ss; pts = pts.astype(np.int32)
     dark = np.zeros((h * ss, w * ss), np.uint8); white = np.zeros_like(dark)
@@ -19,7 +19,7 @@ def _cursor(size, edge_rgb):
     ad = cv2.resize(dark, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     aw = cv2.resize(white, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     s = np.empty((h, w, 4), np.float32)
-    s[..., :3] = np.array(edge_rgb, np.float32) * (1 - aw[..., None]) + aw[..., None]
+    s[..., :3] = np.array(edge_rgb, np.float32) * (1 - aw[..., None]) + np.array(fill_rgb, np.float32) * aw[..., None]
     s[..., 3] = np.maximum(ad, aw); s.setflags(write=False)
     return s, pad, pad
 
@@ -85,7 +85,7 @@ def live_cursor(ctx, p):
         cv2.rectangle(m, (int(round(x0)), int(round(y0))), (int(round(tipx)), int(round(tipy))), 255, th, cv2.LINE_AA)
         L[..., 3] = m.astype(np.float32) / 255; L[..., :3] = line_rgb
         hs = max(5, int(round(S_ / 60)))
-        hsprite = S.rrect(hs, hs, max(1, hs // 6), (1, 1, 1), border=max(1, hs // 6), border_rgb=dark)
+        hsprite = S.rrect(hs, hs, max(1, hs // 6), S.rgbf(ctx, "paper"), border=max(1, hs // 6), border_rgb=dark)
         mx, my = (x0 + tipx) / 2, (y0 + tipy) / 2
         for hx, hy in ((x0, y0), (mx, y0), (tipx, y0), (x0, my), (tipx, my), (x0, tipy), (mx, tipy), (tipx, tipy)):
             S.blit(L, hsprite, hx - hs / 2, hy - hs / 2)
@@ -94,7 +94,7 @@ def live_cursor(ctx, p):
         pill = S.rrect(pw, ph, ph // 4, acc)
         px = int(round(min(max((x0 + tipx) / 2 - pw / 2, 2), max(2, W - pw - 2)))); py = int(round(max(2, y0 - ph - S_ * 0.012)))
         S.blit(L, pill, px, py); S.blit(L, sp, px + (pw - tw) / 2 - pad, py + ph / 2 + 0.36 * fs - base)
-    cs = max(14, int(S_ * 0.062)); spr, ox, oy = _cursor(cs, S.key(dark))
+    cs = max(14, int(S_ * 0.062)); spr, ox, oy = _cursor(cs, S.key(dark), S.key(S.rgbf(ctx, "paper")))
     fs, th_ = _tag_size(S_); name = str(p["name"])
     if name:
         tsp, tpad, tbase, tw = S.line(name, "sans-bold", fs, S.key(tagt))

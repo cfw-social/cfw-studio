@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use for a call to action such as "comment this word". The word drops in, the comment is posted, and a reply arrives with a heart.
 
+## Why a new effect
+
+`comment_sheet` slides a comments sheet down and types a reply, and `chat_window` puts the clip inside a chat thread. This tells a different beat: one big word drops into the comment box, is posted, and hearts and replies arrive. Adding the falling word and the reply burst to `comment_sheet` would change its defaults and purpose, so it is a new effect.
+
 ## What it does
 
 A big bold word falls from the top edge into a comment box (it squashes on landing and shrinks into the field),

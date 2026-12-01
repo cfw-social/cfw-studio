@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use to show volume or consistency: a streak, a count of posts, days in a row, results over time.
 
+## Why a new effect
+
+`profile_wall` is a full-frame grid of playing clips with no subject, and `clone_wall` puts playing tiles behind the subject. This wall has no clips: plain tiles fill in over time like a heat map while two counters run. Adding that to either one would change what its tiles are.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.
@@ -99,7 +103,7 @@ fx.apply_effect('post_wall', "in.mp4", "out.mp4", palette="neutral-mono", params
 - `day_to`: Number the small label counts to.
 - `legend`: Label next to the swatch for empty cells. Empty string for none.
 - `tile_a`: First tile tone: a palette role, a #rrggbb colour or an RGB list.
-- `tile_b`: Second tile tone. Tiles take five tones between tile_a, tile_b and grey.
+- `tile_b`: Second tile tone. Tiles take five tones between tile_a, tile_b and the muted palette colour.
 - `color`: Colour of the counters and labels.
 - `dim`: How much the room is darkened so the wall reads.
 - `outro`: Share of the effect that fades the wall out.

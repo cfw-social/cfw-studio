@@ -23,6 +23,17 @@ NEW_EFFECTS = (
     "effects/fx/effects/follow_button.py",
     "effects/fx/effects/backdrop_words.py",
 )
+PACK_MODULES = tuple("effects/fx/effects/%s.py" % n for n in (
+    "clone_row", "day_dial", "orbit_ring", "post_wall", "sketch_words", "impact_frame", "banknote", "press_front", "live_cursor",
+    "predict_keys", "comment_drop", "voice_note", "head_stack", "code_body", "rack_focus", "blade_slice", "letter_dive",
+    "layer_explode", "paper_tear", "blow_away", "_scene"))
+# clone_row, rack_focus and blow_away draw no palette colour (copies, blur, the subject's own pixels), so they are left out of the colour check
+PACK_COLOUR_EFFECTS = {  # name -> (params, time in seconds of a 2 s window)
+    "day_dial": ({}, 1.0), "orbit_ring": ({"color": "accent"}, 1.0), "post_wall": ({}, 1.0), "sketch_words": ({}, 1.0), "impact_frame": ({}, 0.4),
+    "banknote": ({}, 1.0), "press_front": ({}, 1.0), "live_cursor": ({}, 0.9), "predict_keys": ({}, 1.0),
+    "comment_drop": ({}, 1.5), "voice_note": ({}, 1.0), "head_stack": ({}, 1.0), "code_body": ({}, 1.0),
+    "blade_slice": ({}, 0.5), "letter_dive": ({}, 1.0), "layer_explode": ({}, 1.0), "paper_tear": ({"sheet": "paper"}, 1.0),
+}
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
@@ -151,6 +162,48 @@ def test_new_effects_have_no_hex_literals():
     for rel in NEW_EFFECTS:
         text = open(os.path.join(ROOT, rel), encoding="utf-8").read()
         assert re.search(r"#[0-9A-Fa-f]{3,8}\b", text) is None, rel
+
+
+def test_pack_effects_have_no_hex_literals():
+    for rel in PACK_MODULES:
+        text = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        assert re.search(r"#[0-9A-Fa-f]{3,8}\b", text) is None, rel
+
+
+@pytest.mark.parametrize("name", sorted(PACK_COLOUR_EFFECTS))
+def test_brand_palette_changes_the_drawn_colours_in_the_pack(name):
+    params, t = PACK_COLOUR_EFFECTS[name]
+    a = frame(name, None, params, t=t)
+    b = frame(name, BRAND, params, t=t)
+    assert np.abs(a - b).mean() > 1e-3, name
+
+
+def test_impact_frame_defaults_follow_the_palette():
+    a = frame("impact_frame", None, {}, t=0.4)
+    b = frame("impact_frame", BRAND, {}, t=0.4)                                   # light colour = the brand's paper
+    assert np.abs(a - b).mean() > 1e-3
+    c = frame("impact_frame", {"bg": "#F4F4F4", "fg": "#1B2A41"}, {}, t=0.4)      # dark colour = the brand's ink
+    assert np.abs(a - c).mean() > 1e-3
+    assert fx.list_effects()["impact_frame"]["defaults"]["white"] == "paper"
+    assert fx.list_effects()["impact_frame"]["defaults"]["black"] == "ink"
+
+
+def test_comment_drop_post_label_is_readable_on_a_light_brand():
+    light = {"bg": "#F4F4F4", "accent": "#3B82F6"}
+    F, M = synth()
+    pal = fx.load_palette(light)
+    with_label = fx.apply_frame("comment_drop", F, F, M, t=0.7, dur=2.0, i=1, fps=30, palette=pal, params={"post_label": "Post"}, state={})
+    no_label = fx.apply_frame("comment_drop", F, F, M, t=0.7, dur=2.0, i=1, fps=30, palette=pal, params={"post_label": " "}, state={})
+    assert np.abs(with_label - no_label).max() > 0.3       # the label differs strongly from the button colour
+
+
+def test_pack_role_names_exist():
+    roles = set(fx.DEFAULT_PALETTE["roles"])
+    used = set()
+    for rel in PACK_MODULES:
+        text = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        used |= set(re.findall(r'(?:rgbf|colorf|color)\((?:ctx|pal|ctx\.palette)[\w.]*, *"([a-z0-9]+)"', text))
+    assert used and used <= roles, used - roles
 
 
 def test_spotlight_is_a_deprecated_alias_of_limelight():

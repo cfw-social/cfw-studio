@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use as a transition into the next beat: the clip is hidden behind a big word, then the camera dives through a letter to reveal it.
 
+## Why a new effect
+
+`backdrop_words` puts words behind the subject, and `rabbit_hole` zooms through nested frames. Here the word is a window onto the clip and the camera dives through one letter. A letter-shaped window is not a setting of either.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use to cut from a printed or graphic look to the live clip. It works on its own (a paper sheet) or after another effect that changed the frame.
 
+## Why a new effect
+
+`paper_cut` is a sticker look on the subject. This is a transition: a sheet tears down the middle, the halves fall away and the clip is underneath. It works on any frame and reads no matte.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

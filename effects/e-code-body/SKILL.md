@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use when the topic is software, automation or data and the person should look like they are made of code.
 
+## Why a new effect
+
+`dot_mosaic` rebuilds the frame from dots. This builds the person from lines of code text in two sizes, lit by region, and dims the room. Text cells with their own lighting rule are not an option of a dot screen.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.

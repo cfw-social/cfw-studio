@@ -103,7 +103,8 @@ def test_sketch_boil_changes_lines_every_few_frames():
 
 def test_impact_two_colours_only():
     out, _, _ = run("impact_frame", 320, 320, 0.5)
-    white = np.array([0xF4, 0xEE, 0xDD]) / 255; black = np.array([0x0B] * 3) / 255
+    from fx.palette import colorf
+    white = np.array(colorf(PAL, "paper")); black = np.array(colorf(PAL, "ink"))        # the defaults are the paper and ink roles
     t = ((out - black) / (white - black)).mean(-1)                      # position on the black-white line
     off = np.abs(out - (black + (white - black) * t[..., None])).max()
     assert off < 0.02                                                   # every pixel lies on the black-white line

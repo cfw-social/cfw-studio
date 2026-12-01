@@ -6,7 +6,7 @@ kind: effect
 variation: default
 fx_name: day_dial
 label: "Day dial"
-summary: "The room turns into a printed clock face on cream paper with the subject's head as the hub, revealed by a clock wipe."
+summary: "The room turns into a printed clock face on paper with the subject's head as the hub, revealed by a clock wipe."
 
 inputs:
   - id: clip

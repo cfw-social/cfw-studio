@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use when a short phrase should look typed on a phone. The word chips change as each letter lands. The last word can finish from a chip.
 
+## Why a new effect
+
+`key_rain` drops keycaps, and `command_window` types into a full-frame app window. This is a phone keyboard over the lower part of the clip, with a suggestion row that changes as the word is typed. A keyboard with suggestions is not a setting of either.
+
 ## What it does
 
 A generic phone keyboard slides up from the bottom, types `text` one key at a time and slides away.

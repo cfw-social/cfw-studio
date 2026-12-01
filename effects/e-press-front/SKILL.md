@@ -10,6 +10,10 @@ The `fx` package and this catalog entry are MIT licensed. See [the effects licen
 
 Use when the clip should read as the news: an announcement, a result, a story.
 
+## Why a new effect
+
+`dot_mosaic` is a dot screen, and `match_cut` swaps magazine pages around one locked word. This builds one newspaper front page with measured type and the live clip as its halftone photo. Neither existing effect does that.
+
 ## Steps
 
 1. Read the inputs in `effect.yaml`. The required input is one video, `clip`. Optional `params` is a JSON object of the settings below. Optional `palette` is a preset name (`neutral-mono`, `navy-amber`), a path to palette JSON, or inline palette JSON.
@@ -104,7 +108,7 @@ Colour settings take a palette role name (bg, outline, text, paper, accent, punc
 
 ## Checks
 
-- The page is paper with black ink.
+- The page is paper with dark ink (the `paper` and `ink` colours).
 - The photo is made of dots and follows the video.
 - No text runs outside the page, even on small sizes.
 - The output duration matches the source.
