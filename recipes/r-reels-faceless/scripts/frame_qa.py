@@ -16,8 +16,11 @@ Each subcommand prints what it measured and exits 1 when the picture fails (2 = 
                               "Mid-clip source exhaustion ... stays blank"), so the reel ended on black.
   first-frames VIDEO BEATS    Frame 1 of every card must be whole: its foreground (headline + hero) must be
                               at least --min-ratio of the same card's settled foreground. Writes each first
-                              frame to --out for the vision pass. No card type is exempt unless the caller
-                              passes --exempt; a card whose first frame has no foreground fails as "empty".
+                              frame to --out for the vision pass. The types in --exempt (default hook,typing:
+                              their text is revealed line by line, or typed) are exempt from that "at least half
+                              of the settled card" comparison ONLY. Every card, exempt or not, fails as "first
+                              frame is empty" when frame 1 has no foreground (under 0.3 percent of pixels, any
+                              colour channel more than 96 levels from its median).
   band-scan VIDEO             Scans the bottom band (y >= --top, default 1832) of EVERY frame for frames whose
                               band lost its top layers while the picture just above did not change.
                               --skip-broll leaves b-roll beats out (footage may move in the band).
@@ -234,18 +237,19 @@ def cmd_first_frames(a):
         c0 = foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE))
         cref = median([foreground(raw_frame(a.video, t, CARD_CROP, CARD_SIZE)) for t in refs])
         ratio = c0 / cref if cref > 0 else 0.0
+        empty0 = colour_foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE, "rgb24")) < MIN_FG
         if a.out:
             save_frame(a.video, t0, os.path.join(a.out, "first-%s.png" % slug))
         status = "PASS"
         if cref < MIN_FG:
             status = "FAIL"
             why = "card has no foreground even when settled (%.2f%% of pixels)" % (cref * 100)
+        elif empty0:
+            status = "FAIL"                               # no card type may open on an empty frame, exempt or not
+            why = "first frame is empty: no headline or hero yet (%.2f%% foreground, the settled card has %.2f%%)" % (c0 * 100, cref * 100)
         elif ratio < a.min_ratio:
-            status = "EXEMPT" if typ in exempt else "FAIL"
-            if c0 < MIN_FG:
-                why = "first frame is empty: no headline or hero yet (%.2f%% foreground, the settled card has %.2f%%)" % (c0 * 100, cref * 100)
-            else:
-                why = "first frame shows %.0f%% of the settled card" % (ratio * 100)
+            status = "EXEMPT" if typ in exempt else "FAIL"      # exempt types skip only the half-of-settled comparison
+            why = "first frame shows %.0f%% of the settled card" % (ratio * 100)
         else:
             why = "first frame shows %.0f%% of the settled card" % (min(ratio, 9.99) * 100)
         rows.append("%-6s %-24s type=%-10s t=%.2fs  fg0=%.2f%% fgref=%.2f%%  %s"
@@ -466,10 +470,11 @@ def main(argv=None):
     s.add_argument("--outro", type=float, default=None, help="outro card start time in VIDEO (checked too)")
     s.add_argument("--out", default="", help="write first-<slug>.png here for the vision pass")
     s.add_argument("--min-ratio", type=float, default=0.5)
-    s.add_argument("--exempt", default="",
-                   help="comma-separated card types reported but not failed. Default: none, so every card type must show "
-                        "real content on its first frame. Pass it only when the caller has decided a type may start empty "
-                        "(for example --exempt hook,typing)")
+    s.add_argument("--exempt", default="hook,typing",
+                   help="comma-separated card types exempt from the 'at least half of the settled card on frame 1' "
+                        "comparison (the b-typing-ui hook and typing cards reveal their lines or type their prompt after "
+                        "frame 1 by design). Exempt cards still FAIL when their first frame is empty. "
+                        "--exempt '' applies the half rule to every type")
     s.set_defaults(fn=cmd_first_frames)
     s = sub.add_parser("band-scan"); s.add_argument("video")
     s.add_argument("--beats", default="", help="beat list: scan each beat as its own segment")

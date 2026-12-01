@@ -270,53 +270,98 @@ class FirstFrameWhole(Base):
         self.assertRegex(r.stdout, r"PASS\s+outro")
 
 
+def reveal_clip(path, dur, late=0.5, canvas="0xF4F4F4", ink="0x111111"):
+    """A card that is revealed step by step, like the hook and typing templates: frame 1 shows only the headline
+    bar (about 8% of the card area); the second bar and the hero block arrive `late` s in (about 45% when settled)."""
+    vf = ["drawbox=x=80:y=160:w=900:h=140:color=%s:t=fill" % ink,
+          "drawbox=x=80:y=360:w=640:h=110:color=%s:t=fill:enable='gte(t\\,%g)'" % (ink, late),
+          "drawbox=x=120:y=560:w=840:h=560:color=%s:t=fill:enable='gte(t\\,%g)'" % (ink, late),
+          "drawbox=x=0:y=1392:w=1080:h=528:color=0x111111:t=fill"]
+    ff("-f", "lavfi", "-i", "color=c=%s:s=1080x1920:r=30:d=%g" % (canvas, dur), "-vf", ",".join(vf),
+       "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", path)
+
+
 @need_ffmpeg
-class FirstFrameNoExemptionByDefault(Base):
-    """No card type is exempt unless the caller passes --exempt."""
+class FirstFrameExemption(Base):
+    """hook and typing are exempt from the 'half of the settled card' comparison, never from being empty."""
 
     def clips(self):
         whole = os.path.join(self.tmp, "whole.mp4")
         card_clip(whole, 2.0)                       # text-like bars on a flat background, there from frame 1
         empty = os.path.join(self.tmp, "empty.mp4")
         card_clip(empty, 2.0, late=0.5)             # a flat background for the first half second
+        partial = os.path.join(self.tmp, "partial.mp4")
+        reveal_clip(partial, 2.0)                   # frame 1 shows the headline; the rest comes in later
         body = os.path.join(self.tmp, "body.mp4")
-        concat([whole, empty], body)
+        concat([whole, empty, partial], body)
         return body
 
     def beats(self, types):
         beats = os.path.join(self.tmp, "beats.json")
-        beats_json(beats, [2.0, 2.0], types=types, slugs=["beat0-text", "beat1-blank"])
+        beats_json(beats, [2.0, 2.0, 2.0], types=types, slugs=["beat0-text", "beat1-blank", "beat2-partial"])
         return beats
 
-    def test_a_hook_or_typing_card_that_starts_on_text_passes_with_no_exemption(self):
+    def test_a_hook_or_typing_card_that_starts_on_text_passes(self):
         body = self.clips()
         for typ in ("hook", "typing"):
-            r = qa("first-frames", body, self.beats([typ, "standard"]))
+            r = qa("first-frames", body, self.beats([typ, "standard", "standard"]), "--exempt", "")
             self.assertRegex(r.stdout, r"PASS\s+beat0-text\s+type=%s" % typ)
 
-    def test_a_hook_or_typing_card_that_starts_empty_fails_as_empty_by_default(self):
+    def test_a_hook_or_typing_card_with_part_of_its_content_on_frame_1_is_exempt_by_default(self):
         body = self.clips()
         for typ in ("hook", "typing"):
-            r = qa("first-frames", body, self.beats(["standard", typ]))
-            self.assertEqual(r.returncode, 1, r.stdout)
-            self.assertRegex(r.stdout, r"FAIL\s+beat1-blank\s+type=%s" % typ)
-            self.assertIn("first frame is empty", r.stdout)
+            r = qa("first-frames", body, self.beats(["standard", "standard", typ]))
+            self.assertRegex(r.stdout, r"EXEMPT\s+beat2-partial\s+type=%s" % typ)
+            self.assertRegex(r.stdout, r"first frame shows \d+% of the settled card")
+            self.assertNotRegex(r.stdout, r"FAIL\s+beat2-partial")
 
-    def test_the_exemption_still_works_when_the_caller_passes_it(self):
+    def test_an_exempt_type_with_an_empty_first_frame_fails_as_empty(self):
         body = self.clips()
-        r = qa("first-frames", body, self.beats(["standard", "hook"]), "--exempt", "hook,typing")
+        for typ in ("hook", "typing"):
+            for extra in ((), ("--exempt", "hook,typing")):
+                r = qa("first-frames", body, self.beats(["standard", typ, "standard"]), *extra)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertRegex(r.stdout, r"FAIL\s+beat1-blank\s+type=%s" % typ)
+                self.assertIn("first frame is empty", r.stdout)
+
+    def test_a_card_type_that_is_not_exempt_still_needs_half_of_the_settled_card(self):
+        body = self.clips()
+        r = qa("first-frames", body, self.beats(["standard", "standard", "standard"]))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertRegex(r.stdout, r"FAIL\s+beat2-partial\s+type=standard")
+        self.assertRegex(r.stdout, r"first frame shows \d+% of the settled card")
+        self.assertRegex(r.stdout, r"FAIL\s+beat1-blank\s+type=standard.*first frame is empty")
+
+    def test_an_empty_exemption_list_applies_the_half_rule_to_every_type(self):
+        body = self.clips()
+        r = qa("first-frames", body, self.beats(["standard", "standard", "hook"]), "--exempt", "")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertRegex(r.stdout, r"FAIL\s+beat2-partial\s+type=hook")
+        self.assertNotIn("EXEMPT", r.stdout)
+
+    def test_a_colourful_first_frame_of_similar_brightness_is_not_empty(self):
+        shapes = os.path.join(self.tmp, "magenta.mp4")
+        card_clip(shapes, 2.0, canvas="0xBFD9F2", ink="0xD01C8B")
+        beats = os.path.join(self.tmp, "b2.json")
+        beats_json(beats, [2.0], types=["hook"], slugs=["colour"])
+        r = qa("first-frames", shapes, beats)
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertRegex(r.stdout, r"EXEMPT\s+beat1-blank\s+type=hook")
-        r = qa("first-frames", body, self.beats(["standard", "standard"]), "--exempt", "hook,typing")
-        self.assertEqual(r.returncode, 1, r.stdout)            # a standard card is never exempted by that list
+        self.assertNotIn("is empty", r.stdout)
 
     def test_cover_pick_refuses_a_flat_bright_frame(self):
         flat = os.path.join(self.tmp, "flat.mp4")
-        ff("-f", "lavfi", "-i", "color=c=0xF5EFE0:s=1080x1920:r=30:d=4", "-c:v", "libx264", "-preset", "ultrafast",
+        ff("-f", "lavfi", "-i", "color=c=0xF5EFE0:s=1080x1920:r=30:d=8", "-c:v", "libx264", "-preset", "ultrafast",
            "-pix_fmt", "yuv420p", flat)
-        r = qa("cover-pick", flat, self.beats(["standard", "standard"]), "--cover-at", "1.0")
+        r = qa("cover-pick", flat, self.beats(["standard", "standard", "standard"]), "--cover-at", "1.0")
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("not one flat colour", r.stderr)
+
+    def test_cover_pick_accepts_a_colourful_frame_of_similar_brightness(self):
+        shapes = os.path.join(self.tmp, "magenta.mp4")
+        card_clip(shapes, 8.0, canvas="0xBFD9F2", ink="0xD01C8B")
+        r = qa("cover-pick", shapes, self.beats(["standard", "standard", "standard"]), "--cover-at", "1.0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.strip(), "1.000")
 
 
 @need_ffmpeg

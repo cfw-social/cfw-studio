@@ -79,6 +79,9 @@ python3 "$RECIPE_DIR/scripts/frame_qa.py" band-scan work/final-candidate.mp4 --b
 python3 "$RECIPE_DIR/scripts/frame_qa.py" av-span work/final-candidate.mp4 --after-captions
 ```
 
+`first-frames` exempts the hook and typing cards only from "at least half of the finished card on frame 1"; any
+card whose first frame is empty fails as "first frame is empty".
+
 `av-span` here allows the one AAC frame (21.3 ms) of padding that the cover join's re-encode adds, and nothing more.
 
 Run the per-beat proofs on the candidate. The offset is 0.4 because the 0.4 s cover freeze sits in front of the
