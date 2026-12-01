@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-pip",
-  "recipeVersion": "2026.11.22",
+  "recipeVersion": "2026.12.1",
   "label": "Picture-in-picture reel",
   "deliverable": {
     "kind": "video",
