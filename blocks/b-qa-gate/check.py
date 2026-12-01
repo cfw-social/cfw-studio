@@ -192,17 +192,18 @@ class Tools:
         count = bin(either).count("1")                  # every mask byte is 0 or 1
         return count / n
 
-    def luma(self, path, crop, t):
+    def luma(self, path, crop, t, with_detail=False):
         """Full-range 0-255 luma stats of one frame: (mean, min, max, bright_fraction, detail_fraction).
 
         mean, min, max and bright_fraction come from the grey frame (the brightness rule). detail_fraction is
-        the colour measure of detail() above."""
+        the colour measure of detail() above; it costs a second frame decode, so it is measured only when
+        with_detail is true (the cover row) and is None otherwise."""
         out = self._frame_bytes(path, crop, t, "gray")
         hist = collections.Counter(out)
         n = len(out)
         mean = sum(k * v for k, v in hist.items()) / n
         bright = sum(v for k, v in hist.items() if k >= 128) / n
-        return mean, min(hist), max(hist), bright, self.detail(path, crop, t)
+        return mean, min(hist), max(hist), bright, self.detail(path, crop, t) if with_detail else None
 
     def loudness(self, path):
         rc, _, err = self.run("ffmpeg", ["-hide_banner", "-nostats", "-i", path,
@@ -543,7 +544,7 @@ def c_contrast_floor(ctx, c):
     times = times_for(ctx, samples_of({"samples": c.get("samples", [0.0])}))
     rule = detail_rule = ""
     for t in times:
-        mean, lo, hi, bright, detail = ctx.tools.luma(ctx.input, crop, t)
+        mean, lo, hi, bright, detail = ctx.tools.luma(ctx.input, crop, t, with_detail=True)
         ok, rule = cover_ok(mean, hi - lo, bright, c)
         d_ok, detail_rule = detail_ok(detail, c)
         vals.append(f"t={t:g}: mean {mean:.0f}, range {hi - lo}, bright {bright * 100:.1f}%, detail {detail * 100:.2f}%")
