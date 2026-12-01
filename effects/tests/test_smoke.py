@@ -40,6 +40,23 @@ def test_recipe_mask_src(tmp_path):
     fx.run_recipe(str(p), log=lambda *a: None)
     assert out.exists() and out.stat().st_size > 0
 
+
+def test_text_render_and_measure_multiline_give_int_sizes():
+    from fx import text as T
+    a = T.render("BIG\nHIT", "nunito", 60, stroke=3)
+    assert a.ndim == 3 and a.shape[2] == 4 and a.shape[0] > 0 and a.shape[1] > 0
+    w, h = T.measure("BIG\nHIT", "nunito", 60, 3)
+    assert isinstance(w, int) and isinstance(h, int)
+    assert h > T.measure("BIG", "nunito", 60, 3)[1]
+
+
+@pytest.mark.parametrize("name,key", [("stamp", "text"), ("label", "text")])
+def test_older_text_effects_accept_a_line_break(name, key):
+    F = np.full((320, 180, 3), 0.4, np.float32); M = np.zeros((320, 180), np.float32); M[80:300, 50:130] = 1
+    out = fx.apply_frame(name, F, F, M, 0.5, 1.0, 15, 30, fx.load_palette(), {key: "BIG\nHIT"}, {})
+    assert out.shape == F.shape and np.isfinite(out).all()
+
+
 @pytest.mark.parametrize("name,params", [
     ("limelight", {"word": "LIT", "bg_blur": 2, "beam": False, "sparkles": 0}),
     ("backdrop_words", {"text": "PUNCH", "bg_dim": 0.2, "drift": 0}),

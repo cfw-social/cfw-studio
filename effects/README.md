@@ -19,7 +19,7 @@ Dependencies below are installed from PyPI or downloaded separately. They keep t
 
 ## Checked-in effects
 
-Twenty-five subject-aware effects (including `clone_wall`), eleven UI overlays (`glass_widgets`, `checklist`, `editor_timeline`, `match_cut`, `toggles`, `command_window`, `progress_list`, `app_card`, `comment_sheet`, `studio_split`, `follow_button`), plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. That makes 40 `fx` effects. There are also three standalone effects, listed below: `e-camera-motion`, and the two newest, `e-page-scroll` and `e-selected-card`. That is 43 `e-*` folders in all.
+Twenty-five subject-aware effects (including `clone_wall`), eleven UI overlays (`glass_widgets`, `checklist`, `editor_timeline`, `match_cut`, `toggles`, `command_window`, `progress_list`, `app_card`, `comment_sheet`, `studio_split`, `follow_button`), plus `grid_collage` and the utilities `label`, `redact`, and `grade`. `fx_name` in `effect.yaml` is the name `python -m fx apply --effect` expects. Samples are 360×640 renders of the procedural mannequin. Twenty more came in one pack: `clone_row`, `day_dial`, `orbit_ring`, `post_wall`, `sketch_words`, `impact_frame`, `banknote`, `press_front`, `live_cursor`, `predict_keys`, `comment_drop`, `voice_note`, `head_stack`, `code_body`, `rack_focus`, `blade_slice`, `letter_dive`, `layer_explode`, `paper_tear`, `blow_away`. Of those, `comment_drop`, `letter_dive`, `paper_tear` and `predict_keys` never read the person matte and work on any frame. That makes 60 `fx` effects. There are also three standalone effects, listed below: `e-camera-motion`, and the two newest, `e-page-scroll` and `e-selected-card`. That is 63 `e-*` folders in all.
 
 | Effect | `fx` name | Layer | What it does | Sample |
 | --- | --- | --- | --- | --- |
@@ -47,6 +47,26 @@ Twenty-five subject-aware effects (including `clone_wall`), eleven UI overlays (
 | [e-phone-fan](e-phone-fan/) | `phone_fan` | behind subject | Generic phones fan out behind the subject. | [phone_fan.mp4](examples/samples/phone_fan.mp4) |
 | [e-moody-grade](e-moody-grade/) | `moody_grade` | full frame | Desaturate, crush, shadow tint, oval vignette, and grain. | [moody_grade.mp4](examples/samples/moody_grade.mp4) |
 | [e-pullback](e-pullback/) | `pullback` | full frame | Full frame shrinks into a generic phone feed. | [pullback.mp4](examples/samples/pullback.mp4) |
+| [e-clone-row](e-clone-row/) | `clone_row` | behind subject | Copies of the subject line up behind them in a row that shrinks toward both sides. | [clone_row.mp4](examples/samples/clone_row.mp4) |
+| [e-day-dial](e-day-dial/) | `day_dial` | background + behind subject | A clock wipe turns the room into a printed clock face on paper, with the head as the hub. | [day_dial.mp4](examples/samples/day_dial.mp4) |
+| [e-orbit-ring](e-orbit-ring/) | `orbit_ring` | behind + foreground | The letters of a phrase circle the head, in front on the near side and behind on the far side. | [orbit_ring.mp4](examples/samples/orbit_ring.mp4) |
+| [e-post-wall](e-post-wall/) | `post_wall` | behind subject | A wall of tiles fills up behind the subject while a counter runs. | [post_wall.mp4](examples/samples/post_wall.mp4) |
+| [e-sketch-words](e-sketch-words/) | `sketch_words` | full frame | The room becomes ruled paper and one big word is drawn by hand behind the subject, with an outline, red pencil hatching, and an underline. | [sketch_words.mp4](examples/samples/sketch_words.mp4) |
+| [e-impact-frame](e-impact-frame/) | `impact_frame` | full frame | A comic-book impact frame with a two-tone ink subject, speed lines, one big word, a strobe flip, and a punch-in. | [impact_frame.mp4](examples/samples/impact_frame.mp4) |
+| [e-banknote](e-banknote/) | `banknote` | full frame | The frame becomes an engraved banknote, with the live video as the portrait in the oval and a big number that counts up. | [banknote.mp4](examples/samples/banknote.mp4) |
+| [e-press-front](e-press-front/) | `press_front` | full frame | The frame becomes a newspaper front page, with the live video as its halftone photo. | [press_front.mp4](examples/samples/press_front.mp4) |
+| [e-live-cursor](e-live-cursor/) | `live_cursor` | foreground | A design-tool cursor drags a selection box around the subject, with live size numbers. | [live_cursor.mp4](examples/samples/live_cursor.mp4) |
+| [e-predict-keys](e-predict-keys/) | `predict_keys` | foreground | A phone keyboard slides up and types a phrase, with word suggestions that change as it types. | [predict_keys.mp4](examples/samples/predict_keys.mp4) |
+| [e-comment-drop](e-comment-drop/) | `comment_drop` | foreground | A big word drops into a comment box, gets posted, and replies arrive with hearts. | [comment_drop.mp4](examples/samples/comment_drop.mp4) |
+| [e-voice-note](e-voice-note/) | `voice_note` | foreground | A voice-message bubble slides in and plays: the waveform fills as the playhead moves. | [voice_note.mp4](examples/samples/voice_note.mp4) |
+| [e-head-stack](e-head-stack/) | `head_stack` | foreground | Little name tiles drop onto the subject's head and pile up, swaying with the head, then tumble off. | [head_stack.mp4](examples/samples/head_stack.mp4) |
+| [e-code-body](e-code-body/) | `code_body` | full frame | The subject is rebuilt out of lines of code on a dark room. | [code_body.mp4](examples/samples/code_body.mp4) |
+| [e-rack-focus](e-rack-focus/) | `rack_focus` | full frame | A lens focus pull: the room goes soft while the subject stays sharp. | [rack_focus.mp4](examples/samples/rack_focus.mp4) |
+| [e-blade-slice](e-blade-slice/) | `blade_slice` | full frame | One thin light line cuts the frame, and the two halves slide apart along the cut and close again. | [blade_slice.mp4](examples/samples/blade_slice.mp4) |
+| [e-letter-dive](e-letter-dive/) | `letter_dive` | full frame | The picture becomes a paper sheet with a word cut out, and the camera dives through one letter back into the live clip. | [letter_dive.mp4](examples/samples/letter_dive.mp4) |
+| [e-layer-explode](e-layer-explode/) | `layer_explode` | full frame | The flat frame tips into 3D and comes apart into glass-like layers, then snaps back. | [layer_explode.mp4](examples/samples/layer_explode.mp4) |
+| [e-paper-tear](e-paper-tear/) | `paper_tear` | full frame | The picture is a paper sheet that tears down the middle, and the halves fall away to show the live clip. | [paper_tear.mp4](examples/samples/paper_tear.mp4) |
+| [e-blow-away](e-blow-away/) | `blow_away` | full frame | The person turns to dust that blows away and leaves the empty room. | [blow_away.mp4](examples/samples/blow_away.mp4) |
 | [e-grid-collage](e-grid-collage/) | `grid_collage` | full frame | Every clip in a labelled grid. | [_grid.mp4](examples/samples/_grid.mp4) |
 | [e-label](e-label/) | `label` | foreground | Pill chip that names the shot. | [label.mp4](examples/samples/label.mp4) |
 | [e-redact](e-redact/) | `redact` | full frame | Blur, pixelate, or fill rectangular regions. | [redact.mp4](examples/samples/redact.mp4) |
@@ -76,6 +96,8 @@ These do not use the `fx` package. Each has its own script, declared in its `eff
 | [e-page-scroll](e-page-scroll/) | full frame | A tall page screenshot scrolls and zooms in a browser-window card on paper, with an optional highlight that wipes in. | [page_scroll.mp4](examples/samples/page_scroll.mp4) |
 | [e-selected-card](e-selected-card/) | full frame | A clip in a square card with an accent border and eight handles, optional slide-up entrance, audio kept. | [selected_card.mp4](examples/samples/selected_card.mp4) |
 
+Some of the newer effects are made to be chained. `press_front` and `paper_tear` share the same segment: `press_front` builds the newspaper page, and `paper_tear` runs in the last part of the page's window (set its `start`, and give both the same `end`), so the page is complete when the tear opens and tears away to the live clip. When the page effect fades in, set `"sheet": "frame"` on `paper_tear`; with the default `"auto"` it would pick the sheet before the page has fully arrived.
+
 The compositing order inside `fx` is:
 
 ```text
@@ -90,7 +112,7 @@ effects/
   LICENSE              MIT License text
   pyproject.toml       package fx-effects, import name fx
   requirements.txt
-  fx/                  package: core, seg, compose, anim, text, palette, vio, audio, recipe, effects/
+  fx/                  package: core, seg, compose, anim, text, palette, vio, audio, recipe, effects/ (shared scene helpers are in effects/_scene.py)
   presets/             palette JSON
   examples/            recipe, API sample, make_synthetic_clip.py, make_samples.py
     assets/synthetic_mannequin.mp4
@@ -114,7 +136,7 @@ pytest
 python -m fx list
 ```
 
-From the repository root, with the same dependencies installed, `pytest` uses the root `pytest.ini` (`pythonpath = effects`). Either way the suite is `tests/test_smoke.py` (every effect on a synthetic frame, plus one short chroma-key recipe) and `tests/test_catalog.py` (every effect has an `e-*` entry, and private media links are absent).
+From the repository root, with the same dependencies installed, `pytest` uses the root `pytest.ini` (`pythonpath = effects`). Either way the suite is `tests/test_smoke.py` (every effect on a synthetic frame, plus one short chroma-key recipe), `tests/test_catalog.py` (every effect has an `e-*` entry, and private media links are absent), `tests/test_scene_helpers.py` (the shared helpers), and `tests/test_pack_g1.py` to `tests/test_pack_g5.py` (the 20 newer effects).
 
 Do not commit `.venv/`, `cache/`, or files downloaded into `models/`.
 
@@ -151,7 +173,9 @@ Optional segmentation weights (Apache-2.0, not committed):
 ./scripts/download_models.sh
 ```
 
-Fonts named in effects (`nunito`, `nunito-bold`, `fraunces`, `antonio`, `caveat`) are Google Fonts (SIL OFL) looked up in `FX_FONT_DIR`, `./fonts`, or the system font folders. Any `.ttf` path also works. The fonts are not bundled.
+Fonts named in effects (`nunito`, `nunito-bold`, `fraunces`, `antonio`, `caveat`) are Google Fonts (SIL OFL) looked up in `FX_FONT_DIR`, `./fonts`, or the system font folders. Any `.ttf` path also works. The fonts are not bundled. The newer effects name a kind of font instead (`sans`, `serif`, `serif-italic`, `mono`, `hand`, `condensed` and so on) and choose it through `_scene.pick_font`: the Google font when it is installed, otherwise a font that ships with the operating system. So with the Google fonts missing, the letter shapes differ a little from one OS to the next. A `font` param of those effects also takes a font name from the list above or the path of a font file.
+
+File paths inside effect params (images, `clips`, `plate`, `sheet` and the like) are opened exactly as written, so a relative path is relative to the working directory you run from, not to the recipe file. Only a recipe's own `src`, `mask_src`, `out`, `palette`, `save_segments` and the audio paths (`audio.music`, `audio.voice`, each `audio.sfx[].path` and `audio.sfx_each_segment.path`) are relative to the recipe file (to the working directory when the recipe is passed as a dict). Use absolute paths when you run from another folder.
 
 ## Recipe format
 
