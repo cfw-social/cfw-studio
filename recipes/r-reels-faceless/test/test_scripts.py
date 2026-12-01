@@ -423,14 +423,35 @@ class FirstFrameExemption(Base):
         self.assertRegex(r.stdout, r"FAIL\s+beat2-partial\s+type=hook")
         self.assertNotIn("EXEMPT", r.stdout)
 
+    ORANGE, CREAM = "0xFF9A30", "0xF5EFE0"       # nearly equal brightness, clearly different colour
+
+    def orange_on_cream(self, name, dur, band):
+        p = os.path.join(self.tmp, name + ".mp4")
+        card_clip(p, dur, canvas=self.CREAM, ink=self.ORANGE, band=band)
+        return p
+
     def test_a_colourful_first_frame_of_similar_brightness_is_not_empty(self):
-        shapes = os.path.join(self.tmp, "magenta.mp4")
-        card_clip(shapes, 2.0, canvas="0xBFD9F2", ink="0xD01C8B")
+        shapes = self.orange_on_cream("orange", 2.0, band=False)
+        grey, colour = frame_measures(shapes, 0.5 / 30)
+        self.assertLess(grey, 0.001)             # the brightness-only measure sees nothing
+        self.assertGreater(colour, 0.003)        # the per-channel measure sees the card
         beats = os.path.join(self.tmp, "b2.json")
         beats_json(beats, [2.0], types=["hook"], slugs=["colour"])
         r = qa("first-frames", shapes, beats)
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertNotIn("too little on screen", r.stdout)
+
+    def test_a_card_that_is_orange_on_cream_when_settled_passes_the_settled_test(self):
+        shapes = self.orange_on_cream("settled", 2.0, band=False)
+        grey, colour = frame_measures(shapes, 1.0)
+        self.assertLess(grey, 0.001)
+        self.assertGreater(colour, 0.003)
+        for typ in ("standard", "hook"):
+            beats = os.path.join(self.tmp, "b3.json")
+            beats_json(beats, [2.0], types=[typ], slugs=["settled"])
+            r = qa("first-frames", shapes, beats)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertNotIn("no foreground even when settled", r.stdout)
 
     def test_cover_pick_refuses_a_flat_bright_frame(self):
         flat = os.path.join(self.tmp, "flat.mp4")
@@ -441,8 +462,10 @@ class FirstFrameExemption(Base):
         self.assertIn("not one flat colour", r.stderr)
 
     def test_cover_pick_accepts_a_colourful_frame_of_similar_brightness(self):
-        shapes = os.path.join(self.tmp, "magenta.mp4")
-        card_clip(shapes, 8.0, canvas="0xBFD9F2", ink="0xD01C8B")
+        shapes = self.orange_on_cream("orange-cover", 8.0, band=False)
+        grey, colour = frame_measures(shapes, 1.0)
+        self.assertLess(grey, 0.001)
+        self.assertGreater(colour, 0.003)
         r = qa("cover-pick", shapes, self.beats(["standard", "standard", "standard"]), "--cover-at", "1.0")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(r.stdout.strip(), "1.000")

@@ -199,7 +199,8 @@ EMPTY_FG = 0.001              # the first-frame EMPTINESS test only: under 0.1 p
 
 
 def foreground(frame):
-    """Share of a grey frame's pixels more than FG_DELTA from its median level (the settled-card comparison)."""
+    """Share of a grey frame's pixels more than FG_DELTA from its median level. Brightness only: first-frames no
+    longer uses it (colour_foreground below does); it stays for comparison in the tests."""
     bg = median(frame[::7])
     return sum(1 for p in frame if abs(p - bg) > FG_DELTA) / float(len(frame))
 
@@ -236,11 +237,12 @@ def cmd_first_frames(a):
         span = e - s
         t0 = a.offset + s + 0.5 / FPS                       # the card's first frame
         refs = [a.offset + s + span * f for f in (0.45, 0.65, 0.85)]
-        c0 = foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE))
-        cref = median([foreground(raw_frame(a.video, t, CARD_CROP, CARD_SIZE)) for t in refs])
+        # one measure for all three numbers (colour counts, not only brightness): frame 1, the settled card and
+        # their ratio, which only means something when both come from the same measure
+        c0 = colour_foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE, "rgb24"))
+        cref = median([colour_foreground(raw_frame(a.video, t, CARD_CROP, CARD_SIZE, "rgb24")) for t in refs])
         ratio = c0 / cref if cref > 0 else 0.0
-        c0_colour = colour_foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE, "rgb24"))
-        empty0 = c0_colour < EMPTY_FG
+        empty0 = c0 < EMPTY_FG
         if a.out:
             save_frame(a.video, t0, os.path.join(a.out, "first-%s.png" % slug))
         status = "PASS"
@@ -249,7 +251,7 @@ def cmd_first_frames(a):
             why = "card has no foreground even when settled (%.2f%% of pixels)" % (cref * 100)
         elif empty0:
             status = "FAIL"                               # no card type may open on an empty frame, exempt or not
-            why = "too little on screen at the first frame (%.2f%% of pixels, need at least %.1f%%)" % (c0_colour * 100, EMPTY_FG * 100)
+            why = "too little on screen at the first frame (%.2f%% of pixels, need at least %.1f%%)" % (c0 * 100, EMPTY_FG * 100)
             if typ in exempt:
                 why += "; this is a block card type, so check that the template starts with its text visible instead of re-authoring the card"
         elif ratio < a.min_ratio:
