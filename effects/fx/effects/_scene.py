@@ -34,7 +34,9 @@ def progress(ctx):
     up to one frame earlier than that, at t >= dur - 1 / fps, so the last time is capped at dur - 1 / fps. The runner
     gives frame index i = (frame number) - round(start * fps) and t = (frame number) / fps - start, so t - i / fps is 0
     for a window that starts on a frame (those keep the formula above unchanged) and not 0 for one that does not.
-    This divides by that last time instead, for any fps and dur. Use it for every intro/outro/fade; it is 1.0 for a
+    This divides by that last time instead. One case is not covered: when the segment itself is not a whole number of
+    frames the runner can drop the window's last frame, and the value then stops just short of 1 (0.97 or more).
+    Use it for every intro/outro/fade; it is 1.0 for a
     window of one frame."""
     fps = max(1e-6, float(ctx.fps)); n = max(1, int(round(float(ctx.dur) * fps)))
     last_t = (n - 1) / fps

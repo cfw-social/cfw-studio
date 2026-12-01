@@ -347,6 +347,7 @@ def test_letter_dive_sdf_matches_the_plain_numpy_formula():
     """The in-place _sdf (it runs on sheets of millions of pixels) gives exactly the old values."""
     r = np.random.default_rng(1); m = (cv2.GaussianBlur((r.random((120, 160)) > 0.5).astype(np.float32), (0, 0), 3) * 255).astype(np.uint8)
     m = np.clip((m.astype(np.float32) - 110) * 4, 0, 255).astype(np.uint8)
+    m[0, :] = np.arange(160) % 256; m[1, :96] = np.arange(160, 256)       # every byte value once, so a threshold that is off by one shows
     a = m.astype(np.float32) / 255.0; ins = (a >= 0.5).astype(np.uint8)
     din = cv2.distanceTransform(ins, cv2.DIST_L2, 5); dout = cv2.distanceTransform(1 - ins, cv2.DIST_L2, 5)
     want = np.where(ins > 0, din - 0.5, -(dout - 0.5)).astype(np.float32)

@@ -12,7 +12,7 @@ Use to pull the viewer's eye to the person, or to a new subject, without adding 
 
 ## Why a new effect
 
-`e-camera-motion` and `vertigo` move or zoom the picture. `limelight` can soften the room by a fixed amount (`bg_blur`), but only together with its dimming and light pool. This is the focus change alone: the blur ramps like a lens pull, can sit on the subject instead of the room or pulse and return, and does not bleed colour across the subject's edge. Making that a `limelight` option would mean switching the rest of `limelight` off.
+`e-camera-motion` and `vertigo` move or zoom the picture. `limelight` can soften the room (`bg_blur` eases in and then holds), but only together with its dimming and light pool. This is the focus change alone: the blur ramps like a lens pull, can sit on the subject instead of the room or pulse and return, and does not bleed colour across the subject's edge. Making that a `limelight` option would mean switching the rest of `limelight` off.
 
 ## Subject matte
 
