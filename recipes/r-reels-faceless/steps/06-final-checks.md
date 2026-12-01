@@ -80,7 +80,8 @@ python3 "$RECIPE_DIR/scripts/frame_qa.py" av-span work/final-candidate.mp4 --aft
 ```
 
 `first-frames` exempts the hook and typing cards only from "at least half of the finished card on frame 1"; any
-card whose first frame is empty fails as "first frame is empty".
+card whose first frame is empty fails as "too little on screen at the first frame" (under 0.1 percent of the card's pixels
+are foreground).
 
 `av-span` here allows the one AAC frame (21.3 ms) of padding that the cover join's re-encode adds, and nothing more.
 

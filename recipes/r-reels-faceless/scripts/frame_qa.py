@@ -253,7 +253,7 @@ def cmd_first_frames(a):
             status = "FAIL"                               # no card type may open on an empty frame, exempt or not
             why = "too little on screen at the first frame (%.2f%% of pixels, need at least %.1f%%)" % (c0 * 100, EMPTY_FG * 100)
             if typ in exempt:
-                why += "; this is a block card type, so check that the template starts with its text visible instead of re-authoring the card"
+                why += "; this is a block card type, so check that the template starts with its text visible instead of re-authoring the card; if the text is already visible, use a text or accent colour that stands out more from the background"
         elif ratio < a.min_ratio:
             status = "EXEMPT" if typ in exempt else "FAIL"      # exempt types skip only the half-of-settled comparison
             why = "first frame shows %.0f%% of the settled card" % (ratio * 100)
