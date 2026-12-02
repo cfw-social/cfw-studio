@@ -322,7 +322,11 @@
         },
         {
           "id": "frame_not_black",
-          "label": "Sampled frames are not black"
+          "label": "Sampled frames, including frame 0, are not black"
+        },
+        {
+          "id": "frame0_has_content",
+          "label": "Frame 0 has content, not a flat colour"
         },
         {
           "id": "bg_has_content",

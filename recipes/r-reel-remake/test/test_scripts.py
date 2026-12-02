@@ -247,12 +247,13 @@ class BuildComp(WorkDir):
         self.assertTrue(os.path.isfile(self.p("comp", "assets", "presenter.mp4")))
         self.assertTrue(os.path.isfile(self.p("comp", "compositions", "assets", "presenter.mp4")))
 
-    def test_presenter_card_has_the_border_and_eight_handles(self):
+    def test_presenter_card_has_the_border_and_no_handles(self):
         self.assertEqual(self.build().returncode, 0)
         html = self.page("V04")
-        self.assertEqual(html.count('class="handle"'), 8)
+        self.assertNotIn('class="handle"', html)
+        self.assertNotIn(".handle", html)
         self.assertRegex(html, r"\.pres \{[^}]*border:2px solid #4C7FEA")
-        self.assertRegex(html, r'<div class="pres" id="v04-pres" style="left:108px;top:1340px;width:864px;height:560px;')
+        self.assertRegex(html, r'<div class="pres" id="v04-pres" style="left:108px;top:1340px;width:864px;height:580px;')
         self.assertEqual(self.build("--accent", "#D9381E").returncode, 0)
         self.assertIn("border:2px solid #D9381E", self.page("V04"))
 

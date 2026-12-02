@@ -484,14 +484,27 @@ class MediaScriptsTest(Tmp):
         self.assertEqual(script("check_reel.py", ["range", "--video", "bad.mp4", "--min", "1", "--max", "9"], self.d).returncode, 2)
 
     def test_check_reel_frames_duration_and_voice(self):
-        self.make("good.mp4", "320x180", seconds=3, audio="sine=frequency=300:duration=3")
+        self.make("good.mp4", "320x180", vf="drawbox=x=10:y=10:w=220:h=100:color=0x111111:t=fill",
+                  seconds=3, audio="sine=frequency=300:duration=3")
         ff(["-f", "lavfi", "-i", "color=black:s=320x180:d=3:r=30", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest",
             "-c:a", "aac", "-pix_fmt", "yuv420p", "black.mp4"], self.d)
+        ff(["-f", "lavfi", "-i", "color=c=0xF5F0E6:s=320x180:d=3:r=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "cream.mp4"], self.d)
         dump(os.path.join(self.d, "beats.json"), {"beats": [{"start": 0, "end": 1.5}, {"start": 1.5, "end": 3}]})
         self.assertEqual(script("check_reel.py", ["frames", "--video", "good.mp4"], self.d).returncode, 0)
         bad = script("check_reel.py", ["frames", "--video", "black.mp4"], self.d)
         self.assertEqual(bad.returncode, 1)
         self.assertIn("black", bad.stdout)
+        cream = script("check_reel.py", ["frames", "--video", "cream.mp4"], self.d)
+        self.assertEqual(cream.returncode, 1)
+        self.assertIn("flat", cream.stdout)
+        hook_beats = {"beats": [{"kind": "graphics", "start": 0, "end": 3, "scene": {"type": "hook"}}]}
+        dump(os.path.join(self.d, "hook-beats.json"), hook_beats)
+        picked = script("check_reel.py", ["hook-cover", "--video", "good.mp4", "--beats", "hook-beats.json"], self.d)
+        self.assertEqual(picked.returncode, 0, picked.stdout + picked.stderr)
+        self.assertAlmostEqual(float(picked.stdout), 0.05, places=2)
+        missed = script("check_reel.py", ["hook-cover", "--video", "cream.mp4", "--beats", "hook-beats.json"], self.d)
+        self.assertEqual(missed.returncode, 1)
+        self.assertIn("flat", missed.stdout)
         self.assertEqual(script("check_reel.py", ["duration", "--video", "good.mp4", "--expect", "3"], self.d).returncode, 0)
         self.assertEqual(script("check_reel.py", ["duration", "--video", "good.mp4", "--expect", "5"], self.d).returncode, 1)
         self.assertEqual(script("check_reel.py", ["voice", "--video", "good.mp4", "--beats", "beats.json"], self.d).returncode, 0)
@@ -643,6 +656,8 @@ class PlainCardTest(Tmp):
         self.assertEqual(p.returncode, 0, p.stderr)
         page = read(os.path.join(self.d, "comp", "index.html"))
         self.assertIn('id="mc-title"></div>', page)
+        self.assertNotIn("#mc-title\", { opacity: 0", page)
+        self.assertIn("opacity: 1", page)
         self.assertNotIn("{{", page)
         self.assertEqual(subprocess.run([sys.executable, CHECK_LOCAL, "--comp", "comp"], cwd=self.d, capture_output=True).returncode, 0)
         for bad in ({"plain": "yes"}, {"plain": True}, {"eyebrow": "x"}):

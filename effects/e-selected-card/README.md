@@ -1,6 +1,6 @@
 # e-selected-card
 
-A clip inside a square card with a 2 px accent border and eight white handles (accent stroke) on the corners and edge midpoints, on a paper background, with an optional slide-up entrance. The input audio is kept. Python standard library and ffmpeg only. No network, no account.
+A clip inside a square card with a 2 px accent border on a paper background, with an optional slide-up entrance. White handles (accent stroke) on the corners and edge midpoints are off unless `--handles 8` or `--handles 4` is passed, so a delivered avatar card does not show editor chrome. The input audio is kept. Python standard library and ffmpeg only. No network, no account.
 
 This is an effect **template**. A brand's bot reads it, adapts it and runs it in its own recipe. It is standalone: it does not use the shared `fx` package. MIT licence, like the rest of this repository.
 
@@ -12,6 +12,8 @@ This is an effect **template**. A brand's bot reads it, adapts it and runs it in
  +--[o]-----------[o]-----------[o]--+
    border 2 px accent
 ```
+
+The drawing above is `--handles 8`. The default is `--handles 0`: the border only, which is what a delivered avatar card uses.
 
 ## Improve first
 
@@ -45,7 +47,7 @@ python3 effects/e-selected-card/scripts/selected_card.py --in CLIP --out OUT [op
 | `--box` | `0.10,0.675,0.80,0.325` | `x,y,w,h` fractions, w and h from 0.05, up to 5 percent past an edge |
 | `--paper` | `F3F2EE` | six hex digits, or `none` |
 | `--accent` | `4C7FEA` | six hex digits |
-| `--handles` | 8 | 8, 4 or 0 |
+| `--handles` | 0 | 0 (no handles), 4 or 8. Pass 8 for the selected look. |
 | `--enter` | none | `none` or `slide-up:SECONDS`, 0.05 to 3 |
 | `--fit` | `cover` | `cover` or `contain` |
 | `--position` | `50%,50%` | `X%,Y%`, each 0 to 100; where a cropped clip stays in view |
@@ -74,7 +76,7 @@ None.
 
 | What | Status | Detail |
 |---|---|---|
-| Automated tests | 22 tests, as of 2026-11-28 | From `effects/`: `python3 -I -m pytest tests/test_selected_card.py -q`. They render a synthetic clip with audio and check size, duration, audio, the border and handles, and the error codes. |
+| Automated tests | 23 tests, as of 2026-12-02 | From `effects/`: `python3 -I -m pytest tests/test_selected_card.py -q`. They render a synthetic clip with audio and check size, duration, audio, the border, that handles are off unless asked for, and the error codes. |
 | Run on which operating systems | macOS (Apple silicon) only; Linux and Windows not run | ffmpeg 8.1, Python 3.15.2. |
 | Run with a real provider account | no provider | No network, no account. |
 | Used in a real start-to-finish recipe run | not run as a file; the same look ran inside `r-reel-remake` | `recipes/r-reel-remake` draws the same presenter card in HTML (`build_comp.mjs`), not with this script, and was run end to end on 2026-11-28. One sample made with this script is included (`../examples/samples/selected_card.mp4`). |

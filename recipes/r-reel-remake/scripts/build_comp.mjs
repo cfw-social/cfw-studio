@@ -22,7 +22,7 @@
 //
 // What it builds, for each visual of the plan:
 //   fullframe_presenter    the narration video fills the frame
-//   split_presenter_media  a page card above the presenter card (a 2 px accent border and 8 handles)
+//   split_presenter_media  a page card above the presenter card (a 2 px accent border, no selection handles)
 //   media_only             a page card on its own; a plan label adds a "No. N" pill and the item's name
 //   illustration_only      a 5 by 5 grid of names
 // --captures-dir says where the page pictures are now, when the receipt names them somewhere else.
@@ -166,7 +166,7 @@ function loadAll(a) {
 function boxOf(layout, key) {
   const b = layout[key] || DEFAULT_BOX[key];
   const px = { x: Math.round(b.x * W), y: Math.round(b.y * H), w: Math.round(b.w * W), h: Math.round(b.h * H) };
-  if (key === "presenter_card") px.h = Math.min(px.h, 1900 - px.y); // keep the bottom handles on screen
+  if (key === "presenter_card") px.h = Math.min(px.h, H - px.y); // keep the card inside the frame
   return px;
 }
 
@@ -214,7 +214,6 @@ function baseCss(id, o) {
   #${id} .pvid { position:absolute; left:0; top:0; right:0; bottom:0; overflow:hidden; }
   #${id} .pvid video, #${id} .fvid { position:absolute; left:0; top:0; width:100%; height:100%; object-fit:cover; object-position:50% ${o.presFocusY}%; display:block; }
   #${id} .fvid { object-position:50% 50%; transform:scale(${o.fullZoom}); transform-origin:50% 50%; }
-  #${id} .handle { position:absolute; width:16px; height:16px; background:#fff; border:2px solid ${o.accent}; box-sizing:border-box; margin-left:-8px; margin-top:-8px; }
   #${id} .cap { position:absolute; left:0; width:${W}px; height:0; display:flex; justify-content:center; align-items:center; }
   #${id} .cue { position:absolute; display:flex; align-items:center; justify-content:center; white-space:nowrap; font-weight:800; letter-spacing:-0.02em; opacity:0; }
   #${id} .cue.white { color:#fff; text-shadow:0 4px 24px rgba(0,0,0,0.45); }
@@ -273,11 +272,8 @@ function pageCard(id, rect, v, dur, cueTimes, ctx, info) {
 }
 
 function presenterCard(id, rect, start, dur) {
-  const pts = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]];
-  const handles = pts.map(([fx, fy]) => `<span class="handle" style="left:${r2(fx * 100)}%;top:${r2(fy * 100)}%"></span>`).join("");
   return `<div class="pres" id="${id}-pres" style="left:${rect.x}px;top:${rect.y}px;width:${rect.w}px;height:${rect.h}px;">
     <div class="pvid"><video id="${id}-pvid" src="assets/presenter.mp4" data-start="0" data-duration="${r2(dur)}" data-media-start="${r2(start)}" data-track-index="2" muted playsinline></video></div>
-    ${handles}
   </div>`;
 }
 

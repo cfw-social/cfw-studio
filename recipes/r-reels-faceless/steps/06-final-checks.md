@@ -21,8 +21,8 @@ list; if absent use 35% into the bed, past the hook.
 python3 "$RECIPE_DIR/scripts/frame_qa.py" cover-pick prior/assembled_video.mp4 prior/beat_list.json --cover-at <T>
 ```
 
-It checks the frame-0 rule and may select a brighter graphics frame. A failure stops: do not use a blank
-cover. Validate its numeric time inside the bed. Extract one 1080x1920 PNG at that time to
+It prefers the finished opening hook when that frame has content, then the planned time. A flat
+frame of any colour fails. A failure stops: do not use a blank cover. Validate its numeric time inside the bed. Extract one 1080x1920 PNG at that time to
 `saves/cover.png`. Make a 0.4 second freeze:
 
 ```python

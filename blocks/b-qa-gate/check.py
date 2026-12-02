@@ -147,8 +147,14 @@ class Tools:
         except ValueError:
             raise CheckFail("ffprobe gave unreadable output")
 
-    def luma(self, path, crop, t):
-        """Full-range 0-255 luma stats of one frame: (mean, min, max, bright_fraction)."""
+    def luma(self, path, crop, t, content=False):
+        """Full-range 0-255 luma of one frame.
+
+        Without content: (mean, min, max, bright_fraction).
+        With content=True, also (variance, edge_fraction). Edge fraction is the share of
+        horizontal neighbour pairs that differ by 16 or more. A flat field of any colour
+        has variance 0 and edge fraction 0.
+        """
         vf = ((crop + ",") if crop else "") + "format=gray"
         args = ["-v", "error"]
         if t:
@@ -163,7 +169,27 @@ class Tools:
         n = len(out)
         mean = sum(k * v for k, v in hist.items()) / n
         bright = sum(v for k, v in hist.items() if k >= 128) / n
-        return mean, min(hist), max(hist), bright
+        lo, hi = min(hist), max(hist)
+        if not content:
+            return mean, lo, hi, bright
+        w, h = self.frame_wh(path, crop, n)
+        var = sum(v * (k - mean) ** 2 for k, v in hist.items()) / n
+        return mean, lo, hi, bright, var, edge_fraction(out, w, h)
+
+    def frame_wh(self, path, crop, n):
+        """Width and height of the gray frame `luma` just decoded."""
+        if crop:
+            w, h = (int(x) for x in crop.split("=", 1)[1].split(":")[:2])
+            if w * h == n:
+                return w, h
+        info = self.probe(path)
+        video = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), None)
+        if not video:
+            raise CheckFail("no picture to measure")
+        w, h = int(video["width"]), int(video["height"])
+        if w * h != n:
+            raise CheckFail("the measured frame is not the picture size")
+        return w, h
 
     def loudness(self, path):
         rc, _, err = self.run("ffmpeg", ["-hide_banner", "-nostats", "-i", path,
@@ -480,13 +506,40 @@ def windows_from(ctx, refs):
     return out
 
 
-def cover_ok(mean, rng, bright, c):
-    bright_mean = num(c, "bright_mean", 48, lo=0, hi=255)
-    min_mean = num(c, "min_mean", 8, lo=0, hi=255)
-    min_range = num(c, "min_range", 128, lo=0, hi=255)
-    min_bright = num(c, "min_bright_pct", 2.0, lo=0, hi=100) / 100
-    return mean > bright_mean or (mean >= min_mean and rng >= min_range and bright >= min_bright), \
-        f"need mean>{bright_mean:g}, or mean>={min_mean:g} with range>={min_range:g} and >={min_bright * 100:g}% bright pixels"
+def edge_fraction(buf, w, h, delta=16):
+    """Share of horizontal neighbour pairs whose luma differs by at least `delta`."""
+    edges = 0
+    for y in range(h):
+        row = y * w
+        prev = buf[row]
+        for x in range(1, w):
+            cur = buf[row + x]
+            if abs(cur - prev) >= delta:
+                edges += 1
+            prev = cur
+    return edges / float(w * h)
+
+
+def cover_ok(mean, rng, bright, c, variance=0.0, edge=0.0):
+    """A frame has content, or it is a flat field.
+
+    Mean luma is not content. A cream, white, gray or black canvas can be bright or dark
+    and still be empty. A finished hook has edges (type on a filled background) or a large
+    contrasting block (a headline bar). A speck on a flat field does not pass.
+    """
+    min_range = num(c, "min_range", 24, lo=0, hi=255)
+    min_var = num(c, "min_variance", 150, lo=0, hi=65025)
+    min_edge = num(c, "min_edge_pct", 0.05, lo=0, hi=100) / 100.0
+    strong_var = num(c, "strong_variance", 2000, lo=0, hi=65025)
+    structured = rng >= min_range and variance >= min_var and edge >= min_edge
+    block = rng >= min_range and variance >= strong_var
+    rule = (
+        f"a flat field fails at any brightness (this frame mean {mean:.0f}, "
+        f"{bright * 100:.1f}% of pixels at luma>=128); need range>={min_range:g} with "
+        f"variance>={min_var:g} and edges>={min_edge * 100:g}%, or range>={min_range:g} "
+        f"with variance>={strong_var:g}"
+    )
+    return structured or block, rule
 
 
 def c_contrast_floor(ctx, c):
@@ -494,13 +547,15 @@ def c_contrast_floor(ctx, c):
     bad, vals = [], []
     times = times_for(ctx, samples_of({"samples": c.get("samples", [0.0])}))
     for t in times:
-        mean, lo, hi, bright = ctx.tools.luma(ctx.input, crop, t)
-        ok, rule = cover_ok(mean, hi - lo, bright, c)
-        vals.append(f"t={t:g}: mean {mean:.0f}, range {hi - lo}, bright {bright * 100:.1f}%")
+        mean, lo, hi, bright, variance, edge = ctx.tools.luma(ctx.input, crop, t, content=True)
+        ok, rule = cover_ok(mean, hi - lo, bright, c, variance, edge)
+        vals.append(
+            f"t={t:g}: mean {mean:.0f}, range {hi - lo}, variance {variance:.0f}, edge {edge * 100:.2f}%"
+        )
         if not ok:
             bad.append(t)
     if bad:
-        raise CheckFail("flat, dark or blank at t=" + str(bad) + "; " + rule + " (" + "; ".join(vals) + ")")
+        raise CheckFail("flat or blank at t=" + str(bad) + "; " + rule + " (" + "; ".join(vals) + ")")
     return "; ".join(vals)
 
 

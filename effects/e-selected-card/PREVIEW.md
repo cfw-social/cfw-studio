@@ -23,5 +23,5 @@ Rebuild it from `effects/`:
 
 ```bash
 python3 e-selected-card/scripts/selected_card.py --in examples/assets/synthetic_mannequin.mp4 \
-  --out examples/samples/selected_card.mp4 --size 540x960 --crf 30 --enter slide-up:0.35 --position 50%,20%
+  --out examples/samples/selected_card.mp4 --size 540x960 --crf 30 --enter slide-up:0.35 --position 50%,20% --handles 8
 ```

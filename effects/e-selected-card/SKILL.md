@@ -23,7 +23,7 @@ python3 effects/e-selected-card/scripts/selected_card.py --in clip.mp4 --out out
 | `--box x,y,w,h` | The card as fractions of the frame. It may run up to 5 percent past an edge. |
 | `--fit cover\|contain` | Fill the card (crop) or fit inside it (black bars). |
 | `--position X%,Y%` | Which part of the clip stays in view when it is cropped. `50%,20%` keeps heads. |
-| `--handles 8\|4\|0` | Corners and edge midpoints, corners only, or none. |
+| `--handles 8\|4\|0` | Corners and edge midpoints, corners only, or none. Default 0. A delivered avatar card leaves this off. Pass 8 only when the selected look is wanted. |
 | `--enter slide-up:S` | Slide up from below and fade in over S seconds (0.05 to 3). Default none. |
 | `--paper HEX\|none` | Background. `none` makes it transparent and needs a `.mov`. |
 
