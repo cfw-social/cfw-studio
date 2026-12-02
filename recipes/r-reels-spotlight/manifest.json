@@ -191,6 +191,7 @@
         { "id": "duration_window", "label": "Duration is within the 20–65 s window" },
         { "id": "canvas_1080x1920", "label": "Canvas is 1080×1920" },
         { "id": "frame_not_black", "label": "Sampled frames are not black" },
+        { "id": "frame0_has_content", "label": "Frame 0 has content, not a flat colour" },
         { "id": "captions_legible_not_on_face", "label": "Captions are legible and not over the face" },
         { "id": "latin_script_only", "label": "Captions use Latin script only" },
         { "id": "takeover_frames_not_blank", "label": "Takeover frames are not blank" },

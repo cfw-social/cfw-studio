@@ -7,7 +7,10 @@
     { "id": "duration_window",  "kind": "mechanical", "type": "duration_window", "min_s": 20, "max_s": 62 },
     { "id": "canvas_1080x1920", "kind": "geometry",   "type": "dims", "w": 1080, "h": 1920 },
     { "id": "frame_not_black",  "kind": "geometry",   "type": "luma_floor",
-      "crop": "1080:1920:0:0", "floor": 16, "samples": [0.05, 0.20, 0.40, 0.60, 0.80, 0.95] },
+      "crop": "1080:1920:0:0", "floor": 16, "samples": [0, 0.05, 0.20, 0.40, 0.60, 0.80, 0.95] },
+    { "id": "frame0_has_content", "kind": "geometry", "type": "contrast_floor",
+      "crop": "1080:1920:0:0", "samples": [0],
+      "_note": "Frame 0 has content. A flat field fails whatever its colour." },
 
     { "id": "bg_has_content", "kind": "perceptual", "type": "perceptual",
       "desc": "(a) The background behind and around the speaker card is not black: real footage or a card is visible in every sample frame." },
@@ -26,7 +29,7 @@
     { "id": "broll_beats_correct", "kind": "perceptual", "type": "perceptual",
       "desc": "(h) Where the plan placed a b-roll clip, that clip is on screen; where it did not, a card is." },
     { "id": "cover_is_moneyshot", "kind": "perceptual", "type": "perceptual",
-      "desc": "(i) Frame 0 shows the speaker card over a content beat (the planned money shot): not black, not a title card, not a fade." }
+      "desc": "(i) Frame 0 shows the finished hook, type already drawn, over a filled brand background: not a flat colour, not a fade, not an empty canvas." }
   ],
   "steps": {
     "voicebed": {

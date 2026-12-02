@@ -354,18 +354,44 @@ def cmd_color_drift(a):
 # ---------------------------------------------------------------- cover-pick / luma
 
 def contrast_stats(path, t):
-    """The cover contrast rule for frame 0 (acceptance.json cover_has_contrast), full range."""
+    """The cover content rule for frame 0 (acceptance.json cover_has_contrast).
+
+    Same rule as b-qa-gate cover_ok. Mean luma is not enough: a flat cream, white or
+    black frame fails. A finished hook (edges, or a large contrasting block) passes.
+    """
     fr = raw_frame(path, t, None, (270, 480), "gray")
+    n = float(len(fr))
     m = mean(fr)
     rng = max(fr) - min(fr)
-    bright = sum(1 for p in fr if p >= 128) / float(len(fr))
-    ok = m > 48 or (m >= 8 and rng >= 128 and bright >= 0.02)
+    bright = sum(1 for p in fr if p >= 128) / n
+    var = sum((p - m) ** 2 for p in fr) / n
+    w = 270
+    edges = 0
+    for y in range(480):
+        row = y * w
+        prev = fr[row]
+        for x in range(1, w):
+            cur = fr[row + x]
+            if abs(cur - prev) >= 16:
+                edges += 1
+            prev = cur
+    edge = edges / n
+    ok = (rng >= 24 and var >= 150 and edge >= 0.0005) or (rng >= 24 and var >= 2000)
     return ok, m, rng, bright
 
 
 def cmd_cover_pick(a):
     beats = load_beats(a.beats)
-    cands = [("planner", a.cover_at)]
+    cands = []
+    for b in beats:
+        if is_graphics(b) and beat_type(b) == "hook":
+            s, e = float(b["start"]), float(b["end"])
+            for off in (0.05, 0.4, 1.0):
+                t = s + off
+                if s <= t < e:
+                    cands.append(("hook", t))
+            break
+    cands.append(("planner", a.cover_at))
     for b in beats:
         if is_graphics(b) and beat_type(b) not in ("hook", "typing-ui") and float(b["start"]) >= 1.0:
             s, e = float(b["start"]), float(b["end"])
@@ -376,14 +402,14 @@ def cmd_cover_pick(a):
         ok, m, rng, bright = contrast_stats(a.video, a.offset + t)
         sys.stderr.write("cover candidate %-24s t=%.2fs mean=%.0f range=%d bright=%.1f%% %s\n"
                          % (name, t, m, rng, bright * 100, "ok" if ok else "fails"))
-        if ok and name == "planner":
+        if ok and name in ("hook", "planner"):
             print("%.3f" % t)
             return 0
         if ok and (best is None or bright > best[1]):
             best = (t, bright, name)
     if best is None:
-        sys.stderr.write("FAIL cover-pick: no card frame passes the cover contrast rule "
-                         "(mean > 48, or mean >= 8 + range >= 128 + >= 2%% bright pixels)\n")
+        sys.stderr.write("FAIL cover-pick: no card frame passes the cover content rule "
+                         "(a flat field of any colour fails; a finished hook or a large contrasting block passes)\n")
         return 1
     sys.stderr.write("cover-pick: planner's cover_at fails the contrast rule; using %s at %.2fs\n" % (best[2], best[0]))
     print("%.3f" % best[0])
@@ -446,7 +472,7 @@ def main(argv=None):
     s.add_argument("--out", default="", help="write first-<slug>.png here for the vision pass")
     s.add_argument("--min-ratio", type=float, default=0.5)
     s.add_argument("--exempt", default="hook,typing",
-                   help="card types reported but not failed (the b-typing-ui hook and typing cards animate their text in by design)")
+                   help="card types reported but not failed (the typing card types its prompt in; the hook is drawn from frame 1)")
     s.set_defaults(fn=cmd_first_frames)
     s = sub.add_parser("band-scan"); s.add_argument("video")
     s.add_argument("--beats", default="", help="beat list: scan each beat as its own segment")

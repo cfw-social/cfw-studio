@@ -156,8 +156,10 @@ report it before any paid call.
   Captions use the generic sans-serif, or `inputs/brand-font.ttf` when supplied (name its licence).
 - Every graphics beat has a bright headline, an illustrative hero, a thematic ghost number or letter,
   ambient motion for its whole span and one paused, seekable timeline. Frame 1 is whole: the headline
-  and hero never fade in from `opacity: 0`. `card_fill.py` does this. The `hook` and `typing` cards of
-  `b-typing-ui` (given the palette's `--bg` and `--fg`) animate their text in by design, so the first-frame check exempts those two types.
+  and hero never fade in from `opacity: 0`. `card_fill.py` does this. The `hook` card of `b-typing-ui`
+  (given the palette's `--bg` and `--fg`) is drawn on frame 1 over that filled background; its lines may
+  rise into place and do not fade in from nothing. The typing card still types its prompt in, so the
+  first-frame check exempts `hook` and `typing`.
 - Narration is normalised once to -14 LUFS and never cut, retimed or normalised again. The mixed
   reel is mastered once more after the sound effects (step 5).
 - Options and defaults: `target_seconds=45` (30 to 90 including the 0.4 second cover and the outro),

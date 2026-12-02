@@ -389,6 +389,10 @@
           "label": "Sampled frames are not black"
         },
         {
+          "id": "frame0_has_content",
+          "label": "Frame 0 has content, not a flat colour"
+        },
+        {
           "id": "captions_legible_not_on_face",
           "label": "Captions are legible and not over the face"
         },

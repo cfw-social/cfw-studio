@@ -707,6 +707,8 @@ class SizeAndColours(unittest.TestCase):
         self.assertIn("background:#112233;", t)
         h = self.hook(bg="224466", fg="FFEEDD")
         self.assertIn("--bg-navy:    #224466;", h)
+        script = h.split("var tl = gsap.timeline", 1)[1]
+        self.assertNotIn("opacity: 0", script.replace("opacity: 0.6", ""))
         self.assertIn("--text-white: #FFEEDD;", h)
         self.assertIn("background:#224466;", h)
         self.assertIn("--bg-navy:    #224466;", self.hook(bg="#224466", wrap="template"))   # applies in template mode too

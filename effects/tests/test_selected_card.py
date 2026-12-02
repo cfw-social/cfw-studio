@@ -103,7 +103,7 @@ def whites_inside_card(raw):
 
 
 def test_handles_are_white_squares_with_accent_stroke(work):
-    raw = render_big(work, "h8")
+    raw = render_big(work, "h8", "--handles", "8")
     # the top-left handle is centred on the card corner (108, 960): white inside, red stroke around
     assert min(big(raw, 108 + 2, 960 + 2)) > 240
     assert big(raw, 108 - 6, 960)[0] > 200 and big(raw, 108 - 6, 960)[1] < 80
@@ -113,6 +113,14 @@ def test_handles_are_white_squares_with_accent_stroke(work):
 def test_handle_count_changes_with_option(work):
     counts = {n: reds(render_big(work, "n" + n, "--handles", n)) for n in ("8", "4", "0")}
     assert counts["8"] > counts["4"] > counts["0"]
+
+
+def test_default_avatar_card_has_no_handles(work):
+    plain = reds(render_big(work, "def"))
+    zero = reds(render_big(work, "zero", "--handles", "0"))
+    eight = reds(render_big(work, "eight", "--handles", "8"))
+    assert plain == zero
+    assert eight > plain
 
 
 def test_slide_up_entrance_moves_card(work):

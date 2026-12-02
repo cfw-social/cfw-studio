@@ -50,11 +50,12 @@ python3 "$RECIPE_DIR/scripts/final_gate.py" continuity "$OUT_RAW" || exit 1
 
 ### 2. First-frame cover (mandatory)
 
-Feeds use frame 1 as the poster; the hook animates from black. Prepend a 0.4 s freeze of the
-money shot at `cover_at`.
+Feeds use frame 1 as the poster. Prepend a 0.4 s freeze of a finished frame on the filled brand
+background. `cover` prints `cover_at` when that frame has content, and otherwise a later moment
+once the opening hook is drawn. A flat frame of any colour is refused.
 
 ```bash
-COVER_AT=$(python3 -c "import json; p=json.load(open('prior/edit_plan.json')); print(p.get('cover_at', $DUR*0.4))") || exit 1
+COVER_AT=$(python3 "$RECIPE_DIR/scripts/final_gate.py" cover "$OUT_RAW" prior/edit_plan.json) || exit 1
 ffmpeg -y -ss "$COVER_AT" -protocol_whitelist file -i "$OUT_RAW" -frames:v 1 -update 1 work/cover.png || exit 1
 ffmpeg -y -loop 1 -t 0.4 -protocol_whitelist file -i work/cover.png -f lavfi -t 0.4 -i "anullsrc=r=48000:cl=stereo" \
   -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p" \
@@ -108,8 +109,8 @@ cover freeze) and look at it, for example
 `ffmpeg -y -ss 8.9 -protocol_whitelist file -i work/final_video.mp4 -frames:v 1 -update 1 work/broll-look-1.png`. The questions are: captions legible in the lower band
 and not on the face; Latin script only; takeover frames show an opaque card or b-roll clip; grade
 subtle, skin natural; no black or empty frame; b-roll beats show the planned clip (only with b-roll);
-the voice is audible under every takeover; frame 0 shows the speaker at `cover_at`, not black, not a
-card, not a fade. Answer "no" if you did not really look or are unsure. A failed item means you stop
+the voice is audible under every takeover; frame 0 shows a finished frame on the filled brand
+background, not a flat colour, not a hook-animation blank, not a fade. Answer "no" if you did not really look or are unsure. A failed item means you stop
 and report which: do not "fix" the picture here (that is a rerun of an earlier step).
 
 Write `work/answers.json` **after you have looked**, one entry for every `LOOK` row id in the scorecard.
@@ -164,9 +165,10 @@ which timestamp so the right earlier step can be rerun.
 All of them are in section 3 and section 4, on `work/final_video.mp4` (and the delivery check again on the copy in `saves/`):
 
 - `qa_gate` — the `b-qa-gate` reel floor: video and audio streams, 1080×1920, 30 fps, length above 0,
-  loudness about −14 LUFS, and the frame-0 cover rule (a bright frame, not black or flat).
+  loudness about −14 LUFS, and the frame-0 cover rule (content, not a flat colour).
 - `duration_window` — duration within 20–65 s. `canvas_1080x1920` — video stream exactly 1080×1920.
-- `frame_not_black` — frames at 5/20/40/60/80/95 % have mean luma above 16/255.
+- `frame_not_black` — frame 0 and frames at 5/20/40/60/80/95 % have mean luma above 16/255.
+- `frame0_has_content` — frame 0 is not a flat field of any colour.
 - Looks (your vision pass, section 3): `captions_legible_not_on_face`, `latin_script_only`,
   `takeover_frames_not_blank`, `grade_is_subtle`, `no_black_empty_frames`, `broll_beats_correct`,
   `vo_continuous_bed`, `cover_is_moneyshot`.

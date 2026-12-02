@@ -161,11 +161,14 @@
     tl.fromTo("#hs-title-stack", { scale: 0.98 },
       { scale: 1.02, duration: DURATION / pulseCycles, ease: "sine.inOut", repeat: pulseCycles - 1, yoyo: true }, 0);
 
-    tl.fromTo("#hs-eyebrow", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.1);
-    tl.fromTo("#hs-line1", { y: 22, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power4.out" }, 0.2);
-    if (hasLine2) tl.fromTo("#hs-line2", { y: 22, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power4.out" }, 0.37);
-    if (hasLine3) tl.fromTo("#hs-line3", { y: 22, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power4.out" }, 0.52);
-    if (hasSub) tl.fromTo("#hs-subhead", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.65);
+    /* The hook is finished on frame 0: the lines are already drawn on the filled brand
+       background (--bg-navy). They may rise into place. They do not fade in from opacity 0,
+       or the poster is an empty canvas until about 1s. */
+    tl.fromTo("#hs-eyebrow", { y: 22 }, { y: 0, duration: 0.45, ease: "power3.out" }, 0.1);
+    tl.fromTo("#hs-line1", { y: 22, scale: 0.94 }, { y: 0, scale: 1, duration: 0.45, ease: "power4.out" }, 0.2);
+    if (hasLine2) tl.fromTo("#hs-line2", { y: 22, scale: 0.94 }, { y: 0, scale: 1, duration: 0.45, ease: "power4.out" }, 0.37);
+    if (hasLine3) tl.fromTo("#hs-line3", { y: 22, scale: 0.94 }, { y: 0, scale: 1, duration: 0.45, ease: "power4.out" }, 0.52);
+    if (hasSub) tl.fromTo("#hs-subhead", { y: 20 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0.65);
 
     window.__timelines["hook-scene"] = tl;
   })();

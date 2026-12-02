@@ -91,6 +91,18 @@ class ReelTests(Base):
         # flat dark card, nothing on it
         ff("-f", "lavfi", "-i", "color=c=0x101828:s=1080x1920:r=30:d=3", "-f", "lavfi", "-i", LOUD.format(d=3),
            "-shortest", *X264, "-c:a", "aac", "flatdark.mp4")
+        # flat cream and flat white: bright, and still empty
+        ff("-f", "lavfi", "-i", "color=c=0xF5F0E6:s=1080x1920:r=30:d=3", "-f", "lavfi", "-i", LOUD.format(d=3),
+           "-shortest", *X264, "-c:a", "aac", "cream.mp4")
+        ff("-f", "lavfi", "-i", "color=c=white:s=1080x1920:r=30:d=3", "-f", "lavfi", "-i", LOUD.format(d=3),
+           "-shortest", *X264, "-c:a", "aac", "white.mp4")
+        # a finished hook: three title lines on a filled navy background (navy-amber roles)
+        hook = ("drawtext=font=Inter:text='PROMPT 13.':fontsize=118:fontcolor=0xF8FAFC:x=(w-text_w)/2:y=460,"
+                "drawtext=font=Inter:text='COLD EMAIL':fontsize=118:fontcolor=0xF97316:x=(w-text_w)/2:y=590,"
+                "drawtext=font=Inter:text='OPENER.':fontsize=118:fontcolor=0xF97316:x=(w-text_w)/2:y=720")
+        ff("-f", "lavfi", "-i", "color=c=0x0F172A:s=1080x1920:r=30:d=3",
+           "-f", "lavfi", "-i", LOUD.format(d=3), "-vf", hook,
+           "-shortest", *X264, "-c:a", "aac", "hook.mp4")
         # first second black, then bright
         ff("-f", "lavfi", "-i", "color=black:s=320x240:r=30:d=1", "-f", "lavfi", "-i", "testsrc2=s=320x240:r=30:d=2",
            "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v]", "-map", "[v]", *X264, "halfblack.mp4")
@@ -192,6 +204,22 @@ class ReelTests(Base):
         self.assertEqual(p.returncode, 0, p.stdout)
         p, card = self.run_check("reel", s, "flatdark.mp4")
         self.assertEqual(p.returncode, 1)
+
+    def test_flat_cream_and_black_frame_0_fail_and_a_hook_frame_passes(self):
+        """Frame 0 is judged by content. A flat colour fails whether it is cream, white or black."""
+        s = self.spec([
+            {"id": "cover", "type": "contrast_floor", "crop": "1080:1920:0:0", "samples": [0]},
+            {"id": "gate", "type": "qa_gate"},
+        ])
+        for name in ("cream.mp4", "white.mp4", "black.mp4"):
+            p, card = self.run_check("reel", s, name)
+            self.assertEqual(p.returncode, 1, name)
+            self.assertEqual(self.row(card, "cover")["status"], "FAIL", name)
+            self.assertEqual(self.row(card, "gate.cover")["status"], "FAIL", name)
+            self.assertIn("flat", self.row(card, "cover")["detail"])
+        p, card = self.run_check("reel", s, "hook.mp4")
+        self.assertEqual(self.row(card, "cover")["status"], "PASS", p.stdout + p.stderr)
+        self.assertEqual(self.row(card, "gate.cover")["status"], "PASS", self.row(card, "gate.cover"))
 
     def test_luma_floor_windows(self):
         w = {"crop": "320:240:0:0", "floor": 16, "samples": [0.9]}
