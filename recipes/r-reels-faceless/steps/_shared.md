@@ -145,7 +145,7 @@ report it before any paid call.
   (background, text, accent), through the same conversion the effects use. Resolve the call to action once:
   `python3 "$RECIPE_DIR/scripts/cta_copy.py" resolve --inputs inputs/cta --brief brief.json --out work/cta.json`.
   That navy-amber fallback is used only when the brand has none.
-- Near-black canvases are lifted so frames pass the brightness check. Every card paints a solid
+- Near-black canvases are lifted so frames pass the brightness check. Brightness alone is not enough: the cover and every card's first frame must also show real picture detail (not one flat colour). Every card paints a solid
   `BAND` below y=1392; light `CAP_FG` captions sit near y=1450 to 1700. Cards keep the headline and
   hero in the top 65%, above y=1330.
 - Fonts: the cards name Oswald, Inter and JetBrains Mono, or the brand's `typography.display` and
@@ -157,7 +157,7 @@ report it before any paid call.
 - Every graphics beat has a bright headline, an illustrative hero, a thematic ghost number or letter,
   ambient motion for its whole span and one paused, seekable timeline. Frame 1 is whole: the headline
   and hero never fade in from `opacity: 0`. `card_fill.py` does this. The `hook` and `typing` cards of
-  `b-typing-ui` (given the palette's `--bg` and `--fg`) animate their text in by design, so the first-frame check exempts those two types.
+  `b-typing-ui` (given the palette's `--bg` and `--fg`) have their text on screen from frame 1 and settle into place. The first-frame check exempts the hook and typing types by default (`--exempt hook,typing`) from the "at least half of the finished card on frame 1" comparison only, because they add lines or type their prompt later. Every card, exempt or not, fails with "too little on screen at the first frame" when frame 1 has no foreground. Two floors apply: empty means under 0.1 percent of pixels; a cover needs at least 0.3 percent. `--exempt ""` applies the half rule to every type.
 - Narration is normalised once to -14 LUFS and never cut, retimed or normalised again. The mixed
   reel is mastered once more after the sound effects (step 5).
 - Options and defaults: `target_seconds=45` (30 to 90 including the 0.4 second cover and the outro),

@@ -6,7 +6,7 @@
 //        --audio comp-src/narration.wav --duration 31.4 --outdir comp --gsap vendor/gsap.min.js \
 //        [--video prior/narration.mp4] [--captures prior/captures.json] [--captures-dir prior/captures] \
 //        [--layout prior/breakdown.json] [--beat-starts work/beat_starts.json] [--script prior/script.md] \
-//        [--presenter-focus-y 20] [--fullframe-zoom 1] \
+//        [--presenter-focus-y 20] [--fullframe-zoom 1] [--presenter-handles yes] \
 //        [--looks work/looks.json] [--names work/names.json] [--theme work/theme.json] \
 //        [--receipt saves/comp_receipt.json]
 //
@@ -22,7 +22,8 @@
 //
 // What it builds, for each visual of the plan:
 //   fullframe_presenter    the narration video fills the frame
-//   split_presenter_media  a page card above the presenter card (a 2 px accent border and 8 handles)
+//   split_presenter_media  a page card above the presenter card (a 2 px accent border; 8 square
+//                         selection handles only with --presenter-handles yes)
 //   media_only             a page card on its own; a plan label adds a "No. N" pill and the item's name
 //   illustration_only      a 5 by 5 grid of names
 // --captures-dir says where the page pictures are now, when the receipt names them somewhere else.
@@ -86,7 +87,7 @@ const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
 
 function parseArgs(argv) {
   const known = new Set(["plan", "words", "audio", "duration", "outdir", "gsap", "video", "captures", "layout", "looks",
-    "names", "theme", "accent", "paper", "ink", "font", "receipt", "captures-dir", "beat-starts", "script", "presenter-focus-y", "fullframe-zoom"]);
+    "names", "theme", "accent", "paper", "ink", "font", "receipt", "captures-dir", "beat-starts", "script", "presenter-focus-y", "fullframe-zoom", "presenter-handles"]);
   const out = {};
   for (let i = 0; i < argv.length; i += 2) {
     const k = argv[i];
@@ -166,7 +167,7 @@ function loadAll(a) {
 function boxOf(layout, key) {
   const b = layout[key] || DEFAULT_BOX[key];
   const px = { x: Math.round(b.x * W), y: Math.round(b.y * H), w: Math.round(b.w * W), h: Math.round(b.h * H) };
-  if (key === "presenter_card") px.h = Math.min(px.h, 1900 - px.y); // keep the bottom handles on screen
+  if (key === "presenter_card") px.h = Math.min(px.h, 1900 - px.y); // keep the bottom edge of the card on screen
   return px;
 }
 
@@ -214,8 +215,8 @@ function baseCss(id, o) {
   #${id} .pvid { position:absolute; left:0; top:0; right:0; bottom:0; overflow:hidden; }
   #${id} .pvid video, #${id} .fvid { position:absolute; left:0; top:0; width:100%; height:100%; object-fit:cover; object-position:50% ${o.presFocusY}%; display:block; }
   #${id} .fvid { object-position:50% 50%; transform:scale(${o.fullZoom}); transform-origin:50% 50%; }
-  #${id} .handle { position:absolute; width:16px; height:16px; background:#fff; border:2px solid ${o.accent}; box-sizing:border-box; margin-left:-8px; margin-top:-8px; }
-  #${id} .cap { position:absolute; left:0; width:${W}px; height:0; display:flex; justify-content:center; align-items:center; }
+${o.presenterHandles ? `  #${id} .handle { position:absolute; width:16px; height:16px; background:#fff; border:2px solid ${o.accent}; box-sizing:border-box; margin-left:-8px; margin-top:-8px; }
+` : ""}  #${id} .cap { position:absolute; left:0; width:${W}px; height:0; display:flex; justify-content:center; align-items:center; }
   #${id} .cue { position:absolute; display:flex; align-items:center; justify-content:center; white-space:nowrap; font-weight:800; letter-spacing:-0.02em; opacity:0; }
   #${id} .cue.white { color:#fff; text-shadow:0 4px 24px rgba(0,0,0,0.45); }
   #${id} .w { display:inline-block; opacity:0; line-height:1.3; margin:0 0.14em; }
@@ -272,9 +273,10 @@ function pageCard(id, rect, v, dur, cueTimes, ctx, info) {
   return { html: windowChrome(id, rect, url, inner), tl, bottom: rect.y + rect.h };
 }
 
-function presenterCard(id, rect, start, dur) {
+function presenterCard(id, rect, start, dur, withHandles) {
   const pts = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]];
-  const handles = pts.map(([fx, fy]) => `<span class="handle" style="left:${r2(fx * 100)}%;top:${r2(fy * 100)}%"></span>`).join("");
+  // the eight editor handles look like an editing mistake on a finished video: drawn only when asked for
+  const handles = !withHandles ? "" : pts.map(([fx, fy]) => `<span class="handle" style="left:${r2(fx * 100)}%;top:${r2(fy * 100)}%"></span>`).join("");
   return `<div class="pres" id="${id}-pres" style="left:${rect.x}px;top:${rect.y}px;width:${rect.w}px;height:${rect.h}px;">
     <div class="pvid"><video id="${id}-pvid" src="assets/presenter.mp4" data-start="0" data-duration="${r2(dur)}" data-media-start="${r2(start)}" data-track-index="2" muted playsinline></video></div>
     ${handles}
@@ -362,7 +364,7 @@ function buildVisual(v, ctx, o, info) {
     kind = "split";
     hasPresenter = true;
     const pc = pageCard(id, boxOf(ctx.layout, "media_card_split"), v, dur, cues.map((c) => c.local), ctx, info);
-    html += pc.html + presenterCard(id, boxOf(ctx.layout, "presenter_card"), v.start, dur);
+    html += pc.html + presenterCard(id, boxOf(ctx.layout, "presenter_card"), v.start, dur, o.presenterHandles);
     tl += cardIn(0) + pc.tl;
     if (!info.lastHadPresenter && v.start >= 0.05) tl += `tl.fromTo("#${id}-pres", { y: 420 }, { y: 0, duration: 0.35, ease: "power3.out" }, 0);\n`;
   } else if (v.shot_type === "media_only") {
@@ -510,6 +512,13 @@ function num(v, what, lo, hi, fallback) {
   return n;
 }
 
+// an option that is off unless the caller says yes
+function yesNo(v, what) {
+  if (v === undefined || v === "no") return false;
+  if (v === "yes") return true;
+  throw bad(`${what} is yes or no`);
+}
+
 const THEME_KEYS = ["accent", "paper", "ink", "font"];
 const MARKER = ".build_comp.json";
 const PROTECTED_TOP = ["prior", "saves", "inputs", "ref"];
@@ -562,6 +571,7 @@ function main() {
     font: theme.src.font === undefined ? "Helvetica Neue" : theme.src.font,
     presFocusY: num(a["presenter-focus-y"], "--presenter-focus-y", 0, 100, 20),
     fullZoom: num(a["fullframe-zoom"], "--fullframe-zoom", 1, 4, 1),
+    presenterHandles: yesNo(a["presenter-handles"], "--presenter-handles"),
     duration: r2(ctx.duration),
     hasVideo: Boolean(a.video),
   };

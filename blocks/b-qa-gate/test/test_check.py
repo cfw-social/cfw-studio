@@ -423,6 +423,110 @@ class StrictTests(Base):
             shutil.rmtree(outside, ignore_errors=True)
 
 
+class CoverDetailTests(Base):
+    """The cover rule is brightness AND picture detail: a frame of one flat colour fails, whatever its colour."""
+    SIZE = "540x960"
+    # (name, lavfi source). The headline frame is three large bars (text stand-ins; no font needed).
+    FRAMES = {
+        "cream": "color=c=0xF5EFE0:s=%s",
+        "white": "color=c=white:s=%s",
+        "black": "color=c=black:s=%s",
+        "grey": "color=c=0x808080:s=%s",
+        "headline": ("color=c=0xF5EFE0:s=%s,drawbox=x=40:y=300:w=460:h=80:color=0x111111:t=fill,"
+                     "drawbox=x=40:y=420:w=330:h=80:color=0x111111:t=fill,drawbox=x=40:y=540:w=400:h=80:color=0x111111:t=fill"),
+        "picture": "testsrc2=s=%s",
+        "gradient": "gradients=s=%s:c0=0x203040:c1=0xe0c080:x0=0:y0=0:x1=540:y1=960:d=1",
+        # colour, not brightness: a magenta shape on light blue (about the same brightness), and orange strokes on cream
+        "magenta": "color=c=0xBFD9F2:s=%s,drawbox=x=120:y=200:w=300:h=560:color=0xD01C8B:t=fill",
+        "orange": ("color=c=0xF5EFE0:s=%s,drawbox=x=40:y=300:w=460:h=10:color=0xF28C28:t=fill,"
+                   "drawbox=x=40:y=420:w=330:h=10:color=0xF28C28:t=fill,drawbox=x=40:y=540:w=400:h=10:color=0xF28C28:t=fill"),
+        # dark, low-contrast test picture: in colour, and the same picture with the colour taken out
+        "dark_colour": "testsrc2=s=%s,lutyuv=y=val*0.33+10",
+        "dark_grey": "testsrc2=s=%s,lutyuv=y=val*0.33+10:u=128:v=128",
+    }
+    PAPER_CUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "effects", "examples", "samples", "paper_cut.mp4")
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        for name, src in cls.FRAMES.items():
+            ff("-f", "lavfi", "-i", src % cls.SIZE, "-t", "1", "-r", "30", *X264, name + ".mp4")
+
+    def cover(self, name, **extra):
+        s = self.spec([{"id": "cover", "type": "contrast_floor", "crop": "540:960:0:0", "samples": [0], **extra}])
+        p, card = self.run_check("reel", s, name + ".mp4")
+        return p, self.row(card, "cover")
+
+    def test_flat_frames_fail_whatever_their_colour(self):
+        for name in ("cream", "white", "black", "grey"):
+            p, row = self.cover(name)
+            self.assertEqual(row["status"], "FAIL", name)
+            self.assertIn("nearly one flat colour", row["detail"] + row["value"], name)
+
+    def test_the_flat_frames_that_pass_the_old_brightness_rule_now_fail_on_detail_alone(self):
+        for name in ("cream", "white", "grey"):
+            p, row = self.cover(name)
+            self.assertEqual(row["status"], "FAIL", name)
+            self.assertNotIn("flat, dark or blank", row["detail"], name)       # brightness was fine; detail was not
+
+    def test_text_on_a_flat_background_and_a_picture_pass(self):
+        for name in ("headline", "picture", "gradient"):
+            p, row = self.cover(name)
+            self.assertEqual(row["status"], "PASS", (name, row))
+            self.assertIn("detail", row["value"], name)
+
+    def test_colour_counts_not_only_brightness(self):
+        # a magenta shape on light blue and orange strokes on cream have almost the same brightness as their background
+        for name in ("magenta", "orange"):
+            p, row = self.cover(name)
+            self.assertEqual(row["status"], "PASS", (name, row))
+        p, row = self.cover("magenta")
+        self.assertRegex(row["value"], r"detail 3\d\.\d\d%")
+        p, row = self.cover("orange")
+        self.assertRegex(row["value"], r"detail [12]\.\d\d%")
+
+    def test_the_repo_sample_paper_cut_passes_on_frame_0(self):
+        if not os.path.isfile(self.PAPER_CUT):
+            self.skipTest("effects/examples/samples/paper_cut.mp4 is not in this checkout")
+        s = self.spec([{"id": "cover", "type": "contrast_floor", "samples": [0]}])
+        shutil.copy(self.PAPER_CUT, "paper_cut.mp4")                 # the checked input must sit in the work folder
+        p, card = self.run_check("reel", s, "paper_cut.mp4")
+        row = self.row(card, "cover")
+        self.assertEqual(row["status"], "PASS", row)
+        self.assertRegex(row["value"], r"detail 5\.2\d%")
+
+    def test_dark_low_contrast_frames(self):
+        # no text and no colour: one dark grey ramp. The detail rule and the brightness rule both fail it.
+        p, row = self.cover("dark_grey")
+        self.assertEqual(row["status"], "FAIL")
+        self.assertIn("detail 0.00%", row["detail"])
+        # the same picture in colour has plenty of detail, so it fails on brightness only (the old, unchanged rule)
+        p, row = self.cover("dark_colour")
+        self.assertEqual(row["status"], "FAIL")
+        self.assertIn("flat, dark or blank", row["detail"])
+        self.assertNotIn("nearly one flat colour", row["detail"])
+
+    def test_the_failure_message_says_what_was_measured_and_when(self):
+        p, row = self.cover("cream")
+        self.assertIn("the first frame is nearly one flat colour: fewer than 0.3% of its pixels differ clearly", row["detail"])
+        s = self.spec([{"id": "cover", "type": "contrast_floor", "crop": "540:960:0:0", "samples": [0.5]}])
+        p, card = self.run_check("reel", s, "cream.mp4")
+        self.assertIn("the frame at t=0.5s is nearly one flat colour", self.row(card, "cover")["detail"])
+
+    def test_the_qa_gate_cover_row_uses_the_same_rule(self):
+        s = self.spec([{"id": "gate", "type": "qa_gate"}])
+        p, card = self.run_check("reel", s, "cream.mp4")
+        self.assertEqual(self.row(card, "gate.cover")["status"], "FAIL")
+        self.assertIn("nearly one flat colour", self.row(card, "gate.cover")["detail"])
+
+    def test_detail_threshold_is_a_setting_and_cannot_be_switched_off(self):
+        p, row = self.cover("headline", min_detail_pct=99)
+        self.assertEqual(row["status"], "FAIL")
+        p, card = self.run_check("reel", self.spec([{"id": "cover", "type": "contrast_floor", "crop": "540:960:0:0",
+                                                      "samples": [0], "min_detail_pct": 0}]), "cream.mp4")
+        self.assertEqual(self.row(card, "cover")["status"], "FAIL")
+
+
 class ImageTests(Base):
     @classmethod
     def setUpClass(cls):

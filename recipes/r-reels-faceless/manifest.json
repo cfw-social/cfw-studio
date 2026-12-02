@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-faceless",
-  "recipeVersion": "2026.11.7",
+  "recipeVersion": "2026.12.1",
   "label": "Faceless reel",
   "deliverable": {
     "kind": "video",
@@ -189,7 +189,7 @@
         { "id": "duration_window", "label": "Delivered video is 30–90 s including cover and outro" },
         { "id": "canvas_1080x1920", "label": "Canvas is 1080×1920" },
         { "id": "frame_not_black", "label": "Sampled frames are not black" },
-        { "id": "cover_has_contrast", "label": "Cover frame is bright or high-contrast" },
+        { "id": "cover_has_contrast", "label": "Cover frame is bright or high-contrast, and not one flat colour" },
         { "id": "final_loudness", "label": "Loudness is −14 LUFS ± 1.5" },
         { "id": "no_overlapping_text", "label": "Captions never overlap card text" },
         { "id": "text_legible_mobile", "label": "Text is legible on a phone" },

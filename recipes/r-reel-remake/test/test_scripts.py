@@ -247,14 +247,27 @@ class BuildComp(WorkDir):
         self.assertTrue(os.path.isfile(self.p("comp", "assets", "presenter.mp4")))
         self.assertTrue(os.path.isfile(self.p("comp", "compositions", "assets", "presenter.mp4")))
 
-    def test_presenter_card_has_the_border_and_eight_handles(self):
+    def test_presenter_card_has_the_border_and_no_handles_by_default(self):
         self.assertEqual(self.build().returncode, 0)
         html = self.page("V04")
-        self.assertEqual(html.count('class="handle"'), 8)
+        self.assertNotIn("handle", html)                                         # no element and no CSS rule
         self.assertRegex(html, r"\.pres \{[^}]*border:2px solid #4C7FEA")
         self.assertRegex(html, r'<div class="pres" id="v04-pres" style="left:108px;top:1340px;width:864px;height:560px;')
         self.assertEqual(self.build("--accent", "#D9381E").returncode, 0)
         self.assertIn("border:2px solid #D9381E", self.page("V04"))
+        self.assertEqual(self.build("--presenter-handles", "no").returncode, 0)
+        self.assertNotIn("handle", self.page("V04"))
+
+    def test_presenter_handles_come_back_only_when_asked_for(self):
+        self.assertEqual(self.build("--presenter-handles", "yes").returncode, 0)
+        html = self.page("V04")
+        self.assertEqual(html.count('class="handle"'), 8)
+        self.assertRegex(html, r"\.handle \{[^}]*border:2px solid #4C7FEA")
+
+    def test_presenter_handles_option_refuses_other_values(self):
+        r = self.build("--presenter-handles", "maybe")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--presenter-handles is yes or no", r.stdout + r.stderr)
 
     def test_page_card_scroll_and_zoom_follow_the_effect_maths(self):
         self.put_json("in/looks.json", {"V04": {"from_y": 0.10, "to_y": 0.20, "zoom": [1.0, 1.2]}})

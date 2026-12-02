@@ -270,6 +270,207 @@ class FirstFrameWhole(Base):
         self.assertRegex(r.stdout, r"PASS\s+outro")
 
 
+def frame_measures(path, t):
+    """What first-frames measures at time t: (brightness-only share, per-channel colour share), full precision."""
+    sys.path.insert(0, SCRIPTS)
+    try:
+        import frame_qa
+    finally:
+        sys.path.pop(0)
+    grey = frame_qa.foreground(frame_qa.raw_frame(path, t, frame_qa.CARD_CROP, frame_qa.CARD_SIZE))
+    colour = frame_qa.colour_foreground(frame_qa.raw_frame(path, t, frame_qa.CARD_CROP, frame_qa.CARD_SIZE, "rgb24"))
+    return grey, colour
+
+
+def typing_like_clip(path, dur, grain=False, bg="0x1F4FD8", band=True):
+    """Like the typing card's frame 1: small bright shapes and small text-like bars on a coloured background
+    (a small label, a small logo, a cursor), a bigger block arriving at 0.5 s. grain=True draws no shapes
+    for the first 0.5 s but heavy noise instead."""
+    shapes = ["drawbox=x=100:y=220:w=190:h=12:color=white:t=fill:enable='%s'",
+              "drawbox=x=100:y=180:w=20:h=20:color=white:t=fill:enable='%s'",
+              "drawbox=x=900:y=240:w=8:h=16:color=white:t=fill:enable='%s'",
+              "drawbox=x=100:y=262:w=120:h=10:color=white:t=fill:enable='%s'"]
+    vf = []
+    if grain:
+        vf.append("noise=alls=60:allf=t:enable='lt(t\\,0.5)'")
+    else:
+        vf += [x % "1" for x in shapes]
+    vf += ["drawbox=x=80:y=360:w=900:h=700:color=white:t=fill:enable='gte(t\\,0.5)'"] if band else []
+    vf += ["drawbox=x=0:y=1392:w=1080:h=528:color=0x111111:t=fill"] if band else []
+    ff("-f", "lavfi", "-i", "color=c=%s:s=1080x1920:r=30:d=%g" % (bg, dur), "-vf", ",".join(vf),
+       "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", path)
+
+
+@need_ffmpeg
+class TypingCardFirstFrame(Base):
+    """A typing card's frame 1 is small (label, logo, cursor): about 0.1 to 0.3 percent of the pixels. It is on
+    screen, so it is not empty. Emptiness uses its own floor, 0.1 percent; a cover still needs 0.3 percent."""
+
+    def one(self, name, clip, typ="typing", *extra):
+        beats = os.path.join(self.tmp, name + ".json")
+        beats_json(beats, [clip[1]], types=[typ], slugs=[name])
+        return qa("first-frames", clip[0], beats, *extra)
+
+    def test_small_typing_card_first_frames_are_not_empty_on_ordinary_brand_colours(self):
+        for bg in ("0x1F4FD8", "0x0F8F8A", "0x6A3FC8"):
+            p = os.path.join(self.tmp, "t%s.mp4" % bg)
+            typing_like_clip(p, 2.0, bg=bg)
+            grey, colour = frame_measures(p, 0.5 / 30)
+            self.assertTrue(0.001 <= colour < 0.003, "%s measured %.4f" % (bg, colour))
+            r = self.one("typing", (p, 2.0))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertRegex(r.stdout, r"EXEMPT\s+typing\s+type=typing")
+            self.assertNotIn("too little on screen", r.stdout)
+
+    def test_a_flat_first_frame_and_a_grain_only_first_frame_still_fail(self):
+        flat = os.path.join(self.tmp, "flat.mp4")
+        card_clip(flat, 2.0, late=0.5, canvas="0x1F4FD8", ink="0xFFFFFF")
+        grain = os.path.join(self.tmp, "grain.mp4")
+        typing_like_clip(grain, 2.0, grain=True)
+        self.assertEqual(frame_measures(flat, 0.5 / 30)[1], 0.0)
+        self.assertLess(frame_measures(grain, 0.5 / 30)[1], 0.001)
+        for p in (flat, grain):
+            r = self.one("blank", (p, 2.0))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("too little on screen at the first frame", r.stdout)
+
+    def test_the_cover_rule_still_needs_three_tenths_of_a_percent(self):
+        p = os.path.join(self.tmp, "cover.mp4")
+        typing_like_clip(p, 8.0, band=False)    # shapes only, no big block, no band: a whole-frame cover test
+        sys.path.insert(0, SCRIPTS)
+        try:
+            import frame_qa
+        finally:
+            sys.path.pop(0)
+        share = frame_qa.colour_foreground(frame_qa.raw_frame(p, 1.0, None, (270, 480), "rgb24"))
+        self.assertTrue(0.001 <= share < 0.003, "measured %.4f" % share)
+        beats = os.path.join(self.tmp, "cb.json")
+        beats_json(beats, [4.0, 4.0])
+        r = qa("cover-pick", p, beats, "--cover-at", "1.0")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("not one flat colour", r.stderr)
+
+
+def reveal_clip(path, dur, late=0.5, canvas="0xF4F4F4", ink="0x111111"):
+    """A card that is revealed step by step, like the hook and typing templates: frame 1 shows only the headline
+    bar (about 8% of the card area); the second bar and the hero block arrive `late` s in (about 45% when settled)."""
+    vf = ["drawbox=x=80:y=160:w=900:h=140:color=%s:t=fill" % ink,
+          "drawbox=x=80:y=360:w=640:h=110:color=%s:t=fill:enable='gte(t\\,%g)'" % (ink, late),
+          "drawbox=x=120:y=560:w=840:h=560:color=%s:t=fill:enable='gte(t\\,%g)'" % (ink, late),
+          "drawbox=x=0:y=1392:w=1080:h=528:color=0x111111:t=fill"]
+    ff("-f", "lavfi", "-i", "color=c=%s:s=1080x1920:r=30:d=%g" % (canvas, dur), "-vf", ",".join(vf),
+       "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", path)
+
+
+@need_ffmpeg
+class FirstFrameExemption(Base):
+    """hook and typing are exempt from the 'half of the settled card' comparison, never from being empty."""
+
+    def clips(self):
+        whole = os.path.join(self.tmp, "whole.mp4")
+        card_clip(whole, 2.0)                       # text-like bars on a flat background, there from frame 1
+        empty = os.path.join(self.tmp, "empty.mp4")
+        card_clip(empty, 2.0, late=0.5)             # a flat background for the first half second
+        partial = os.path.join(self.tmp, "partial.mp4")
+        reveal_clip(partial, 2.0)                   # frame 1 shows the headline; the rest comes in later
+        body = os.path.join(self.tmp, "body.mp4")
+        concat([whole, empty, partial], body)
+        return body
+
+    def beats(self, types):
+        beats = os.path.join(self.tmp, "beats.json")
+        beats_json(beats, [2.0, 2.0, 2.0], types=types, slugs=["beat0-text", "beat1-blank", "beat2-partial"])
+        return beats
+
+    def test_a_hook_or_typing_card_that_starts_on_text_passes(self):
+        body = self.clips()
+        for typ in ("hook", "typing"):
+            r = qa("first-frames", body, self.beats([typ, "standard", "standard"]), "--exempt", "")
+            self.assertRegex(r.stdout, r"PASS\s+beat0-text\s+type=%s" % typ)
+
+    def test_a_hook_or_typing_card_with_part_of_its_content_on_frame_1_is_exempt_by_default(self):
+        body = self.clips()
+        for typ in ("hook", "typing"):
+            r = qa("first-frames", body, self.beats(["standard", "standard", typ]))
+            self.assertRegex(r.stdout, r"EXEMPT\s+beat2-partial\s+type=%s" % typ)
+            self.assertRegex(r.stdout, r"first frame shows \d+% of the settled card")
+            self.assertNotRegex(r.stdout, r"FAIL\s+beat2-partial")
+
+    def test_an_exempt_type_with_an_empty_first_frame_fails_as_empty(self):
+        body = self.clips()
+        for typ in ("hook", "typing"):
+            for extra in ((), ("--exempt", "hook,typing")):
+                r = qa("first-frames", body, self.beats(["standard", typ, "standard"]), *extra)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertRegex(r.stdout, r"FAIL\s+beat1-blank\s+type=%s" % typ)
+                self.assertIn("too little on screen at the first frame", r.stdout)
+                self.assertIn("need at least 0.1%", r.stdout)
+                self.assertIn("template starts with its text visible", r.stdout)
+
+    def test_a_card_type_that_is_not_exempt_still_needs_half_of_the_settled_card(self):
+        body = self.clips()
+        r = qa("first-frames", body, self.beats(["standard", "standard", "standard"]))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertRegex(r.stdout, r"FAIL\s+beat2-partial\s+type=standard")
+        self.assertRegex(r.stdout, r"first frame shows \d+% of the settled card")
+        self.assertRegex(r.stdout, r"FAIL\s+beat1-blank\s+type=standard.*too little on screen at the first frame")
+        self.assertNotIn("template starts with its text visible", [l for l in r.stdout.splitlines() if "beat1-blank" in l][0])
+
+    def test_an_empty_exemption_list_applies_the_half_rule_to_every_type(self):
+        body = self.clips()
+        r = qa("first-frames", body, self.beats(["standard", "standard", "hook"]), "--exempt", "")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertRegex(r.stdout, r"FAIL\s+beat2-partial\s+type=hook")
+        self.assertNotIn("EXEMPT", r.stdout)
+
+    ORANGE, CREAM = "0xFF9A30", "0xF5EFE0"       # nearly equal brightness, clearly different colour
+
+    def orange_on_cream(self, name, dur, band):
+        p = os.path.join(self.tmp, name + ".mp4")
+        card_clip(p, dur, canvas=self.CREAM, ink=self.ORANGE, band=band)
+        return p
+
+    def test_a_colourful_first_frame_of_similar_brightness_is_not_empty(self):
+        shapes = self.orange_on_cream("orange", 2.0, band=False)
+        grey, colour = frame_measures(shapes, 0.5 / 30)
+        self.assertLess(grey, 0.001)             # the brightness-only measure sees nothing
+        self.assertGreater(colour, 0.003)        # the per-channel measure sees the card
+        beats = os.path.join(self.tmp, "b2.json")
+        beats_json(beats, [2.0], types=["hook"], slugs=["colour"])
+        r = qa("first-frames", shapes, beats)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("too little on screen", r.stdout)
+
+    def test_a_card_that_is_orange_on_cream_when_settled_passes_the_settled_test(self):
+        shapes = self.orange_on_cream("settled", 2.0, band=False)
+        grey, colour = frame_measures(shapes, 1.0)
+        self.assertLess(grey, 0.001)
+        self.assertGreater(colour, 0.003)
+        for typ in ("standard", "hook"):
+            beats = os.path.join(self.tmp, "b3.json")
+            beats_json(beats, [2.0], types=[typ], slugs=["settled"])
+            r = qa("first-frames", shapes, beats)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertNotIn("no foreground even when settled", r.stdout)
+
+    def test_cover_pick_refuses_a_flat_bright_frame(self):
+        flat = os.path.join(self.tmp, "flat.mp4")
+        ff("-f", "lavfi", "-i", "color=c=0xF5EFE0:s=1080x1920:r=30:d=8", "-c:v", "libx264", "-preset", "ultrafast",
+           "-pix_fmt", "yuv420p", flat)
+        r = qa("cover-pick", flat, self.beats(["standard", "standard", "standard"]), "--cover-at", "1.0")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("not one flat colour", r.stderr)
+
+    def test_cover_pick_accepts_a_colourful_frame_of_similar_brightness(self):
+        shapes = self.orange_on_cream("orange-cover", 8.0, band=False)
+        grey, colour = frame_measures(shapes, 1.0)
+        self.assertLess(grey, 0.001)
+        self.assertGreater(colour, 0.003)
+        r = qa("cover-pick", shapes, self.beats(["standard", "standard", "standard"]), "--cover-at", "1.0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.strip(), "1.000")
+
+
 @need_ffmpeg
 class BottomBand(Base):
     """Every frame is scanned: the fault hit single frames and short runs, so a sample would miss it."""

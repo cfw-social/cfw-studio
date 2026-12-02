@@ -16,7 +16,12 @@ Each subcommand prints what it measured and exits 1 when the picture fails (2 = 
                               "Mid-clip source exhaustion ... stays blank"), so the reel ended on black.
   first-frames VIDEO BEATS    Frame 1 of every card must be whole: its foreground (headline + hero) must be
                               at least --min-ratio of the same card's settled foreground. Writes each first
-                              frame to --out for the vision pass.
+                              frame to --out for the vision pass. The types in --exempt (default hook,typing:
+                              their text is revealed line by line, or typed) are exempt from that "at least half
+                              of the settled card" comparison ONLY. Every card, exempt or not, fails as "first
+                              frame is empty" (message "too little on screen at the first frame") when frame 1 has
+                              under 0.1 percent of pixels as foreground (any colour channel more than 96 levels
+                              from its median). A cover needs at least 0.3 percent (cover-pick).
   band-scan VIDEO             Scans the bottom band (y >= --top, default 1832) of EVERY frame for frames whose
                               band lost its top layers while the picture just above did not change.
                               --skip-broll leaves b-roll beats out (footage may move in the band).
@@ -189,11 +194,28 @@ def cmd_av_span(a):
 CARD_CROP = "1080:1380:0:0"   # the card area: above the caption band (captions ride at y 1450-1710)
 CARD_SIZE = (270, 345)
 FG_DELTA = 96                 # a pixel is foreground when it differs this much from the card's background
+MIN_FG = 0.003                # the cover rule and the settled-card test: under 0.3 percent of pixels there is no foreground (b-qa-gate uses 0.3 percent too)
+EMPTY_FG = 0.001              # the first-frame EMPTINESS test only: under 0.1 percent of pixels the frame is empty (flat 0.00%, heavy grain about 0.07%)
 
 
 def foreground(frame):
+    """Share of a grey frame's pixels more than FG_DELTA from its median level. Brightness only: first-frames no
+    longer uses it (colour_foreground below does); it stays for comparison in the tests."""
     bg = median(frame[::7])
     return sum(1 for p in frame if abs(p - bg) > FG_DELTA) / float(len(frame))
+
+
+def colour_foreground(rgb):
+    """Share of an rgb24 frame's pixels where ANY channel is more than FG_DELTA from that channel's median.
+    Colour counts, not only brightness: a magenta shape on light blue is foreground. Same measure as b-qa-gate."""
+    n = len(rgb) // 3
+    if n == 0:
+        return 0.0
+    planes = [rgb[c::3] for c in range(3)]
+    meds = [median(pl[::7]) for pl in planes]
+    return sum(1 for i in range(n)
+               if abs(planes[0][i] - meds[0]) > FG_DELTA or abs(planes[1][i] - meds[1]) > FG_DELTA
+               or abs(planes[2][i] - meds[2]) > FG_DELTA) / float(n)
 
 
 def cmd_first_frames(a):
@@ -215,17 +237,25 @@ def cmd_first_frames(a):
         span = e - s
         t0 = a.offset + s + 0.5 / FPS                       # the card's first frame
         refs = [a.offset + s + span * f for f in (0.45, 0.65, 0.85)]
-        c0 = foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE))
-        cref = median([foreground(raw_frame(a.video, t, CARD_CROP, CARD_SIZE)) for t in refs])
+        # one measure for all three numbers (colour counts, not only brightness): frame 1, the settled card and
+        # their ratio, which only means something when both come from the same measure
+        c0 = colour_foreground(raw_frame(a.video, t0, CARD_CROP, CARD_SIZE, "rgb24"))
+        cref = median([colour_foreground(raw_frame(a.video, t, CARD_CROP, CARD_SIZE, "rgb24")) for t in refs])
         ratio = c0 / cref if cref > 0 else 0.0
+        empty0 = c0 < EMPTY_FG
         if a.out:
             save_frame(a.video, t0, os.path.join(a.out, "first-%s.png" % slug))
         status = "PASS"
-        if cref < 0.003:
+        if cref < MIN_FG:
             status = "FAIL"
             why = "card has no foreground even when settled (%.2f%% of pixels)" % (cref * 100)
+        elif empty0:
+            status = "FAIL"                               # no card type may open on an empty frame, exempt or not
+            why = "too little on screen at the first frame (%.2f%% of pixels, need at least %.1f%%)" % (c0 * 100, EMPTY_FG * 100)
+            if typ in exempt:
+                why += "; this is a block card type, so check that the template starts with its text visible instead of re-authoring the card; if the text is already visible, use a text or accent colour that stands out more from the background"
         elif ratio < a.min_ratio:
-            status = "EXEMPT" if typ in exempt else "FAIL"
+            status = "EXEMPT" if typ in exempt else "FAIL"      # exempt types skip only the half-of-settled comparison
             why = "first frame shows %.0f%% of the settled card" % (ratio * 100)
         else:
             why = "first frame shows %.0f%% of the settled card" % (min(ratio, 9.99) * 100)
@@ -237,7 +267,8 @@ def cmd_first_frames(a):
         print(r)
     if fails:
         print("FAIL first-frames: not whole on frame 1: %s (entrances must not fade the headline or hero in "
-              "from opacity 0; re-author those cards)" % ", ".join(fails))
+              "from opacity 0; re-author those cards, except block card types, whose template must start with its "
+              "text visible)" % ", ".join(fails))
         return 1
     print("PASS first-frames: %d card(s) whole on frame 1" % len(cards))
     return 0
@@ -359,7 +390,8 @@ def contrast_stats(path, t):
     m = mean(fr)
     rng = max(fr) - min(fr)
     bright = sum(1 for p in fr if p >= 128) / float(len(fr))
-    ok = m > 48 or (m >= 8 and rng >= 128 and bright >= 0.02)
+    detail = colour_foreground(raw_frame(path, t, None, (270, 480), "rgb24"))     # colour counts, not only brightness
+    ok = (m > 48 or (m >= 8 and rng >= 128 and bright >= 0.02)) and detail >= MIN_FG   # and not one flat colour
     return ok, m, rng, bright
 
 
@@ -383,7 +415,8 @@ def cmd_cover_pick(a):
             best = (t, bright, name)
     if best is None:
         sys.stderr.write("FAIL cover-pick: no card frame passes the cover contrast rule "
-                         "(mean > 48, or mean >= 8 + range >= 128 + >= 2%% bright pixels)\n")
+                         "(mean > 48, or mean >= 8 + range >= 128 + >= 2%% bright pixels; and the frame is not one flat colour: "
+                         "at least 0.3%% of its pixels differ clearly from the rest, more than %d levels in red, green or blue from that channel's median)\n" % FG_DELTA)
         return 1
     sys.stderr.write("cover-pick: planner's cover_at fails the contrast rule; using %s at %.2fs\n" % (best[2], best[0]))
     print("%.3f" % best[0])
@@ -446,7 +479,10 @@ def main(argv=None):
     s.add_argument("--out", default="", help="write first-<slug>.png here for the vision pass")
     s.add_argument("--min-ratio", type=float, default=0.5)
     s.add_argument("--exempt", default="hook,typing",
-                   help="card types reported but not failed (the b-typing-ui hook and typing cards animate their text in by design)")
+                   help="comma-separated card types exempt from the 'at least half of the settled card on frame 1' "
+                        "comparison (the b-typing-ui hook and typing cards reveal their lines or type their prompt after "
+                        "frame 1 by design). Exempt cards still FAIL when their first frame is empty. "
+                        "--exempt '' applies the half rule to every type")
     s.set_defaults(fn=cmd_first_frames)
     s = sub.add_parser("band-scan"); s.add_argument("video")
     s.add_argument("--beats", default="", help="beat list: scan each beat as its own segment")

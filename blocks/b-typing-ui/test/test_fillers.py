@@ -140,6 +140,46 @@ def parse_check(test, code):
         shutil.rmtree(d)
 
 
+class TextIsOnScreenAtFrameOne(unittest.TestCase):
+    """The first visible text starts at full opacity at time 0: a video that opens on one of these cards must not
+    open on an empty background. A tween that starts at 0 with no opacity in its from-values leaves the CSS
+    opacity (1) in place at frame 1, and gsap never fades it from nothing."""
+
+    def tween(self, page, selector):
+        m = re.search(r'tl\.fromTo\("%s",\s*(\{[^}]*\}),\s*(\{[^}]*\}),\s*([0-9.]+)\);' % re.escape(selector), page)
+        self.assertIsNotNone(m, selector)
+        return m.group(1), m.group(2), float(m.group(3))
+
+    def assertVisibleAtZero(self, page, selector):
+        start, end, at = self.tween(page, selector)
+        self.assertEqual(at, 0.0, selector)
+        self.assertNotIn("opacity", start, selector)
+        self.assertNotIn("opacity", end, selector)
+        self.assertNotRegex(page, r"#%s\s*\{[^}]*opacity\s*:\s*0\b" % re.escape(selector.lstrip("#")), selector)
+
+    def test_hook_eyebrow_and_first_line(self):
+        page = template("hook-scene.html")
+        for sel in ("#hs-eyebrow", "#hs-line1"):
+            self.assertVisibleAtZero(page, sel)
+
+    def test_typing_card_and_label(self):
+        page = template("typing-scene.html")
+        for sel in ("#ts-card", "#ts-label"):
+            self.assertVisibleAtZero(page, sel)
+
+    def test_later_hook_lines_still_animate_in_at_their_old_times(self):
+        page = template("hook-scene.html")
+        for sel, at in (("#hs-line2", 0.37), ("#hs-line3", 0.52), ("#hs-subhead", 0.65)):
+            start, _, when = self.tween(page, sel)
+            self.assertIn("opacity: 0", start)
+            self.assertEqual(when, at)
+
+    def test_no_unseeded_wall_clock_in_the_templates(self):
+        for name in ("hook-scene.html", "typing-scene.html"):
+            page = template(name)
+            self.assertNotRegex(page, r"Date\.now|performance\.now|Math\.random|setTimeout|requestAnimationFrame")
+
+
 class TypingEscaping(unittest.TestCase):
     def fill(self, text, **kw):
         kw.setdefault("duration", 6.0)

@@ -64,8 +64,8 @@ python3 "$BLOCKS_DIR/b-qa-gate/check.py" --kind reel --spec "$RECIPE_DIR/accepta
 | 2 | Your command was wrong. Nothing was checked. |
 
 The spec's mechanical rows are: `qa_gate` (video stream, audio, 1080x1920, 30 fps, length, loudness, the
-frame-0 cover rule, one row each), the 30 to 90 s window, the canvas size, the not-black samples at
-0.05/0.20/0.40/0.60/0.80/0.95, the cover contrast at frame 0 and the -14 LUFS (1.5) loudness. A check kind
+frame-0 cover rule: bright and not one flat colour, one row each), the 30 to 90 s window, the canvas size, the not-black samples at
+0.05/0.20/0.40/0.60/0.80/0.95, the cover contrast and detail at frame 0 (a bright but flat frame fails; colour counts as detail, not only brightness) and the -14 LUFS (1.5) loudness. A check kind
 the block does not know is a FAIL, never a skip. Never lower a threshold to pass.
 
 Also measure true peak (at most -1 dBTP, no clipping) with FFmpeg, and run the recipe's guards on the final
@@ -78,6 +78,10 @@ python3 "$RECIPE_DIR/scripts/frame_qa.py" first-frames work/final-candidate.mp4 
 python3 "$RECIPE_DIR/scripts/frame_qa.py" band-scan work/final-candidate.mp4 --beats saves/beat_list.json --offset 0.4 --skip-broll
 python3 "$RECIPE_DIR/scripts/frame_qa.py" av-span work/final-candidate.mp4 --after-captions
 ```
+
+`first-frames` exempts the hook and typing cards only from "at least half of the finished card on frame 1"; any
+card whose first frame is empty fails as "too little on screen at the first frame" (under 0.1 percent of the card's pixels
+are foreground).
 
 `av-span` here allows the one AAC frame (21.3 ms) of padding that the cover join's re-encode adds, and nothing more.
 
