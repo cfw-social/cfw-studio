@@ -4,6 +4,8 @@ Read the shared rules, `prior/outline.json`, `brief.json`, the optional
 aspect input, and `inputs/cta/cta.md`. The CTA value `brand` means `brand.cta`, not the word "brand". Use
 `template.html` from this folder.
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Slide headlines, bodies and stats hold only facts from the topic, the brief, the brand's confirmed notes or a source page the brief names; leave out a point that needs a missing fact.
+
 Write `saves/slide_copy.json` as one object with `aspect_ratio` (`4:5` or
 `1:1`) and `slides`. Each slide has `n`, `role`, `headline`, `body`
 and `visual`. Keep headlines at most eight words and bodies at most three

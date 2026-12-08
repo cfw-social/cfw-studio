@@ -133,6 +133,8 @@ proof: never edit it by hand, and rerun the check if the file changes.
 
 ## Per-platform captions and delivery
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Drop any caption line whose fact is not in the script, the brief, the brand's confirmed notes or a source page the brief names.
+
 Write `saves/captions.json` with one key for each `brief.targets` platform plus `default`. Each has
 caption and hashtags as applicable; YouTube has a title of at most 100 characters and a description. Use
 the script hook, one value line, the exact CTA and only a supplied handle. Instagram and TikTok: 3 to 8

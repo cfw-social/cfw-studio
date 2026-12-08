@@ -2,7 +2,7 @@
 name: r-reels-faceless
 description: Make a 9:16 faceless reel from a script, using a brand narration voice, animated illustrative graphics, optional supplied b-roll, kinetic captions, sound effects and a branded closing card.
 when-to-use: Use for a narrated short with full-frame motion graphics and optional supplied b-roll. No talking head and no avatar.
-version: 2026.12.1
+version: 2026.12.2
 kind: pipeline
 visibility: catalog
 providers: elevenlabs

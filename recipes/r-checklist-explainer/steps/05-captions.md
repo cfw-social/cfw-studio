@@ -16,6 +16,8 @@ Kinetic captions over the effected reel, through `b-reel-premium` and `b-hyperfr
 
 Read `../../blocks/b-reel-premium/SKILL.md` and `../../blocks/b-hyperframes/SKILL.md`.
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Before you go on, check that every number, name, result, story or promise in the text can be pointed to in the footage, the brief, the brand's confirmed notes or a source page the brief names; if not, leave it out.
+
 Write `work/premium/plan.json` yourself from `prior/words.json`. Set `brand.accent` and `brand.fg` to the `accent` and `fg` strings in `prior/palette.json`. Set `grade` to `clean-bright`. Group the spoken words in time order. The plan's caption words are copied from the transcript file by you into the JSON file. They are not placed in a shell command.
 
 Then, from the workdir, with `BLOCK` = `"$BLOCKS_DIR/b-reel-premium"` and `HF` = `"$BLOCKS_DIR/b-hyperframes"`:

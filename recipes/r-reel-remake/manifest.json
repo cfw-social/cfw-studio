@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reel-remake",
-  "recipeVersion": "2026.12.1",
+  "recipeVersion": "2026.12.2",
   "label": "Reel remake",
   "deliverable": {
     "kind": "video",

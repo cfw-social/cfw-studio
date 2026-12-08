@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-carousel",
-  "recipeVersion": "2026.11.2",
+  "recipeVersion": "2026.12.1",
   "label": "Carousel",
   "deliverable": {
     "kind": "image",

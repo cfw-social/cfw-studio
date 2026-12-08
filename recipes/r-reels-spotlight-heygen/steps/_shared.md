@@ -141,3 +141,13 @@ write `needs_input.json` for anything that is not an input (a tool error is a fa
   `overlapping_gsap_tweens` notes and the `composition_file_too_large` note about the caption page. An error
   (a line that says `error`, a non-zero exit, `LOCAL_ONLY: FAIL`) is never ignored.
 - Never print or write a secret anywhere, including logs and `reason` texts.
+
+## Facts rule
+
+Facts rule: caption, on-screen and voiceover text may state only what is seen or heard in the footage, or what is written in the brand's confirmed notes (brand DNA and confirmed knowledge), this order's brief and the person's own inputs (typed script, topic, call to action), or a public source page named in the brief, with the source cited. Do not add numbers, prices, names, places, dates, results, reviews, personal stories, "I tested it" claims, claims about who made or owns something ("I built", "I just dropped", "our tool"), or promises (a series, a free offer, a price) that are not there. A voice note such as "use real numbers" means the real numbers you were given, not new ones. If a line needs a missing fact, leave the line out. If the piece cannot work without it, ask the person instead of guessing.
+
+Where a step cannot ask the person, leave the line out; if the piece cannot work without the fact, stop and name the missing fact.
+
+How to cite: name a source page in the note sent with the piece, not as a long URL in a reel caption.
+
+This rule covers every step that writes text: scripts, voice-over, captions, on-screen cards, headlines, quotes, calls to action and post captions. A brand recipe built from this template must keep it in those steps.

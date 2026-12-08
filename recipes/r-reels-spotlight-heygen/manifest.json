@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-spotlight-heygen",
-  "recipeVersion": "2026.12.1",
+  "recipeVersion": "2026.12.2",
   "label": "Spotlight reel from a script (HeyGen avatar)",
   "deliverable": {
     "kind": "video",

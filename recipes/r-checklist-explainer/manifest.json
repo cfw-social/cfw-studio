@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-checklist-explainer",
-  "recipeVersion": "2026.12.1",
+  "recipeVersion": "2026.12.2",
   "label": "Checklist explainer",
   "deliverable": {
     "kind": "video",

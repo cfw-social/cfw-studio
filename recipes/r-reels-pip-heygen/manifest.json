@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-pip-heygen",
-  "recipeVersion": "2026.12.1",
+  "recipeVersion": "2026.12.2",
   "label": "Picture-in-picture reel from a generated avatar",
   "deliverable": {
     "kind": "video",

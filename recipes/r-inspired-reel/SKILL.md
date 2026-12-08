@@ -51,6 +51,7 @@ Three step files hold the seven logical steps. Run them in order.
 
 ## Rules you must keep
 
+- Apply the Facts rule in `steps/_shared.md` to every line written here. The script, the captions and every other written line hold no number, name, result, story or promise that is not in the footage, the brief, the brand's confirmed notes or a source page the brief names.
 - Write the script from `format.json`, the topic and the brand voice. Do not open the reference transcript.
 - The script check must pass. Never weaken it, never lower a threshold, never skip a script.
 - The HeyGen key is set for the one narration command only, never on a command line, in a file or in a reply.

@@ -51,6 +51,8 @@ so placement still works.
 
 ### 1. Author `scene_plan.json` (mandatory)
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Each `headline`, `eyebrow` and `ghost` restates what is said in that window; add no number, name or claim that is not in the transcript, the brief, the brand's confirmed notes or a source page the brief names.
+
 `plan.js` exits 1 rather than hand a blank graphics card downstream, so write
 `work/scene_plan.json` first (format: `../../blocks/b-broll-sync/SCENE-PLAN.md`): one `graphic`
 scene per 4–6 s idea with `headline` / `eyebrow` / `ghost` / `type` (restating what is said in that

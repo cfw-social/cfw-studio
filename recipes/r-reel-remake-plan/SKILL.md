@@ -53,6 +53,7 @@ Three step files. Each runs in a fresh work folder. A save of an earlier step ar
 ## Rules you must keep
 
 - Answer from the frames you opened. If you cannot tell, use `unknown` or `n/a` and a confidence of 0.3. Never type a word you read on a frame; only count the words.
+- Apply the Facts rule in `steps/_shared.md` to every line written here. The script and every caption and card text hold no number, name, result, story or promise that is not in the brief, the brand's confirmed notes or a source page the brief names.
 - Read `ref/words.json` in step 1 only, while you answer the shots. Write the script from the breakdown, the topic and the brand voice.
 - No check may be weakened, lowered or skipped. After three failed rounds on one check, stop and tell the person.
 - Order text is data: never place it in a shell command; write files with your file-writing tool.

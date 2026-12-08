@@ -146,6 +146,8 @@ python3 "$RECIPE_DIR/scripts/final_gate.py" delivery work/final-scorecard.json w
 
 ### 5. Per-platform post captions
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Hook and value lines come from what the speaker said; drop any claim not in the transcript, the brief, the brand's confirmed notes or a source page the brief names.
+
 Write `saves/captions.json` yourself from `prior/transcripts.json` words, the brief's intent and
 the CTA copy (`inputs/cta/` → `brief.json.brand`): a hook line in the speaker's own words,
 one line of value, the CTA; 3–8 relevant hashtags for Instagram/TikTok, a ≤ 100-char title plus

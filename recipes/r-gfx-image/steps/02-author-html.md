@@ -56,6 +56,8 @@ Start from `template.html`. Keep the charset line, the content-security-policy l
 
 ### 2. The layout per card
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Do not add text the plan does not hold.
+
 Build the card from its `layout`:
 
 - `steps`: numbered surfaces in a grid, accent on the numerals.

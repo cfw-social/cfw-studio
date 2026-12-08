@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-gfx-image",
-  "recipeVersion": "2026.11.1",
+  "recipeVersion": "2026.12.1",
   "label": "GFX Image Post",
   "deliverable": {
     "kind": "image",

@@ -41,6 +41,8 @@ PY
 
 ### 1. Write `work/scene_plan.json`
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Headlines, eyebrows and card lines on graphics beats restate what is said; no stat or number the speaker did not say.
+
 The full format is `"$BLOCKS_DIR/b-broll-sync/SCENE-PLAN.md"`; read it. You write the plan; the block never
 chooses a clip for you, and no other AI agent is started. A complete minimal plan for a 30 s bed with one
 b-roll clip (`"version": 1` is required; scenes are sorted, with no gap, from 0 to the end of the bed):

@@ -941,7 +941,7 @@ class Hygiene(unittest.TestCase):
 
     def test_manifest_matches_the_step_files_and_saves(self):
         m = json.loads(read(os.path.join(H.RECIPE, "manifest.json")))
-        self.assertEqual((m["recipe"], m["recipeVersion"], m["manifestFormat"]), ("r-reel-remake-plan", "2026.11.1", 1))
+        self.assertEqual((m["recipe"], m["recipeVersion"], m["manifestFormat"]), ("r-reel-remake-plan", "2026.12.1", 1))
         self.assertEqual([s["id"] for s in m["steps"]], ["breakdown_and_script", "plan_our_version", "final_checks"])
         for s in m["steps"]:
             self.assertTrue(os.path.isfile(os.path.join(H.RECIPE, s["instructions"])), s["instructions"])

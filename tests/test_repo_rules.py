@@ -47,7 +47,33 @@ def read_exceptions():
     return out
 
 
+# Recipes whose steps write no caption, card or script text: their on-image text is the
+# person's own words. Every other recipe with a steps/_shared.md must carry the Facts rule.
+NO_TEXT_WRITER_RECIPES = {"r-ai-image", "r-ai-character"}
+FACTS_PREFIX = "Facts rule: caption, on-screen and voiceover text"
+
+
+def facts_lines(path):
+    return [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.startswith(FACTS_PREFIX)]
+
+
 class RepoRules(unittest.TestCase):
+    def test_facts_rule_is_identical_in_agents_and_every_shared_file(self):
+        agents = facts_lines(ROOT / "AGENTS.md")
+        self.assertEqual(len(agents), 1, "AGENTS.md must hold exactly one Facts rule line")
+        rule = agents[0]
+        checked = 0
+        for r in recipe_dirs():
+            shared = r / "steps" / "_shared.md"
+            if not shared.is_file() or r.name in NO_TEXT_WRITER_RECIPES:
+                continue
+            with self.subTest(recipe=r.name):
+                text = shared.read_text(encoding="utf-8")
+                self.assertEqual(facts_lines(shared), [rule], "Facts rule line differs from AGENTS.md or is missing")
+                self.assertIn(rule + "\n", text)
+            checked += 1
+        self.assertGreater(checked, 0, "no recipe _shared.md was checked")
+
     def test_each_block_has_readme_skill_and_a_test(self):
         for b in block_dirs():
             with self.subTest(block=b.name):
