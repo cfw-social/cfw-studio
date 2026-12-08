@@ -19,3 +19,5 @@ List the inputs from `recipe.yaml` (the union of the blocks' required inputs, an
 ## Checks
 
 Name what a successful recipe run looks like.
+
+Facts rule: a recipe that writes any text (scripts, voice-over, captions, on-screen cards, headlines, quotes, calls to action, post captions) keeps the Facts rule from `AGENTS.md` word for word in `steps/_shared.md`, and each writing step opens with "Apply the Facts rule in `steps/_shared.md` to every line written here."

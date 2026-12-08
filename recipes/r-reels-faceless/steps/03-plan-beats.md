@@ -36,6 +36,8 @@ With no b-roll, leave the file out and omit `--broll`.
 
 ## Author and validate the scene plan
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Every headline, card line, chip, stat and the CTA (`lines`, `stat`/`unit`, `items`, `sub`) restates what the script says; no stat card without a stated number; leave out anything not in the script, the brief, the brand's confirmed notes or a source page the brief names.
+
 Author `work/scene_plan.json`, one scene per 4 to 6 second idea, splitting longer thoughts. Use
 `start_phrase` and `end_phrase` from verbatim transcript words (the validator matches across hyphens), or
 `start` and `end` in seconds. Each `graphic` scene has:

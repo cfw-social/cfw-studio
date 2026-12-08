@@ -23,6 +23,8 @@ python3 "$RECIPE_DIR/scripts/plan_beats.py" --duration "$DUR" --out saves/beat_l
 
 The duration is a number from the probe file. The script reads the copy files itself. If it exits 1 because there is no limelight word, write `needs_input.json` for `word` and stop. Do not invent a word.
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. The checklist items, word and end card come from the order's input files, never from you.
+
 The order, which the script will not change, is:
 
 1. `e-progress-list` (`progress_list`)

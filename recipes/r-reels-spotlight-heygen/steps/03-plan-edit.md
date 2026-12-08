@@ -67,6 +67,8 @@ ATTR. TITLE and QUOTE may wrap ONE key word in `<span class="accent">WORD</span>
 LABEL (a short card title such as `AI chat`), PROMPT (the typed text), TYPING_SPEED (0.5–1.5), BOTTOM_TAG, and
 optionally CARD_LABEL (the line above the card; default `The prompt`).
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. This covers every takeover `fill` (stat, keyword, list, quote, typing card): no number, quote, name or result that the speaker did not say and that is not in the brief, the brand's confirmed notes or a source page the brief names; leave the takeover out if its card needs a missing fact.
+
 ## How
 
 ```bash

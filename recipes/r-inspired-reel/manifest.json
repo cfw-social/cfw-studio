@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-inspired-reel",
-  "recipeVersion": "2026.12.1",
+  "recipeVersion": "2026.12.2",
   "label": "Inspired reel",
   "deliverable": {
     "kind": "video",

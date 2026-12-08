@@ -54,6 +54,8 @@ you), ask for it (below).
 
 ### 2. Plan each card
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Items, footers, stats, figures and quotes on a card come only from the topic, the brief, the brand's confirmed notes or a source page the brief names; leave out any other number, name, result, story or promise.
+
 One point per card. Pick the layout from the content, not the other way round: a process →
 `steps` (3–5 items), a number → `stat` (`items[0]` is the figure, `items[1]` the context), a
 claim worth quoting → `quote`, a contrast → `before_after` (`items` = `[before, after]`), a

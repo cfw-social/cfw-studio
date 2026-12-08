@@ -123,6 +123,8 @@ It also writes the layered report, `saves/breakdown_report.md`: 1 card (five lin
 
 ### 5. Write our script, then check it
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. The topic gives the subject; a fact may come from the topic only if the person typed it there.
+
 Write `work/script.txt` with your file-writing tool, from `saves/breakdown.json` and `saves/breakdown_report.md` (the overview, the layers and the **Word budget** section), the topic, the brand voice and the cta. Do not open `ref/words.json` for this.
 
 - One paragraph per beat, in the beat table's order, with a blank line between paragraphs. The number of paragraphs equals the number of beats.

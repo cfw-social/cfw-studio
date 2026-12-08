@@ -8,6 +8,8 @@ Write `saves/outline.json`:
 ```json
 {"topic":"request topic","num_slides":5,"slides":[{"n":1,"role":"cover","headline":"Short hook","angle":"Promise"},{"n":2,"role":"content","headline":"One point","angle":"Useful detail"}]}
 ```
+Apply the Facts rule in `steps/_shared.md` to every line written here. Headlines and angles use only facts from the topic, the brief, the brand's confirmed notes or a source page the brief names.
+
 The example is abbreviated; write exactly N entries numbered 1 through N.
 The first role is cover, last closing, and all middle roles content. Each
 headline has one to eight words. Each angle says what that card adds. Keep the

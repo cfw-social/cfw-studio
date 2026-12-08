@@ -22,6 +22,8 @@ provider's own voice settings). Use MP3 output for this version; another format 
 script text must be at most 10,000 characters (the script refuses more). A missing provider key is a
 failure, never a question about the voice.
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. An approved script is spoken as written and a research-path script is checked against the rule first; making the text clean for speech never adds a fact.
+
 ## Make the voice with voiceover.py
 
 This step contacts one host, `api.elevenlabs.io`, and only to make the voice. Write the TTS-clean text to

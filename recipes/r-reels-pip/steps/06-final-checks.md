@@ -122,6 +122,8 @@ and report which look and which earlier step to rerun; do not touch the picture 
 
 ### 3. Post captions
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Hook and value lines come from what the speaker said; drop any claim not in the transcript, the brief, the brand's confirmed notes or a source page the brief names.
+
 Write `saves/captions.json` yourself from the words, the brief's `intent` and the CTA copy: a hook
 line in the speaker's own words, one line of value, the call to action; 3 to 8 hashtags for
 Instagram and TikTok; for YouTube a title of at most 100 characters plus a description; for

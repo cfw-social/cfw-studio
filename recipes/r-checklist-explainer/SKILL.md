@@ -65,6 +65,7 @@ script + avatar id + voice id
 ## Rules
 
 - Step 0 is the only paid call. The key is the brand's, for that one command, never written to a file.
+- Apply the Facts rule in `steps/_shared.md` to every line written here. Every caption, card and script line holds no number, name, result, story or promise that is not in the footage, the brief, the brand's confirmed notes or a source page the brief names.
 - Never invent an avatar id, a voice id, a handle, or a line of copy.
 - The effect order is fixed in `scripts/beats.py`. A brand recipe may change copy and colours. It does not reorder these ten.
 - `limelight` is the effect name. `spotlight` still runs that effect as a deprecated alias. This template calls `limelight`. The recipes `r-reels-spotlight` and `r-reels-spotlight-heygen` are a different product and keep their names.

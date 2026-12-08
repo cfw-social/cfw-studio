@@ -34,6 +34,8 @@ python3 "$RS/verify_outputs.py" --out saves/verify.json --blocks-dir "$BLOCKS_DI
 
 It checks that every save exists and is not empty, that both schemas pass (the plan against the breakdown and the script), that the script still has the reference's shape (the word window is read from `prior/shape.json`, and a window above 15 percent is a FAIL), that the overlap receipt's limit is exactly 6, that the capture receipt is one this recipe wrote (a failed capture is printed as a warning, never a FAIL), that the overlap and clean-up receipts say PASS, and that nothing of the reference remains here. It builds the script's words again from `prior/script.md` and, when node is installed, runs `b-broll-sync`'s `validate-scene-plan.js` on `prior/scene_plan.json`. A refusal from the validator is a FAIL. Without node, it prints a note and writes `skipped` in `verify.json`: that check never passes in silence.
 
+Also check by hand: every number, name, result, story or promise in the script and in the plan's text can be pointed to in the brief, the brand's confirmed notes or a source page the brief names.
+
 The reference video the person supplied stays in `inputs/`. It is theirs: these steps never change, move or reuse it.
 
 Done when `verify_outputs.py` printed PASS. Report the plan to the person from `prior/plan.md`: the shoot list and the build list. Say that nothing was rendered. If node was missing, say the scene plan was not checked.

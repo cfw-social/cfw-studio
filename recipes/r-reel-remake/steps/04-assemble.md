@@ -69,6 +69,8 @@ fi
 
 ### 3. Look at the pictures, then write the looks
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Label and name text uses only words the narration says.
+
 Open each page picture (look at slices of the tall picture, as in step 2) and decide, for every page card, which part of the page the viewer should see. Write `work/looks.json` with your file-writing tool: one entry for each page-card visual, all optional:
 
 ```json
