@@ -1,6 +1,6 @@
 # Set up a machine for CFW Studio
 
-This page is for a bot that has been told to get ready. It lists every tool the templates in this repo need, then three test pieces that prove the machine works. Everything here was run on macOS only. Windows and Linux were not run. Nothing in this repo installs a tool for you.
+This page is for a bot that has been told to get ready. It lists every tool the templates in this repo need, then three test pieces that prove the machine works. Everything here was run on macOS only. Windows and Linux were not run. Nothing in this repo installs a tool for you. The Windows commands below were written from each tool's own docs, not run.
 
 ```text
 install tools --> read the templates --> make 3 test pieces --> say "ready" (or say what failed)
@@ -24,7 +24,7 @@ Run each check from the repository root unless it says "in the work folder". "Ru
 | Node.js and npm | `b-hyperframes`, `b-broll-sync`, tests of `b-reel-premium` and `b-typing-ui`, `r-carousel`, `r-gfx-image`, every `r-reels-*` and `r-inspired-reel` | `node --version` and `npm --version` | Node 22 or newer; run with 25.9.0 |
 | HyperFrames (npm `hyperframes`), GSAP (npm `gsap`) and a pinned headless Chrome | `b-hyperframes`, and through it every reel recipe and `b-reel-premium` | in the work folder: `ls hyperframes-runtime/.hf-trust.json` | `hyperframes` 0.7.5, `gsap` 3.14.2, Chrome headless shell 131.0.6778.85 |
 | Playwright (npm) and its Chromium headless shell | `r-carousel`, `r-gfx-image` | in the work folder: `npm ls playwright` | exactly 1.64.1; Chromium revision 1248 |
-| Fonts Oswald, Inter, JetBrains Mono | the card and caption pages of the reel recipes and `b-typing-ui` | `fc-list : family` and look for the three names (macOS: Font Book) | none stated |
+| Fonts Oswald, Inter, JetBrains Mono | the card and caption pages of the reel recipes and `b-typing-ui` | `fc-list : family` and look for the three names (macOS: Font Book; Windows: `Get-ChildItem C:\Windows\Fonts, $env:LOCALAPPDATA\Microsoft\Windows\Fonts -Name`) | none stated |
 
 `b-hyperframes` is the only place that installs the pinned renderer. It installs HyperFrames, fetches GSAP and downloads the headless Chrome (about 88 MB) into the work folder. Its install command, from its README, is `python3 blocks/b-hyperframes/scripts/hf_install.py` (once per work folder). It needs Node, npm and FFmpeg first. `r-carousel` installs the Playwright package into the work folder with `npm install --save-exact playwright@1.64.1`. Its browser, from `npx playwright install chromium-headless-shell`, goes into Playwright's own cache folder in the user's home, not the work folder.
 
@@ -43,9 +43,9 @@ If the fonts are missing, the templates fall back to a generic family and the le
 | Package | What needs it | Check it is there | Version stated |
 |---|---|---|---|
 | `numpy`, `pillow`, `opencv-contrib-python-headless`, `mediapipe`, `onnxruntime` (Python) | the `fx` package in `effects/` (all `e-*` effects except `e-camera-motion`) | `python3 -c "import numpy, PIL, cv2, mediapipe, onnxruntime"`, run inside the virtual environment below | numpy 1.26+, pillow 10+, opencv 4.9+, mediapipe 0.10+, onnxruntime 1.17+ |
-| ImageMagick (`convert`) and bash | `r-ai-character`, `r-ai-image`, `r-gfx-image` (shell steps) | `convert -version` and `bash --version` | ImageMagick 7.1.2; bash 5.3.12 (r-gfx-image: 3.2.57) |
+| ImageMagick (`convert`; ImageMagick 7 also has `magick`) and bash | `r-ai-character`, `r-ai-image`, `r-gfx-image` (shell steps) | `convert -version` (the recipes call `convert`) and `bash --version` | ImageMagick 7.1.2; bash 5.3.12 (r-gfx-image: 3.2.57) |
 
-The effects packages need Python 3.10 to 3.14 today. On Python 3.15, `pip install -r effects/requirements.txt` failed in a real run: no `onnxruntime` build exists for it yet. Make the effects virtual environment with a 3.10 to 3.14 Python, switch it on, then install: `python3.14 -m venv effects/.venv`, `. effects/.venv/bin/activate`, `pip install -r effects/requirements.txt`. Run the import check and every `python -m fx` command in that switched-on environment, not in a fresh shell. The other scripts ran with 3.15. Every other script in `blocks/` and `recipes/` uses the standard library only.
+The effects packages need Python 3.10 to 3.14 today. On Python 3.15, `pip install -r effects/requirements.txt` failed in a real run: no `onnxruntime` build exists for it yet. Make the effects virtual environment with a 3.10 to 3.14 Python, switch it on, then install: `python3.14 -m venv effects/.venv`, `. effects/.venv/bin/activate`, `pip install -r effects/requirements.txt`. On Windows PowerShell: `py -3.14 -m venv effects\.venv`, then `effects\.venv\Scripts\Activate.ps1` (in cmd: `effects\.venv\Scripts\activate.bat`), then the same `pip` line. If PowerShell blocks the script, run `effects\.venv\Scripts\python -m pip install -r effects\requirements.txt` and use that `python` for every `-m fx` command. The image recipes call `convert` by name. On Windows, tick the legacy utilities option when you install ImageMagick 7, and check that `convert -version` names ImageMagick: Windows has its own `convert.exe`, a different tool. Run the import check and every `python -m fx` command in that switched-on environment, not in a fresh shell. The other scripts ran with 3.15. Every other script in `blocks/` and `recipes/` uses the standard library only.
 
 **Provider accounts (optional and paid)**
 
