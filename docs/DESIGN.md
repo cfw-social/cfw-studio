@@ -37,7 +37,7 @@ CFW also keeps **built-in recipes**: the ones CFW makes. A bot may start from on
 | This repo, eleven building blocks, the `effects/` library, thirteen recipe templates | Exists. A recipe refers to a block by the relative path `../../blocks/b-<name>/`. |
 | Issue form and pull request template | Exists (see `.github/`) |
 | Brand recipe library in CFW Social. A brand's own recipe name starts with `my-`. Limits: 20 recipes per brand, 10 open drafts per recipe. | Built and live |
-| Tools to list, check, upload, save, lock in and remove a recipe (`list_my_recipes`, `check_recipe_save`, `upload_recipe_files`, `save_recipe_draft`, `lock_in_recipe`, `remove_recipe`) | Built and live. They work only for a key made with the "Save its own recipes" permission. It is off unless the person ticks it. Without it the tools answer `recipe_saves_off`. |
+| Tools to list, check, upload, save, lock in and remove a recipe (`list_my_recipes`, `check_recipe_save`, `upload_recipe_files`, `save_recipe_draft`, `lock_in_recipe`, `remove_recipe`) | Built and live. Every new brand key can use them. An older key that cannot answers `recipe_saves_off`; the person makes a new key. |
 | A try: `place_render_order` takes `recipe` and `recipeVersion`, so a try needs a saved draft | Built and live |
 | "Your recipes" page for the person in CFW Social | Planned, not built |
 | CFW Studio page of the bot guide (`https://app.cfw.social/assets/bot-studio.md`) | Built and live |
