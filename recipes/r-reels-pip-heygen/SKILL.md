@@ -1,6 +1,6 @@
 ---
 name: r-reels-pip-heygen
-description: Generate a talking-head video from a script with the brand's own avatar and voice (HeyGen, through b-heygen), then turn it into a 9:16 reel where the speaker sits as a rounded, ringed card at the bottom centre over a full-frame background that follows the words (b-roll where a clip fits, text cards elsewhere). The avatar's voice is the single audio bed, never cut and never replaced. The same as r-reels-pip after its first step. A recipe template: a bot reads it and builds its own recipe from it.
+description: "Generate a talking-head video from a script with the brand's own avatar and voice (HeyGen, through b-heygen), then turn it into a 9:16 reel where the speaker sits as a rounded, ringed card at the bottom centre over a full-frame background that follows the words (b-roll where a clip fits, text cards elsewhere). The avatar's voice is the single audio bed, never cut and never replaced. The same as r-reels-pip after its first step. A recipe template: a bot reads it and builds its own recipe from it."
 when-to-use: Use when there is no recording of the speaker but there is a script, and the brand has its own avatar and voice at the provider (of a person who agreed). Use r-reels-pip when the person has their own recording.
 kind: pipeline
 produces:

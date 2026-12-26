@@ -1,4 +1,6 @@
-# Proposed template. This schema is not finalized, and CI does not validate it yet.
+# The later format. It is a proposal: nothing reads this file yet, and CI does not validate it.
+# Today's format is manifest.json, SKILL.md and steps/ in this folder. Start from those.
+# This file does not describe that small recipe. It goes with blocks/_template/block.yaml.
 id: r-your-recipe
 label: Short marketplace name
 summary: One sentence on what this recipe produces.

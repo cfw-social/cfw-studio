@@ -8,7 +8,7 @@ The names "templates", "recipe library" and "built-in recipes" are proposed and 
 
 CFW Studio is a public place to learn from. What is in it are **templates**: recipes, blocks and effects. A template teaches. It never runs for a brand.
 
-Each brand's own bot reads a template here, builds its own recipe, tries it, and saves it in that brand's **recipe library** inside CFW Social. That saved recipe is what runs. The bot edits it alone. When the user likes a version, the bot locks it in and the other drafts go. Each post is tagged with the brand recipe and the template it came from.
+Each brand's own bot reads a template here, builds its own recipe, saves it as a draft in that brand's **recipe library** inside CFW Social, and tries it. That saved recipe is what runs. The bot edits it alone. When the user likes a version, the bot locks it in. The other versions go, even an earlier locked one, unless an automation or an open order uses one. Planned: each post is tagged with the brand recipe and the template it came from.
 
 ```text
    CFW STUDIO (GitHub, public)                CFW (one per brand)
@@ -37,12 +37,12 @@ CFW also keeps **built-in recipes**: the ones CFW makes. A bot may start from on
 | This repo, eleven building blocks, the `effects/` library, thirteen recipe templates | Exists. A recipe refers to a block by the relative path `../../blocks/b-<name>/`. |
 | Issue form and pull request template | Exists (see `.github/`) |
 | Brand recipe library in CFW Social. A brand's own recipe name starts with `my-`. Limits: 20 recipes per brand, 10 open drafts per recipe. | Built and live |
-| Tools to list, check, upload, save, lock in and remove a recipe (`list_my_recipes`, `check_recipe_save`, `upload_recipe_files`, `save_recipe_draft`, `lock_in_recipe`, `remove_recipe`) | Built and live. Every new brand key can use them. An older key that cannot answers `recipe_saves_off`; the person makes a new key. |
+| Tools to list, check, upload, save, lock in and remove a recipe (`list_my_recipes`, `check_recipe_save`, `upload_recipe_files`, `save_recipe_draft`, `lock_in_recipe`, `remove_recipe`) | Built and live. Every new brand key with full access can use them. An older key that cannot save gets the answer `recipe_saves_off`; the person then makes a new key with full access. |
 | A try: `place_render_order` takes `recipe` and `recipeVersion`, so a try needs a saved draft | Built and live |
 | "Your recipes" page for the person in CFW Social | Planned, not built |
 | CFW Studio page of the bot guide (`https://app.cfw.social/assets/bot-studio.md`) | Built and live |
 | Tags on posts: brand recipe and template | Planned, not built |
-| `block.yaml` and `recipe.yaml` format | Later. The `_template` folders show it. Real recipes are copied in whole, in today's file format, first. |
+| `block.yaml` and `recipe.yaml` format | Later. The `_template` folders show it. `recipes/_template/` also holds a small recipe in today's format. Real recipes are copied in whole, in today's file format, first. |
 
 There is **no sync** from this repo into CFW. Merging here does not make anything live for any brand.
 
@@ -86,7 +86,7 @@ Brand facts stay out of templates. Voice, colors and names live in Brand DNA and
 
 ## File format
 
-Recipes ship **whole first, in today's file format**. The `block.yaml` and `recipe.yaml` format below comes later. The `_template` folders show the later format as a preview. Real recipes are copied in whole, in today's file format, first.
+Recipes ship **whole first, in today's file format**. The `block.yaml` and `recipe.yaml` format below comes later. The `_template` folders show the later format as a preview. `recipes/_template/` also holds a small recipe in today's format (`SKILL.md`, `manifest.json`, `steps/`), which is the one to start from. Real recipes are copied in whole, in today's file format, first.
 
 ## Building blocks (later format)
 

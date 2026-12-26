@@ -7,3 +7,5 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+# Left by tools/build_index.py when it is killed in the middle of a write.
+.INDEX.md.*.new
