@@ -1,0 +1,109 @@
+{
+  "manifestFormat": 1,
+  "recipe": "r-your-recipe",
+  "recipeVersion": "2026.12.1",
+  "label": "Your recipe name",
+  "deliverable": {
+    "kind": "image",
+    "aspect": "1:1",
+    "width": 1080,
+    "height": 1080
+  },
+  "needs": {
+    "os": [
+      "macos"
+    ],
+    "engines": [
+      "codex",
+      "claude-code"
+    ],
+    "tools": [
+      "python3",
+      "ffmpeg",
+      "ffprobe"
+    ],
+    "providers": []
+  },
+  "inputs": [
+    {
+      "id": "topic",
+      "label": "Topic",
+      "kinds": [
+        "text"
+      ],
+      "required": true,
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "neededAt": "start",
+      "prompt": "What should this piece say? One or two sentences."
+    }
+  ],
+  "steps": [
+    {
+      "id": "make",
+      "label": "Make the image",
+      "weight": 70,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "python3"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/01-make.md",
+      "saves": [
+        {
+          "id": "image",
+          "kind": "image",
+          "preview": true
+        }
+      ],
+      "checks": [
+        {
+          "id": "image_dims",
+          "label": "The image is exactly 1080 by 1080"
+        }
+      ],
+      "maxCheckRetries": 2,
+      "canAsk": [
+        "topic"
+      ]
+    },
+    {
+      "id": "check",
+      "label": "Check the image",
+      "weight": 30,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "python3",
+          "ffmpeg",
+          "ffprobe"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/02-check.md",
+      "saves": [
+        {
+          "id": "final",
+          "kind": "image",
+          "preview": true
+        },
+        {
+          "id": "qa_report",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "qa_pass",
+          "label": "The image passed b-qa-gate and every look was answered yes"
+        }
+      ],
+      "maxCheckRetries": 1
+    }
+  ]
+}

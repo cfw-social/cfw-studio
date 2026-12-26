@@ -81,12 +81,12 @@ These replace parts of the earlier decisions. Source: the Studio design plan, re
  template here --bot reads--> brand's bot builds --saves--> brand recipe library
                                                              draft, try, edit
                                                              user likes it: lock in,
-                                                             other drafts go
+                                                             other versions go
  post in Reviews --tag--> brand recipe + the template it came from
 ```
 
 - A template teaches. The brand's saved recipe is what runs.
-- The bot edits its own recipe alone. When the user likes a version, the bot locks it in and the other drafts go.
+- The bot edits its own recipe alone. When the user likes a version, the bot locks it in and the other drafts go. CFW Social was then built to go further: every other version goes, even an earlier locked one, unless an automation or an open order uses it.
 - The CFW tools for this are live in CFW Social. Post tags are planned, not built.
 
 **Why**

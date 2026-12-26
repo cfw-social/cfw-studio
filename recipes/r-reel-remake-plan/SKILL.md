@@ -15,7 +15,7 @@ requires: python3, ffmpeg, whisper-cpp, node (optional), chrome (optional, only 
 
 # Reel remake plan
 
-This is a template. A brand's bot reads it, adapts it into its own recipe and runs that (the CFW tools for saving a brand's own recipe are live, for a key made with the "Save its own recipes" permission).
+This is a template. A brand's bot reads it, adapts it into its own recipe and runs that (the CFW tools for saving a brand's own recipe are live, and every new brand key with full access can use them). CFW does not save a brand recipe that makes a document, as this one does: your own must make an image or a video.
 Read `steps/_shared.md` before any step. It holds the file layout and the rules that keep this a "shape, not content" recipe.
 
 The method has one idea: **take the shape, never the content.**

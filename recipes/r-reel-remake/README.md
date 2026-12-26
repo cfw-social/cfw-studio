@@ -6,7 +6,7 @@ From a reference reel to **our own finished reel**, on our own topic, in the sam
 
 A 9:16 reel (1080 by 1920, 30 fps, 10 to 125 s) with a presenter, page cards, number labels and keyword captions. The reference is used for its shape only: how many beats, how long each runs, how the cards sit on screen, how fast it cuts. Its footage, its audio and its words are never used. The recipe keeps numbers and fixed labels from it, writes a fresh script, and deletes everything made from the reference before it builds anything.
 
-This is a template to learn from and adapt. A brand's bot reads it, builds its own recipe, and saves that recipe in the brand's recipe library in CFW Social (the CFW tools for saving a recipe are live, for a key made with the "Save its own recipes" permission; see [../../docs/DESIGN.md](../../docs/DESIGN.md)). You can also read the steps and follow them by hand or with your own agent.
+This is a template to learn from and adapt. A brand's bot reads it, builds its own recipe, and saves that recipe in the brand's recipe library in CFW Social (the CFW tools for saving a recipe are live, and every new brand key with full access can use them; see [../../docs/DESIGN.md](../../docs/DESIGN.md)). You can also read the steps and follow them by hand or with your own agent.
 
 ```text
 reference reel --> breakdown (numbers + labels) --+
