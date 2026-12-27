@@ -130,7 +130,7 @@ def answer_problems(root, plan):
     """The plan's `presenter` against what the person answered. No file means that no answer was given."""
     if not os.path.exists(resolve(root, ANSWER)):
         return []
-    said = read_text(root, ANSWER, 10_000).lstrip("\ufeff").strip().lower()
+    said = read_text(root, ANSWER, 10_000).strip("\ufeff \t\r\n.!").lower()
     if said not in PRESENTER:
         print("note: %s is not a plain yes or no, so the plan was not compared with it" % ANSWER)
         return []

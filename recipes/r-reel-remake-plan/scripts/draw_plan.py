@@ -71,9 +71,8 @@ def writing(root, name):
     try:
         yield
     except OSError as e:
-        path = folder = resolve(root, name)
-        while not os.path.isdir(folder):
-            folder = os.path.dirname(folder)
+        path = resolve(root, name)
+        folder = next((f for f in (path, os.path.dirname(path)) if os.path.isdir(f)), root)
         if errno.errorcode.get(e.errno) in ("ENOSPC", "EDQUOT"):
             raise Stop("cannot write %s: the disk is full. Free some space, then draw the pages again" % name, 1)
         if e.errno == errno.EROFS or not os.access(folder, os.W_OK):
