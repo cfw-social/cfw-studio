@@ -506,13 +506,18 @@ class SaveTheWords(Case):
         self.draft()
         self.check()
         self.ask()
-        for no in ("no", "No.", "NO!", "nope", "Not yet", "no thanks", "No, thank you.", "stop", "Don't use it", "don\u2019t", "do not use this"):
+        for no in ("no", "No.", "NO!", "nope", "Not yet", "No, thank you.", "stop", "Don't use it", "don\u2019t", "no\u2026", "\u201cno\u201d", "(no)", "no no",
+                   "No - thanks", "no, don't use it", "No, I don't like it", "Nein", "n\u00e3o", "\u0b87\u0bb2\u0bcd\u0bb2\u0bc8", "\u0b87\u0bb2\u0bcd\u0bb2\u0bc8, \u0bb5\u0bc7\u0ba3\u0bcd\u0b9f\u0bbe\u0bae\u0bcd",
+                   "\u0644\u0627", "\u0928\u0939\u0940\u0902", "\u4e0d\u8981", "\u043d\u0435\u0442"):
             with self.subTest(ascii(no)):
                 self.put("inputs/script/script.md", no)
-                self.assertIn("says no: ask what to change", self.written("--yes", "inputs/script", code=1))
+                self.assertIn("starts with a no: ask what to change", self.written("--yes", "inputs/script", code=1))
         self.assertNotIn("saves/script_note.json", self.files())
-        self.put("inputs/script/script.md", "No changes, use it")
-        self.written("--yes", "inputs/script")
+        for yes in ("No changes, use it", "Nothing to change, go", "Note taken, yes", "Nice, use it"):
+            with self.subTest(yes):
+                self.ask()
+                self.put("inputs/script/script.md", yes)
+                self.written("--yes", "inputs/script")
 
     def test_a_yes_in_any_script_and_a_lone_thumbs_up_or_tick_count(self):
         self.draft()

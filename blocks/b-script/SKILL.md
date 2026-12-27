@@ -62,7 +62,7 @@ Read the answer when it comes:
 | Yes, in any words | `save --as written --yes inputs/script`. It takes a yes only to the script that was in the question, and only when the answer is newer than the question |
 | Their own script | `save --as person --text inputs/script`. Used word for word |
 | Their own script, too short for this reel | Keep their words and add lines around them. Then `check` with `--person-text inputs/script`, and ask again |
-| A plain no | Ask what to change, or for their own script. `save` refuses it |
+| A no, in any words | Ask what to change, or for their own script. `save` stops only an answer that starts with a plain no, so read it yourself |
 | What to change, or a yes with a change | Change the draft, `check`, and ask again |
 | Yes, but the draft is gone | Write it again, `check`, and ask again. Never use words the person has not seen |
 

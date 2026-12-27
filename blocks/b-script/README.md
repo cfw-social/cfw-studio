@@ -67,6 +67,7 @@ A typed input is one `.md` or `.txt` file, or a `.json` file with `text`. Two te
 | A number in digits that is not in the brief, the person's words or a listed fact | A number written as a word, or stuck to letters that are not a currency (`MP3`). A size word it does not know (`5 juta`). The same number used for something else (5 shops, 5 years). A made-up name, a false claim |
 | A fact said to come from the brief or the person, with a number they never gave | Whether a page really says it, or whether the brand's notes do. The bot opens the page, or the notes, and reads the line. `--go-ahead` cannot find it either |
 | A page the brief does not name. Its fact then needs the person's yes | |
+| An answer with no letter or digit, or one that starts with a plain no in a common language | A no said another way, or a wish for a change. The bot reads every answer first |
 
 Digits in a web address, a handle, a tag or a long mixed code do not count as facts. A number is read whole: `12,000`, `12.000`, `12 000`, `12k` and `12 thousand` are one number, `2,50,000` is 2.5 lakh, `1,5` is 1.5 and `5½` is 5.5. `RM50`, `Rs500` and `@50` hold a number too. A date such as `24.12.2026` in a source also gives its day, month and year. A bare number in `brief.json` counts.
 
