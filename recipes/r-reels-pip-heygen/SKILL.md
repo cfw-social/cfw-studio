@@ -14,7 +14,7 @@ blocks: [b-heygen, b-audio, b-broll-sync, b-typing-ui, b-reel-premium, b-hyperfr
 # r-reels-pip-heygen: bottom picture-in-picture reel from a generated avatar video
 
 A template. Read `README.md` first for what it needs, what it downloads and what is not proven.
-This file tells a bot how the six steps fit together; each file in `steps/` holds the commands and
+This file tells a bot how the seven steps fit together; each file in `steps/` holds the commands and
 is the only place they are written.
 
 ## What it makes
@@ -94,6 +94,6 @@ script ─► 0 avatar video ─► 1 voice bed ─► 2 words ─► 3 beat lis
 
 ## Inputs and options
 
-Inputs: `script`, `avatar_id`, `voice_id` (required), `broll` (optional), `cta` (optional text), `outro` (optional
-clip). Options live in `brief.json.options`; `scripts/options.py` checks them and `steps/_shared.md`
-lists the defaults.
+Inputs: `script` (required), `avatar_id` and `voice_id` (text; each falls back to the brand's own setting in the
+brief), `broll` (optional), `cta` (optional text), `outro` (optional clip). Options live in
+`brief.json.options`; `scripts/options.py` checks them and `steps/_shared.md` lists the defaults.

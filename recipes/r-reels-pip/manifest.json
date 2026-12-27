@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-pip",
-  "recipeVersion": "2026.12.2",
+  "recipeVersion": "2026.12.3",
   "label": "Picture-in-picture reel",
   "deliverable": {
     "kind": "video",
@@ -117,7 +117,8 @@
       "uses": {
         "tools": [
           "ffmpeg",
-          "python3"
+          "ffprobe",
+          "python3>=3.10"
         ]
       },
       "when": "always",
@@ -156,7 +157,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
-          "python3",
+          "python3>=3.10",
           "whisper-cli"
         ]
       },
@@ -185,8 +186,9 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "node>=22",
-          "python3"
+          "python3>=3.10"
         ]
       },
       "when": "always",
@@ -217,9 +219,10 @@
       "uses": {
         "tools": [
           "ffmpeg",
-          "python3",
+          "ffprobe",
           "node>=22",
-          "npm"
+          "npm",
+          "python3>=3.10"
         ]
       },
       "when": "always",
@@ -251,9 +254,10 @@
       "uses": {
         "tools": [
           "ffmpeg",
-          "python3",
+          "ffprobe",
           "node>=22",
-          "npm"
+          "npm",
+          "python3>=3.10"
         ]
       },
       "when": "always",
@@ -285,7 +289,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
-          "python3"
+          "python3>=3.10"
         ]
       },
       "when": "always",

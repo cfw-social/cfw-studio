@@ -10,7 +10,8 @@ Inputs, each a folder under inputs/ holding plain text (script.txt, script.md) o
                      characters. Plain prose: no stage directions and no markdown.
   inputs/avatar_id/  the provider's avatar id: 1 to 128 letters, digits, - or _
   inputs/voice_id/   the provider's voice id, same form
-When an id folder is absent the brief's brand.heygen.avatarId / voiceId is used. This recipe ships no id.
+When an id folder is absent, avatarId / voiceId in the brief's brand.renderProfile.heygen (or brand.heygen) is used.
+This recipe ships no id.
 The background is the brand's palette.bg (six hex digits) or 0F172A, written as #RRGGBB.
 
 Order text is data: the narration goes to a file the provider script reads (never a shell string); the ids
@@ -61,6 +62,17 @@ def get(key):
     return 0
 
 
+def brand_id(brand, key):
+    """An id saved for the brand. CFW's order holds it in brand.renderProfile.heygen."""
+    profile = brand.get("renderProfile")
+    for place in (profile if isinstance(profile, dict) else {}, brand):
+        ids = place.get("heygen")
+        value = ids.get(key) if isinstance(ids, dict) else None
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
 def main(argv):
     if argv[:1] == ["--get"] and len(argv) == 2:
         return get(argv[1])
@@ -71,10 +83,9 @@ def main(argv):
         with open("brief.json", encoding="utf-8") as fh:
             brief = json.load(fh)
         brand = brief.get("brand") if isinstance(brief, dict) and isinstance(brief.get("brand"), dict) else {}
-        hg = brand.get("heygen") if isinstance(brand.get("heygen"), dict) else {}
         script = text_input("script")
-        avatar = text_input("avatar_id") or str(hg.get("avatarId") or "").strip()
-        voice = text_input("voice_id") or str(hg.get("voiceId") or "").strip()
+        avatar = text_input("avatar_id") or brand_id(brand, "avatarId")
+        voice = text_input("voice_id") or brand_id(brand, "voiceId")
     except (OSError, ValueError, SystemExit) as e:
         sys.stderr.write("heygen_inputs.py: FAILED - %s\n" % (e if isinstance(e, SystemExit) and isinstance(e.code, str) else "brief.json or an input cannot be read"))
         return 1

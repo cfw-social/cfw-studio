@@ -1,17 +1,24 @@
 #!/bin/bash
 # Makes the three synthetic inputs of this sample: no real person, no real voice, no real brand.
-# Run it from the repository root on a Mac (it uses the built-in `say` voice and ffmpeg).
+# Run it on a Mac (it uses the built-in `say` voice and ffmpeg): make-inputs.sh WORKDIR [SCRIPT_FILE CLIP_FILE]
+# This sample's own command, from the top of the CFW Studio repository:
 #
-#   bash recipes/r-reel-remake/examples/sample-run/make-inputs.sh WORKDIR [SCRIPT_FILE]
+#   bash recipes/r-reel-remake/examples/sample-run/make-inputs.sh WORKDIR \
+#     recipes/r-reel-remake/examples/sample-run/script.md effects/examples/assets/synthetic_mannequin.mp4
 #
+# The clip is in that repository, not in this recipe folder. A saved copy of the recipe does not hold it.
 # WORKDIR gets reference.mp4 (the reference reel), presenter_clip.mp4 (made only when you give the
-# script file, because the clip says the script) and pages/ (the three made-up pages to serve with
-# `python3 -m http.server 8765 --bind 127.0.0.1 --directory WORKDIR/pages`).
+# script file and the clip: a voice reads the script over the clip) and pages/ (the three made-up pages
+# to serve with `python3 -m http.server 8765 --bind 127.0.0.1 --directory WORKDIR/pages`).
 set -eu
 OUT="${1:?give a work folder}"
 SCRIPT_FILE="${2:-}"
+CLIP_FILE="${3:-}"
+if [ -n "$SCRIPT_FILE" ] && [ ! -f "$CLIP_FILE" ]; then
+  echo "Give the clip file after the script file. It was not given, or there is no file with that name." >&2
+  exit 2
+fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
-MANNEQUIN="$(cd "$HERE/../../../.." && pwd)/effects/examples/assets/synthetic_mannequin.mp4"
 mkdir -p "$OUT/pages"
 cp "$HERE"/pages/*.html "$OUT/pages/"
 T="$(mktemp -d)"
@@ -36,10 +43,10 @@ ffmpeg -nostdin -v error -y -f concat -safe 0 -i "$T/list.txt" -c copy "$T/video
 ffmpeg -nostdin -v error -y -i "$T/video.mp4" -i "$T/ref.aiff" -filter_complex "[1:a]apad,aresample=48000[a]" \
   -map 0:v -map "[a]" -t 21 -c:v copy -c:a aac -b:a 128k -ac 2 "$OUT/reference.mp4"
 
-# the presenter clip: a say voice reads OUR script over the synthetic mannequin clip of CFW Studio, looped
+# the presenter clip: a say voice reads OUR script over the clip you gave, looped
 if [ -n "$SCRIPT_FILE" ]; then
   say -v Samantha -r 200 -o "$T/clip.aiff" -f "$SCRIPT_FILE"
-  ffmpeg -nostdin -v error -y -stream_loop -1 -i "$MANNEQUIN" -i "$T/clip.aiff" -map 0:v -map 1:a -shortest \
+  ffmpeg -nostdin -v error -y -stream_loop -1 -i "$CLIP_FILE" -i "$T/clip.aiff" -map 0:v -map 1:a -shortest \
     -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k -ar 48000 -ac 2 "$OUT/presenter_clip.mp4"
 fi
 rm -rf "$T"

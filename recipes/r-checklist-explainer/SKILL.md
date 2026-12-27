@@ -78,14 +78,15 @@ A brand's `my-` recipe is the place for facts. This template leaves them blank.
 | Parameter | Where it comes from | If it is absent |
 |---|---|---|
 | Narration | `inputs/script/` | The avatar step asks and stops |
-| Avatar id | `inputs/avatar_id/` or `brief.json.brand.heygen.avatarId` | The avatar step asks and stops |
-| Voice id | `inputs/voice_id/` or `brief.json.brand.heygen.voiceId` | The avatar step asks and stops |
+| Avatar id | `inputs/avatar_id/`, else `avatarId` in `brief.json.brand.renderProfile.heygen` (or `brand.heygen`) | The avatar step asks and stops |
+| Voice id | `inputs/voice_id/`, else `voiceId` in the same place | The avatar step asks and stops |
 | Palette | `brief.json.brand.palette` as `{bg, fg, accent}` or `{primary, secondary, accent}` | Navy-amber |
 | End-card text | `inputs/end_card/` | The follow button keeps its own default label |
 | Call to action | `inputs/cta/` | No done-label is set. A CTA of 24 characters or fewer becomes the button's done label |
-| Checklist lines | `inputs/checklist/checklist.json` | Generic "Point one" … "Point four" |
-| Limelight word | `inputs/word/word.txt` | The first long word of the narration |
-| Comment, app card names | `inputs/comment/`, `inputs/app/app.json` | The effect defaults |
+| Checklist lines | `inputs/checklist/`, one item per line | Generic "Point one" … "Point four" |
+| Limelight word | `inputs/word/` | The first long word of the narration |
+| Comment | `inputs/comment/` | The effect default |
+| App card names | `inputs/app/`, the owner on the first line and the project name on the second | The effect defaults |
 | Person matte | `inputs/matte/` | `fx` segments the avatar, which needs the model weights |
 
 `glass_widgets` and `progress_list` take `ui_scale` from `work/options.json` when the brand sets it. The default is 1.0. Their colours stay palette roles.

@@ -21,16 +21,16 @@ A step calls a block as `"$BLOCKS_DIR/b-<name>/..."` and a script of this recipe
 | Where | What |
 |---|---|
 | `inputs/script/` | Narration, plain text or `script.json` with `{"text": "..."}`. |
-| `inputs/avatar_id/` | Provider avatar id as text. Absent: `brief.json.brand.heygen.avatarId`. |
-| `inputs/voice_id/` | Provider voice id as text. Absent: `brief.json.brand.heygen.voiceId`. |
+| `inputs/avatar_id/` | Provider avatar id as text. Absent: `avatarId` in `brief.json.brand.renderProfile.heygen` (or `brand.heygen`). |
+| `inputs/voice_id/` | Provider voice id as text. Absent: `voiceId` in the same place. |
 | `inputs/end_card/` | End-card button text. `end_card.txt` or `end_card.md`. |
-| `inputs/cta/` | Call to action. `cta.txt` or `cta.md`. |
-| `inputs/checklist/checklist.json` | Optional `{"items": ["...", ...]}` for the progress list. |
-| `inputs/word/word.txt` | Optional limelight word. Absent: the first long word of the narration. |
-| `inputs/comment/comment.txt` | Optional typed comment. |
-| `inputs/app/app.json` | Optional `{"owner", "name"}` for the app card. |
+| `inputs/cta/` | Call to action. `cta.txt` or `cta.md`, or `cta.json` with `{"text"}`, which the bot writes from the call to action saved for the brand. |
+| `inputs/checklist/` | Optional items for the progress list, one per line. `checklist.txt` or `checklist.md`, or `checklist.json` with `{"items": ["...", ...]}`. |
+| `inputs/word/` | Optional limelight word. `word.txt` or `word.md`. Absent: the first long word of the narration. |
+| `inputs/comment/` | Optional typed comment. `comment.txt` or `comment.md`. |
+| `inputs/app/` | Optional names for the app card: the owner on the first line, the project name on the second. `app.txt` or `app.md`, or `app.json` with `{"owner", "name"}`. |
 | `inputs/matte/` | Optional person matte video, white = subject, same timing as the avatar. |
-| `brief.json` | `brand.palette` when the brand overrides navy-amber. `brand.heygen` for ids when the input folders are absent. |
+| `brief.json` | `brand.palette` when the brand overrides navy-amber. `brand.renderProfile.heygen`, where CFW puts the brand's saved ids, or `brand.heygen`, when the input folders are absent. |
 | `prior/` | Saves from earlier steps. |
 | `saves/` | This step's saves. |
 | `work/` | Scratch. Do not write outside `work/`, `saves/` and the renderer folders a block makes. |

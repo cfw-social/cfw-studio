@@ -54,6 +54,17 @@ def get(key):
     return 0
 
 
+def brand_id(brand, key):
+    """An id saved for the brand. CFW's order holds it in brand.renderProfile.heygen."""
+    profile = brand.get("renderProfile")
+    for place in (profile if isinstance(profile, dict) else {}, brand):
+        ids = place.get("heygen")
+        value = ids.get(key) if isinstance(ids, dict) else None
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["--get"] and len(argv) == 2:
@@ -67,10 +78,9 @@ def main(argv=None):
             with open("brief.json", encoding="utf-8") as fh:
                 brief = json.load(fh)
         brand = brief.get("brand") if isinstance(brief, dict) and isinstance(brief.get("brand"), dict) else {}
-        hg = brand.get("heygen") if isinstance(brand.get("heygen"), dict) else {}
         script = text_input("script")
-        avatar = text_input("avatar_id") or str(hg.get("avatarId") or "").strip()
-        voice = text_input("voice_id") or str(hg.get("voiceId") or "").strip()
+        avatar = text_input("avatar_id") or brand_id(brand, "avatarId")
+        voice = text_input("voice_id") or brand_id(brand, "voiceId")
         colours = resolve(brief)
     except (OSError, ValueError) as exc:
         sys.stderr.write("heygen_inputs.py: FAILED - %s\n" % exc)

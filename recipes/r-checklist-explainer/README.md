@@ -30,7 +30,7 @@ HeyGen, with the brand's own key, avatar id and voice id, of a person who agreed
 | ffmpeg and ffprobe | Probe, voice extract |
 | Python 3.10 or newer | The recipe scripts and `fx` |
 | whisper.cpp | `b-audio`, model file named by the person |
-| Node 22 or newer | `b-hyperframes`, for the caption layer |
+| Node 22 or newer, with npm | `b-hyperframes`, for the caption layer |
 | The effects packages | `effects/requirements.txt`, for `python -m fx` |
 
 The palette defaults to navy-amber (`effects/presets/navy-amber.json`). A brand overrides it with `brief.json.brand.palette`. `scripts/palette_resolve.py` calls the shared converter in `effects/fx/palette.py`. Missing roles stay navy-amber.
@@ -66,7 +66,7 @@ Supply these on the brand's `my-` recipe. Do not bake them into a copy of this t
 - Palette, if navy-amber is not the brand's colours. Shapes: `{bg, fg, accent}` or `{primary, secondary, accent}`.
 - End-card text (`inputs/end_card`).
 - Call to action (`inputs/cta`).
-- Checklist lines, the limelight word, the comment, and the app-card owner and project name, when the effect defaults are not what the brand wants.
+- Checklist lines (one item per line, about 24 characters or fewer), the limelight word, the comment, and the app-card owner and project name (one line each), when the effect defaults are not what the brand wants.
 - A person matte, when the segmentation weights are not installed. `e-clone-wall` needs one either way: a file, or the matte `fx` builds.
 
 The HeyGen key is not a recipe file. It is handed to step 0 for that one command.
@@ -81,7 +81,7 @@ Only step 0 talks to the network: HeyGen (`api.heygen.com`) and the provider's f
 
 ## 8. What was run
 
-The tests in `test/test_recipe.py` were run offline: beat order, palette default and override, parameter wiring, and the absence of brand colours and ids. The HeyGen render, a full `fx` reel, and `b-qa-gate` on a finished file were not run.
+The tests in `test/test_recipe.py` were run offline on macOS: beat order, palette default and override, parameter wiring, typed text inputs, `manifest.json` against the step pages, and the absence of brand colours and ids. The commands of step 4 were run once on macOS on a two-second made-up clip with a made-up matte. The HeyGen render, a full `fx` reel, and `b-qa-gate` on a finished file were not run.
 
 ## 9. Limits
 
@@ -89,3 +89,5 @@ The tests in `test/test_recipe.py` were run offline: beat order, palette default
 - The ten effects stay in the order in `scripts/beats.py`.
 - No handle is invented. No end-card line is invented.
 - Not proven on a paid HeyGen account, and not proven as a full render on this machine.
+- `order-brand-v2` under `needs.features` in `manifest.json` is how CFW hands the brand to the recipe, as `brief.json.brand`.
+- `manifest.json` names `macos` under `needs.os`, because that is the only system the tests ran on. No run on Windows or Linux is recorded.

@@ -941,7 +941,9 @@ class Hygiene(unittest.TestCase):
 
     def test_manifest_matches_the_step_files_and_saves(self):
         m = json.loads(read(os.path.join(H.RECIPE, "manifest.json")))
-        self.assertEqual((m["recipe"], m["recipeVersion"], m["manifestFormat"]), ("r-reel-remake-plan", "2026.12.1", 1))
+        self.assertEqual((m["recipe"], m["recipeVersion"], m["manifestFormat"]), ("r-reel-remake-plan", "2026.12.2", 1))
+        d = m["deliverable"]                                          # a document, and the size of the reel it plans
+        self.assertEqual((d["kind"], d["aspect"], d["width"], d["height"]), ("document", "9:16", 1080, 1920))
         self.assertEqual([s["id"] for s in m["steps"]], ["breakdown_and_script", "plan_our_version", "final_checks"])
         for s in m["steps"]:
             self.assertTrue(os.path.isfile(os.path.join(H.RECIPE, s["instructions"])), s["instructions"])
@@ -957,6 +959,18 @@ class Hygiene(unittest.TestCase):
         self.assertNotIn("reference_reel", saves)
         self.assertEqual(m["providers"] if "providers" in m else m["needs"]["providers"], [])
         self.assertEqual(m["needs"]["os"], ["macos"])
+
+    def test_both_pages_say_once_near_the_top_that_cfw_cannot_save_this_recipe(self):
+        for name in ("README.md", "SKILL.md"):
+            page = read(os.path.join(H.RECIPE, name))
+            top = page.split("\n## ", 1)[0]
+            with self.subTest(page=name):
+                self.assertIn("This recipe is a guide to follow by hand or with your own agent. CFW cannot save it, because it makes a plan "
+                              "and not a post. A bot that wants a recipe to save starts from ", top)
+                self.assertIn("`r-reel-remake`", top)
+                self.assertEqual(page.count("cannot save"), 1)
+                self.assertNotRegex(page, r"(?i)recipe library|own recipe|brand recipe|tools for saving|does not save|an image or a video")
+        self.assertTrue(os.path.isfile(os.path.join(H.REPO, "recipes", "r-reel-remake", "SKILL.md")))   # where both pages send a bot
 
     def test_the_steps_follow_the_per_step_folder_contract(self):
         names = ("01-breakdown-and-script.md", "02-plan-our-version.md", "03-final-checks.md")

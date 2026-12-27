@@ -129,7 +129,7 @@ class NativeInstructions(unittest.TestCase):
 
     def test_source_version_and_truthful_requirements(self):
         manifest = json.loads((ROOT / "manifest.json").read_text())
-        self.assertEqual(manifest["recipeVersion"], "2026.12.2")
+        self.assertEqual(manifest["recipeVersion"], "2026.12.3")
         self.assertEqual(set(manifest["needs"]["os"]), {"windows", "macos", "linux"})
         self.assertIn("whisper-cpp", manifest["needs"]["tools"])
         self.assertEqual(manifest["recipe"], "r-reels-faceless")
@@ -139,6 +139,38 @@ class NativeInstructions(unittest.TestCase):
         for step in manifest["steps"]:
             if "instructions" in step:
                 self.assertTrue((ROOT / step["instructions"]).is_file())
+
+    def test_the_bot_runs_every_step_and_each_prior_file_is_saved_by_one(self):
+        # CFW refuses a brand's own recipe that has a step on the CFW server.
+        manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+        for step in manifest["steps"]:
+            self.assertEqual(step["runsOn"], "computer", step["id"])
+            self.assertIn("instructions", step, step["id"])
+        for item in manifest["inputs"]:
+            self.assertNotIn("alternatives", item, item["id"])
+        saved = {s["id"] for step in manifest["steps"] for s in step["saves"]}
+        for path in [ROOT / "SKILL.md", ROOT / "README.md", *(ROOT / "steps").glob("*.md"), *(ROOT / "scripts").glob("*.py")]:
+            for name in re.findall(r"prior/([a-z_]+)\.", path.read_text(encoding="utf-8")):
+                self.assertIn(name, saved, "%s reads a file that no step saves" % path.name)
+
+    def test_the_blocks_folder_is_found_here_and_in_a_packed_copy(self):
+        def blocks_dir(recipe):
+            page = (recipe / "steps/_shared.md").read_text(encoding="utf-8")
+            code = next(c for c in re.findall(r"```python\n(.*?)```", page, re.S) if "blocks_dir" in c)
+            names = {}
+            exec(re.sub(r"'<[^>]+>'", lambda _: repr(str(recipe)), code), names)
+            return names["blocks_dir"]
+
+        top = ROOT.parent.parent
+        self.assertEqual(blocks_dir(ROOT), top / "blocks")
+        with tempfile.TemporaryDirectory() as directory:
+            pack = Path(directory).resolve() / "pack"
+            result = subprocess.run([sys.executable, str(top / "tools/pack_recipe.py"), str(ROOT), "--name", "my-probe",
+                                     "--version", "1", "--commit", "a" * 40, "--out", str(pack)],
+                                    text=True, capture_output=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(blocks_dir(pack), pack / "blocks")
+            self.assertTrue((pack / "blocks").is_dir())
 
     def test_contract_module_has_no_executor_or_network(self):
         tree = ast.parse((ROOT / "scripts/contracts.py").read_text())

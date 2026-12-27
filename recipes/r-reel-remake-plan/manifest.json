@@ -1,11 +1,13 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reel-remake-plan",
-  "recipeVersion": "2026.12.1",
+  "recipeVersion": "2026.12.2",
   "label": "Reel remake plan",
   "deliverable": {
     "kind": "document",
     "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
     "durationSec": {
       "min": 10,
       "max": 120

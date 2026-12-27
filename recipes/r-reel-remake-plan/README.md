@@ -2,13 +2,13 @@
 
 Break a reference reel down shot by shot, then plan **our own** version of it.
 
+This recipe is a guide to follow by hand or with your own agent. CFW cannot save it, because it makes a plan and not a post. A bot that wants a recipe to save starts from [`r-reel-remake`](../r-reel-remake/), which goes on to make the finished reel.
+
 ## 1. What it makes
 
 A plan, not a video. For the reference reel it makes `breakdown.json`: one row per shot, with numbers (when, how long, how much it moves, how many words are spoken) and fixed labels (what is on screen, how it was made, what job the shot does), plus the beat table and the pattern that makes the reel work. For us it makes a fresh script (written in step 1, from the breakdown, so it can be checked against the transcript before the transcript is deleted), `remake_plan.json` (one planned visual for each reference shot type, in the reference's beats), a readable `plan.md` with a shoot list and a build list, and `scene_plan.json`, a scene plan in the format `b-broll-sync` reads. It renders nothing and makes no paid call.
 
 The method has one idea: **take the shape, never the content.** The reference's audio, transcript, frames and storyboard are used inside the steps, then deleted and checked gone. Nothing of the reference is kept except numbers and labels, and no run of six or more words in a row comes from the reference.
-
-This is a template to learn from and adapt. A brand's bot reads it, builds its own recipe, and saves that recipe in the brand's recipe library in CFW Social. The CFW tools for saving a recipe are live, and every new brand key with full access can use them (see [../../docs/DESIGN.md](../../docs/DESIGN.md)). You can also read the steps and follow them by hand or with your own agent. The manifest's deliverable kind is `document`, and CFW does not save a brand recipe that makes a document. A brand's own recipe must make an image or a video, so build these steps into one that does.
 
 ```text
 step 1: reference file --> shots + frames + words --> bot fills one row per shot --> breakdown.json (numbers + labels)
@@ -161,7 +161,7 @@ python3 tests/test_repo_rules.py
 
 These belong to CFW Social's order format. Outside CFW Social you can ignore them.
 
-- **`manifest.json`**: the order format listing inputs, steps, saves and checks. Its deliverable kind here is `document`; CFW Social's manifest reader takes any kind string, but CFW saves a brand's own recipe only when it makes an image or a video.
+- **`manifest.json`**: the order format listing inputs, steps, saves and checks. Its deliverable kind here is `document`, and the size and length it gives are those of the reel it plans.
 - **Save**: a file a step writes to `saves/` under an id (`breakdown`, `plan`).
 - **Check ids** such as `words_found`, `script_shape`, `no_shared_run`, `plan_valid`, `reference_deleted`: labels under which the order records a result. Each step file says what to check.
 - **`canAsk` and `needs_input.json`**: how a step asks for a missing input.
@@ -182,7 +182,6 @@ These belong to CFW Social's order format. Outside CFW Social you can ignore the
 - **The clean-up scan sees UTF-8 text only.** An unreadable file outside `inputs/` fails the scan instead of passing, but the scan compares words, so a reference sentence turned into a picture would not be found. A file with a valid media header is not read inside.
 - **A failed clean-up cannot be repaired in place.** The reference is deleted even when the scan finds a leak, so the scan cannot run again. The step must be run again in a fresh folder.
 - **Nothing is rendered.** The plan is a document. `scene_plan.json` follows `b-broll-sync`'s format with an extra `media_source` key; it names no clip, so it holds no `broll` scene yet. A later recipe has to turn the plan into footage.
-- **CFW does not save a brand recipe that makes a document.** The manifest names `document` as the kind. A brand's own recipe must make an image or a video. CFW Social's app has not shown a document yet either.
 - **Short graphic scenes are merged.** `b-broll-sync` refuses a graphic scene under 1 s, so `check_plan.py` merges such a visual into the scene before it. The plan keeps the visual; the scene plan does not.
 - **Latin script only, one language.** The word reader, the overlap check and the script check are built for English or another Latin-script language.
 - **Page capture is optional and was not run for real here.** The sample's plan names no page, so no Chrome ran. The capture step was tested with a stand-in block, and with the real block only for a refusal that happens before any network call. A capture needs Google Chrome or Chromium; without it the receipt says `failed` and the step still passes, with a warning. A capture is a copy of a public page: use it as media only as that page's own terms allow.

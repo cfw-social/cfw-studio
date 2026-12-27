@@ -276,6 +276,20 @@ class InputsTest(Tmp):
         write_json(os.path.join(self.wd, "brief.json"), {"brand": {"heygen": {"avatarId": "a-1", "voiceId": "v_2"}}})
         r = self.run_it()
         self.assertEqual(r.stdout.split(), ["a-1", "v_2", "inputs/script/script.txt"])
+        write_json(os.path.join(self.wd, "brief.json"), {"brand": {"renderProfile": {"heygen": {"avatarId": "a-3", "voiceId": "v_4"}}}})
+        self.assertEqual(self.run_it().stdout.split()[:2], ["a-3", "v_4"], "where CFW puts the ids saved for the brand")
+
+    def test_typed_answers_arrive_as_md_files(self):
+        self.reset()
+        for name in ("avatar_id", "voice_id"):
+            folder = os.path.join(self.wd, "inputs", name)
+            os.rename(os.path.join(folder, name + ".txt"), os.path.join(folder, name + ".md"))
+        r = self.run_it()
+        self.assertEqual(r.stdout.split()[:2], [AVATAR, VOICE], r.stderr)
+        write_text(os.path.join(self.wd, "inputs", "voice_id", "voice_id.txt"), "another-voice")
+        r = self.run_it()
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertIn("keep just one", r.stderr)
 
     def reset(self):
         for rel, body in (("script/script.txt", SCRIPT), ("avatar_id/avatar_id.txt", AVATAR), ("voice_id/voice_id.txt", VOICE)):

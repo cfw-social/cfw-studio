@@ -6,6 +6,7 @@
 
 One segment. Effects start and end on the beat times. The voice file is the audio bed.
 A matte, when passed, is the person (white = subject) for clone_wall, limelight and the neon words.
+The file holds whole paths: fx reads a relative path from the folder the recipe file is in.
 """
 import argparse
 import json
@@ -57,7 +58,9 @@ def main(argv=None):
     p.add_argument("--out", default="work/fx_recipe.json")
     args = p.parse_args(argv)
     try:
-        recipe = build(_load(args.beats), args.src, args.voice, _load(args.palette), args.matte)
+        recipe = build(_load(args.beats), os.path.abspath(args.src), os.path.abspath(args.voice),
+                       _load(args.palette), os.path.abspath(args.matte) if args.matte else "")
+        recipe["out"] = os.path.abspath(recipe["out"])
     except (OSError, ValueError) as exc:
         sys.stderr.write("build_fx_recipe.py: FAILED - %s\n" % exc)
         return 1

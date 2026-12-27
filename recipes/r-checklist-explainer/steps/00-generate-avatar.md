@@ -7,7 +7,7 @@ Make the talking-head video with `b-heygen`. The narration, avatar id and voice 
 ## You receive
 
 - `inputs/script/`: 50 to 150 words of plain prose.
-- `inputs/avatar_id/` and `inputs/voice_id/`, or `brief.json.brand.heygen.avatarId` and `voiceId`. This recipe ships no id. Never invent one.
+- `inputs/avatar_id/` and `inputs/voice_id/`. Absent: the ids saved for the brand, `avatarId` and `voiceId` in `brief.json.brand.renderProfile.heygen` (or `brand.heygen`). This recipe ships no id. Never invent one.
 - `brief.json`: optional `brand.palette`. The avatar background is that palette's background, otherwise navy-amber.
 
 ## You must produce

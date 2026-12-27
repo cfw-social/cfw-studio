@@ -12,7 +12,7 @@ A `my-` recipe must hold every file it runs. "Package your `my-` recipe" at http
 python3 tools/pack_recipe.py recipes/r-carousel --name my-carousel --version 1 --out ../my-carousel
 ```
 
-The `1` is only an example. CFW picks the version label, a whole number: `check_recipe_save` gives it to the bot. A bot packs its own copy, and adds `--from` and `--commit` to say where the copy came from. [`../AGENTS.md`](../AGENTS.md) has that command. The script copies the recipe, its blocks and its effects into one new folder. It changes the paths, checks the save rules it can see and prints each file's hash. It runs no recipe code and uses no network. It stops when it meets a path it does not know, and it tells you which checks only CFW makes.
+The `1` is only an example. CFW picks the version label, a whole number: `check_recipe_save` gives it to the bot. A bot packs its own copy, and adds `--from` and `--commit` to say where the copy came from. [`../AGENTS.md`](../AGENTS.md) has that command. The script copies the recipe, its blocks and its effects into one new folder. It changes the paths, checks the save rules it can see and prints each file's hash. It runs no recipe code and uses no network. It stops when it meets a path it does not know, and it tells you which checks only CFW makes. Every recipe below that makes a post packs this way as it is. `python3 tests/test_recipes_pack.py` checks that.
 
 Tags on posts and a "Your recipes" page are planned.
 
@@ -40,7 +40,7 @@ Each folder has its own README with what it makes, what it needs, its steps, its
 | [`r-reels-spotlight`](r-reels-spotlight/) | A vertical reel that keeps the speaker on screen, with takeovers and clips | `b-audio`, `b-broll-sync`, `b-typing-ui`, `b-reel-premium`, `b-hyperframes`, `b-qa-gate` |
 | [`r-reels-spotlight-heygen`](r-reels-spotlight-heygen/) | The same, with the speaker video made by HeyGen | the six above and `b-heygen` |
 | [`r-inspired-reel`](r-inspired-reel/) | An original reel shaped by the format of a reference reel | `b-audio`, `b-heygen`, `b-reel-premium`, `b-hyperframes`, `b-qa-gate` |
-| [`r-reel-remake-plan`](r-reel-remake-plan/) | A shot-by-shot breakdown of a reference reel, and a plan for our own version | `b-audio`, `b-reel-breakdown`, `b-page-capture` (optional), and `b-broll-sync` as the reader of its scene plan |
+| [`r-reel-remake-plan`](r-reel-remake-plan/) | A shot-by-shot breakdown of a reference reel, and a plan for our own version. A guide to follow: CFW cannot save it, because it makes a plan and not a post | `b-audio`, `b-reel-breakdown`, `b-page-capture` (optional), and `b-broll-sync` as the reader of its scene plan |
 | [`r-reel-remake`](r-reel-remake/) | A finished 9:16 reel of our own in the shape of a reference reel: breakdown, script, page pictures, narration, HyperFrames build, quality gate | `b-audio`, `b-reel-breakdown`, `b-page-capture`, `b-heygen`, `b-hyperframes`, `b-qa-gate` |
 | [`r-checklist-explainer`](r-checklist-explainer/) | A talking-avatar reel of ten effects, from a ticking list to a follow button | `b-heygen`, `b-audio`, `b-reel-premium`, `b-hyperframes`, `b-qa-gate` |
 

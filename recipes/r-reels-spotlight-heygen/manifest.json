@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-spotlight-heygen",
-  "recipeVersion": "2026.12.2",
+  "recipeVersion": "2026.12.3",
   "label": "Spotlight reel from a script (HeyGen avatar)",
   "deliverable": {
     "kind": "video",
@@ -58,12 +58,13 @@
       "kinds": [
         "text"
       ],
-      "required": true,
+      "required": false,
       "count": {
-        "min": 1,
+        "min": 0,
         "max": 1
       },
-      "neededAt": "start"
+      "neededAt": "start",
+      "default": "brand"
     },
     {
       "id": "voice_id",
@@ -71,12 +72,13 @@
       "kinds": [
         "text"
       ],
-      "required": true,
+      "required": false,
       "count": {
-        "min": 1,
+        "min": 0,
         "max": 1
       },
-      "neededAt": "start"
+      "neededAt": "start",
+      "default": "brand"
     },
     {
       "id": "broll",
@@ -124,6 +126,11 @@
           "ffmpeg",
           "ffprobe",
           "python3"
+        ],
+        "providers": [
+          [
+            "heygen"
+          ]
         ]
       },
       "when": "always",
@@ -171,7 +178,9 @@
       "runsOn": "computer",
       "uses": {
         "tools": [
-          "ffmpeg"
+          "ffmpeg",
+          "ffprobe",
+          "python3"
         ]
       },
       "when": "always",
@@ -256,6 +265,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "node>=22",
           "python3"
         ]
@@ -284,12 +294,13 @@
       "runsOn": "computer",
       "uses": {
         "tools": [
+          "chromium",
           "ffmpeg",
           "ffprobe",
           "node>=22",
           "npm",
           "npx",
-          "chromium"
+          "python3"
         ]
       },
       "when": "always",
@@ -316,12 +327,13 @@
       "runsOn": "computer",
       "uses": {
         "tools": [
+          "chromium",
           "ffmpeg",
           "ffprobe",
           "node>=22",
           "npm",
           "npx",
-          "chromium"
+          "python3"
         ]
       },
       "when": "always",

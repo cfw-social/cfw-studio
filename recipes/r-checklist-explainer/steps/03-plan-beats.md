@@ -6,7 +6,7 @@ Split the avatar's duration across the ten effects, in the fixed order. Copy is 
 
 - `prior/duration.json` with `{"duration": N}`.
 - `prior` does not include the narration. Copy `work/narration.txt` forward if you are in a fresh workdir, or leave the file from step 0 when the folder is shared.
-- Optional: `inputs/checklist/checklist.json`, `inputs/word/word.txt`, `inputs/end_card/end_card.txt`, `inputs/cta/cta.txt`, `inputs/comment/comment.txt`, `inputs/app/app.json`.
+- Optional text, as `inputs/<id>/<id>.txt` or `.md`: `checklist` (one item per line), `word`, `end_card`, `cta`, `comment` and `app` (the owner on the first line, the project name on the second). `checklist.json`, `cta.json` and `app.json` work too, in the shapes `steps/_shared.md` gives.
 
 ## You must produce
 

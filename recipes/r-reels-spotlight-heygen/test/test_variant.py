@@ -63,17 +63,19 @@ class NoDriftTest(unittest.TestCase):
 
 
 class SpecTest(unittest.TestCase):
-    def test_acceptance_is_the_base_spec_plus_the_avatar_step_minus_the_research_step(self):
+    def test_acceptance_is_the_base_spec_plus_the_avatar_and_script_steps(self):
         here, base = load_json(os.path.join(RECIPE_DIR, "acceptance.json")), load_json(os.path.join(BASE, "acceptance.json"))
         self.assertEqual(here["checks"], base["checks"])
-        self.assertEqual(set(here["steps"]) - set(base["steps"]), {"generate_avatar"})
-        self.assertEqual(set(base["steps"]) - set(here["steps"]), {"research"})
-        for k in set(here["steps"]) & set(base["steps"]):
-            a, b = dict(here["steps"][k]), dict(base["steps"][k])
-            if k == "script":    # here the script is an input of the order, not a server step's save
-                self.assertEqual(a.pop("artifact"), "inputs/script/script.txt")
-                b.pop("artifact")
-            self.assertEqual(a, b, k)
+        self.assertEqual(set(here["steps"]) - set(base["steps"]), {"generate_avatar", "script"})
+        self.assertEqual(set(base["steps"]) - set(here["steps"]), set())
+        for k in base["steps"]:
+            self.assertEqual(here["steps"][k], base["steps"][k], k)
+        # the script is an input of the order here, so only this recipe checks it
+        script = here["steps"]["script"]
+        self.assertEqual(script["artifact"], "inputs/script/script.txt")
+        self.assertEqual([{k: v for k, v in c.items() if k != "desc"} for c in script["checks"]],
+                         [{"id": "script_timed_20_60s", "kind": "mechanical", "type": "spoken_duration_window",
+                           "min_s": 20, "max_s": 60, "wpm": 150}])
 
     def test_every_manifest_check_has_an_acceptance_entry_and_the_ids_are_not_shipped(self):
         manifest = load_json(os.path.join(RECIPE_DIR, "manifest.json"))
@@ -85,6 +87,8 @@ class SpecTest(unittest.TestCase):
         self.assertEqual(manifest["steps"][0]["id"], "generate_avatar")
         self.assertEqual(manifest["steps"][0]["maxCheckRetries"], 0, "a retry here would be a second paid render")
         self.assertEqual(manifest["needs"]["providers"], ["heygen"])
+        self.assertEqual({s["id"]: s["uses"]["providers"] for s in manifest["steps"] if s["uses"].get("providers")},
+                         {"generate_avatar": [["heygen"]]}, "step 00 is the one step that needs HeyGen")
         self.assertEqual([i["id"] for i in manifest["inputs"]], ["script", "avatar_id", "voice_id", "broll", "cta"])
         self.assertEqual([x["id"] for x in manifest["steps"][0]["saves"]], ["talking_head", "avatar_render"])
 

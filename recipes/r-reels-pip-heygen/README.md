@@ -169,15 +169,15 @@ real footage, no render.
   that a render of the wrong length or without audio fails (it is never an ask), saves no `talking_head`, keeps the
   render record so a rerun resumes without a second charge, and that the key appears in no output and
   no file and is not sent to the file host.
-- `test_shared_files.py` fails if any script, page template or script test shared with `../r-reels-pip`
+- `test_shared_files.py` fails if any script, page template or script test shared with `r-reels-pip`
   differs from the base recipe's copy, so the two cannot drift apart silently.
 - `test_card_and_cta.py` and `test_scripts.py` are the base recipe's tests, unchanged. `test_recipe_files.py`
   is adapted (names, `b-heygen`) and also runs the real `blocks/b-qa-gate/check.py` on a generated reel with
   this recipe's `acceptance.json`, proving that no check kind is "not supported", and runs step 6's gate and
   finalize commands to show that a "no", a missing answer or a failed gate stops the step with nothing in `saves/`.
 
-Results when written: 9 tests in `test_generate_step.py`, 3 in `test_shared_files.py`, 33 in
-`test_card_and_cta.py`, 46 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (113 in all, none
+Results when written: 10 tests in `test_generate_step.py`, 3 in `test_shared_files.py`, 33 in
+`test_card_and_cta.py`, 47 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (115 in all, none
 skipped), and 46 of 46 static checks of `verify-skill.sh` passed.
 
 ## 8. Sample
@@ -227,7 +227,7 @@ You can ignore these outside CFW Social.
 - The manifest's `needs.os` value says where the steps are expected to work; it is not a record of testing.
   This edition was run on macOS only, and this variant has not been run start to finish.
 - Steps 1 to 6 are the base recipe's. They were run once end to end on macOS (Apple silicon) with stand-in
-  media and real speech-to-text (see `../r-reels-pip/`); they were not run on a generated avatar video. Not
+  media and real speech-to-text (see `r-reels-pip`); they were not run on a generated avatar video. Not
   exercised there: a real face and recorded speech, `--hint-file`, the outro, ring `0`, captions off, sound
   effects off, a planned `cta` beat, a brand font file, native Windows and Linux. No bot app is recorded as
   having run either recipe.

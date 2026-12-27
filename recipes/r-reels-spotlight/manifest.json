@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-spotlight",
-  "recipeVersion": "2026.12.2",
+  "recipeVersion": "2026.12.3",
   "label": "Spotlight reel",
   "deliverable": {
     "kind": "video",
@@ -25,10 +25,7 @@
       "required": true,
       "count": { "min": 1, "max": 1 },
       "constraints": { "durationSec": { "min": 20, "max": 60 }, "orientation": "any" },
-      "neededAt": "start",
-      "alternatives": [
-        { "id": "research_script", "label": "Research and write my script first", "runsSteps": ["research", "script"] }
-      ]
+      "neededAt": "start"
     },
     {
       "id": "broll",
@@ -51,39 +48,11 @@
   ],
   "steps": [
     {
-      "id": "research",
-      "label": "Research the topic",
-      "weight": 0,
-      "runsOn": "server",
-      "when": { "alternative": "research_script" },
-      "saves": [
-        { "id": "research_notes", "kind": "text", "preview": false },
-        { "id": "sources", "kind": "json", "preview": false }
-      ],
-      "checks": [
-        { "id": "sources_present", "label": "Sources present" }
-      ]
-    },
-    {
-      "id": "script",
-      "label": "Write the script",
-      "weight": 0,
-      "runsOn": "server",
-      "when": { "alternative": "research_script" },
-      "saves": [
-        { "id": "approved_script", "kind": "text", "preview": true }
-      ],
-      "checks": [
-        { "id": "script_timed_20_60s", "label": "Script is timed to 20–60 s" }
-      ],
-      "canAsk": ["talking_head"]
-    },
-    {
       "id": "prepare_footage",
       "label": "Prepare footage",
       "weight": 10,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg"] },
+      "uses": { "tools": ["ffmpeg", "ffprobe", "python3"] },
       "when": "always",
       "instructions": "steps/01-prepare-footage.md",
       "saves": [
@@ -93,8 +62,7 @@
         { "id": "bed_dims", "label": "Frame is 1080×1920" },
         { "id": "bed_not_black", "label": "Video is not black" }
       ],
-      "maxCheckRetries": 2,
-      "canAsk": ["talking_head"]
+      "maxCheckRetries": 2
     },
     {
       "id": "transcribe",
@@ -131,7 +99,7 @@
       "label": "Plan b-roll",
       "weight": 5,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "node>=22", "python3"] },
+      "uses": { "tools": ["ffmpeg", "ffprobe", "node>=22", "python3"] },
       "when": { "inputPresent": "broll" },
       "instructions": "steps/04-plan-broll.md",
       "saves": [
@@ -146,7 +114,7 @@
       "label": "Render scenes",
       "weight": 35,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "ffprobe", "node>=22", "npm", "npx", "chromium"] },
+      "uses": { "tools": ["chromium", "ffmpeg", "ffprobe", "node>=22", "npm", "npx", "python3"] },
       "when": "always",
       "instructions": "steps/05-render-scenes.md",
       "saves": [
@@ -162,7 +130,7 @@
       "label": "Assemble",
       "weight": 15,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "ffprobe", "node>=22", "npm", "npx", "chromium"] },
+      "uses": { "tools": ["chromium", "ffmpeg", "ffprobe", "node>=22", "npm", "npx", "python3"] },
       "when": "always",
       "instructions": "steps/06-assemble.md",
       "saves": [

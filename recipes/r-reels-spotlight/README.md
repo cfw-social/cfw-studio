@@ -38,8 +38,10 @@ its audio or its words to any service (see section 6 for the downloads that do h
 | Fonts Oswald, Inter, JetBrains Mono | installed on the machine that renders (SIL Open Font Licence); none is bundled | the card pages. Each is declared with a local `@font-face`; a missing one falls back to a generic family and the letter shapes differ |
 
 **Provider accounts: none.** This recipe uses no paid voice, video or model provider and reads no
-key. The talking-head clip is supplied by the order. (In CFW Social's order format an alternative
-input can have a server write the script first; those server steps are not part of this template.)
+key. The talking-head clip is supplied by the order.
+
+**No video yet?** Your bot first writes a 20 to 60 second script (about 50 to 150 words) with you, and
+keeps the Facts rule in `steps/_shared.md`. You record it, and then the bot places the order with your video.
 
 ## 3. Blocks it uses
 
@@ -129,7 +131,7 @@ You can ignore these outside CFW Social.
 - **Saves / prior**: what a step writes (`saves/`) and what the next step reads (`prior/`).
 - **Runner**: whatever runs the steps and their checks (the step files call it the runner).
 - **`canAsk`**: an input a step may ask the owner for by writing `needs_input.json`.
-- **`manifest.json`, `acceptance.json`**: CFW Social's order format: the inputs, steps and checks. Kept as it is. The `research` and `script` steps in the manifest run on a server there and are not part of this template.
+- **`manifest.json`, `acceptance.json`**: CFW Social's order format: the inputs, steps and checks. Kept as it is.
 - **`order-brand-v2`** (a manifest feature name): a flag in CFW Social's order format for how the brand reaches the recipe.
 - **Reviews**: where a finished reel lands for the owner to look at.
 

@@ -35,14 +35,14 @@ inputs:
     description: Narration the avatar reads.
   - id: avatar_id
     type: text
-    required: true
+    required: false
     cardinality: one
-    description: The brand's avatar id. Not stored in this template.
+    description: The brand's avatar id. Absent means the brand's own setting. Not stored in this template.
   - id: voice_id
     type: text
-    required: true
+    required: false
     cardinality: one
-    description: The brand's voice id. Not stored in this template.
+    description: The brand's voice id. Absent means the brand's own setting. Not stored in this template.
   - id: end_card
     type: text
     required: false

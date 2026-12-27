@@ -82,10 +82,10 @@ Tools and paid providers are the ones the manifest lists, for the recipe or for 
 
 - Makes: A talking-avatar 9:16 reel whose picture is ten effects in a fixed order, from a ticking progress list to a follow button.
 - Output: video, 9:16, 1080x1920, 20 to 60 seconds. Label: Checklist explainer.
-- Inputs: `script` (required), `avatar_id` (required), `voice_id` (required), `end_card`, `cta`, `checklist`, `word`, `comment`, `app`, `matte`
+- Inputs: `script` (required), `avatar_id`, `voice_id`, `end_card`, `cta`, `checklist`, `word`, `comment`, `app`, `matte`
 - Blocks: `b-audio`, `b-heygen`, `b-hyperframes`, `b-qa-gate`, `b-reel-premium`
 - Effects: `e-app-card`, `e-backdrop-words`, `e-clone-wall`, `e-comment-sheet`, `e-editor-timeline`, `e-follow-button`, `e-glass-widgets`, `e-limelight`, `e-progress-list`, `e-studio-split`
-- Tools: `ffmpeg`, `ffprobe`, `python3>=3.10`, `whisper-cli`, `node>=22`
+- Tools: `ffmpeg`, `ffprobe`, `node>=22`, `npm`, `python3>=3.10`, `whisper-cli`
 - Paid providers: `heygen`
 - Steps: 7
 - Read first: `recipes/r-checklist-explainer/SKILL.md`, then `recipes/r-checklist-explainer/manifest.json`
@@ -129,7 +129,7 @@ Tools and paid providers are the ones the manifest lists, for the recipe or for 
 ### r-reel-remake-plan
 
 - Makes: Break a reference reel down into shots and labels (numbers and fixed labels only), then plan our own version of it shot by shot, with a fresh script, a remake plan, a readable plan and a scene plan.
-- Output: document, 9:16, 10 to 120 seconds. Label: Reel remake plan. A brand's own recipe must make an image or a video.
+- Output: document, 9:16, 1080x1920, 10 to 120 seconds. Label: Reel remake plan. A brand's own recipe must make an image or a video.
 - Inputs: `reference_reel` (required), `topic` (required), `cta`, `presenter`
 - Blocks: `b-audio`, `b-broll-sync`, `b-page-capture`, `b-reel-breakdown`
 - Effects: `e-stamp`
@@ -147,7 +147,7 @@ Tools and paid providers are the ones the manifest lists, for the recipe or for 
 - Effects: none
 - Tools: `ffmpeg`, `ffprobe`, `node>=22`, `npm`, `chromium`, `python3`, `whisper-cpp`
 - Paid providers: `elevenlabs`
-- Steps: 8. Steps that run on the CFW server: `research`, `script`. A brand's own recipe may not keep them.
+- Steps: 6
 - Read first: `recipes/r-reels-faceless/SKILL.md`, then `recipes/r-reels-faceless/manifest.json`
 
 ### r-reels-pip
@@ -183,14 +183,14 @@ Tools and paid providers are the ones the manifest lists, for the recipe or for 
 - Effects: none
 - Tools: `ffmpeg`, `ffprobe`, `node>=22`, `npm`, `npx`, `chromium`, `python3`, `whisper-cli`
 - Paid providers: none
-- Steps: 9. Steps that run on the CFW server: `research`, `script`. A brand's own recipe may not keep them.
+- Steps: 7
 - Read first: `recipes/r-reels-spotlight/SKILL.md`, then `recipes/r-reels-spotlight/manifest.json`
 
 ### r-reels-spotlight-heygen
 
 - Makes: Turn a script into a full-frame 9:16 reel.
 - Output: video, 9:16, 1080x1920, 20 to 60 seconds. Label: Spotlight reel from a script (HeyGen avatar).
-- Inputs: `script` (required), `avatar_id` (required), `voice_id` (required), `broll`, `cta`
+- Inputs: `script` (required), `avatar_id`, `voice_id`, `broll`, `cta`
 - Blocks: `b-audio`, `b-broll-sync`, `b-heygen`, `b-hyperframes`, `b-qa-gate`, `b-reel-premium`, `b-typing-ui`
 - Effects: none
 - Tools: `ffmpeg`, `ffprobe`, `node>=22`, `npm`, `npx`, `chromium`, `python3`, `whisper-cli`

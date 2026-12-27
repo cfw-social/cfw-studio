@@ -22,7 +22,7 @@ tool, or an option the recipe cannot do, is a named blocker. Stop and say which.
 ```python
 from pathlib import Path
 recipe_dir = Path('<the absolute path of the folder that holds this README>').resolve()
-blocks_dir = (recipe_dir.parent.parent / 'blocks').resolve()   # BLOCKS_DIR
+blocks_dir = (recipe_dir / '../../blocks').resolve()   # BLOCKS_DIR
 ```
 - No command here is built as one text string of options. Each is an argument list; an optional flag is its own
   list items, added only when used. This holds for every command in these files, with no exception, and it is
@@ -85,7 +85,6 @@ Everything the recipe reads or writes is inside one run folder, with `work/` and
 | Path | Meaning |
 | --- | --- |
 | `inputs/script/script.json` | `{text}` narration. A `.md` or `.txt` file also works. |
-| `prior/approved_script.md` | Script written by an earlier research and script step, if used. |
 | `inputs/voice_id/voice_id.json` | Optional `{text}` voice id. `.md` and `.txt` also work. |
 | `inputs/broll/` | Optional supplied video files. None means all graphics. |
 | `inputs/cta/` | Optional `cta.json` (`text`, `brandName`, `handle`) or `cta.md` / `.txt`. |

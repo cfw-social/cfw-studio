@@ -64,6 +64,8 @@ Run the check from the repository root:
 python3 tests/test_repo_rules.py
 ```
 
+After a change to a recipe, also run `python3 tests/test_recipes_pack.py`. It packs every recipe and fails when CFW could not save one that makes a post.
+
 After any change under `recipes/`, `blocks/` or `effects/`, also run `python3 tools/build_index.py` and commit the new [`INDEX.md`](INDEX.md). A changed tool list or summary makes it old too, not only a new folder. Start each `README.md` with a title and then one paragraph of plain words: the index shows the first sentence of a block's page. `python3 tools/build_index.py --check` says when it is old, and so does `tests/test_index.py`.
 
 ## Vetting checklist

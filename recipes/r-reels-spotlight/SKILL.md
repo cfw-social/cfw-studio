@@ -24,6 +24,9 @@ A teaching template. Read it, then build your own version for your brand. It mak
 on the network, and what it does not include. The talking-head video stays on this machine: no step
 uploads it.
 
+**No video yet?** First write a 20 to 60 second script (about 50 to 150 words) with the person, and keep
+the Facts rule in `steps/_shared.md`. They record it, and then you place the order with their video.
+
 ```text
 talking head --> 01 bed --> 02 words --> 03 plan ---------> 05 takeovers --> 06 assemble --> 07 final
                                               \--> 04 b-roll (optional) --/     (captions,       (cover, QA,

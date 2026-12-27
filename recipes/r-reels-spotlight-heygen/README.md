@@ -93,8 +93,8 @@ Step 00 in detail:
 | Input | Required | Notes |
 |---|---|---|
 | `script` | yes | the narration, one `inputs/script/script.txt` or `script.md`, plain prose, 50 to 150 words (150 words a minute is 20 to 60 s, the window the video is checked against), at most 5000 characters. **It is uploaded to HeyGen.** |
-| `avatar_id` | yes | the brand's HeyGen avatar id, `inputs/avatar_id/avatar_id.txt` (or `brief.json` `brand.heygen.avatarId`). Supplied by the person; never invented |
-| `voice_id` | yes | the brand's HeyGen voice id, `inputs/voice_id/voice_id.txt` (or `brand.heygen.voiceId`). Supplied by the person |
+| `avatar_id` | no | the brand's HeyGen avatar id, `inputs/avatar_id/avatar_id.txt` or `.md`. Empty means the one saved for the brand: `avatarId` in `brief.json` `brand.renderProfile.heygen` (or `brand.heygen`). With neither, step 00 asks. Never invented |
+| `voice_id` | no | the brand's HeyGen voice id, `inputs/voice_id/voice_id.txt` or `.md`. Empty means the one saved for the brand: `voiceId` in the same place. With neither, step 00 asks |
 | HeyGen key | yes | the brand's own key, a private input of the order: taken into an unexported shell variable without echo, then passed only as a per-command prefix on the one `render.py` command (or on standard input with `--key-stdin`). Never typed into command text, never in a file, a log or a reply |
 | `broll` | no | any number of clips; when none, step 04 is skipped |
 | `cta` | no | end-card copy as `{"text","brandName","handle"}` or typed text |
@@ -133,8 +133,8 @@ They need `ffmpeg` and `ffprobe` and the blocks beside the recipe (the repositor
 HeyGen account, no real key, no private file. `test_heygen.py` runs step 00's own command line (read from
 the step file) against a local fake server on 127.0.0.1, and checks the request, the resume without a second
 submit, the failed render, the missing key (exit 3, nothing sent), the key on standard input, and that the key
-is in no output and no file. `test_variant.py` fails if a shared script, template or step differs from
-`../r-reels-spotlight/`, and runs the real `b-qa-gate` on the spec. The rest are the base recipe's tests. They
+is in no output and no file. `test_variant.py` fails if a shared script, template or step differs from the
+base recipe `r-reels-spotlight`, and runs the real `b-qa-gate` on the spec. The rest are the base recipe's tests. They
 do not render a reel and do not call HeyGen.
 
 ## 8. Sample

@@ -114,32 +114,6 @@
         }
       ]
     },
-    "research": {
-      "artifact": "saves/sources.json",
-      "checks": [
-        {
-          "id": "sources_present",
-          "kind": "mechanical",
-          "type": "json_array_nonempty",
-          "min_items": 1,
-          "desc": "sources.json is a non-empty array of {title,url} the script can cite."
-        }
-      ]
-    },
-    "script": {
-      "artifact": "saves/approved_script.md",
-      "checks": [
-        {
-          "id": "script_timed_20_60s",
-          "kind": "mechanical",
-          "type": "spoken_duration_window",
-          "min_s": 20,
-          "max_s": 60,
-          "wpm": 150,
-          "desc": "Script word count at ~150 wpm lands between 20 and 60 s."
-        }
-      ]
-    },
     "transcribe": {
       "artifact": "saves/transcripts.json",
       "checks": [
