@@ -32,6 +32,7 @@ import frame_detail  # noqa: E402  (the empty-frame rule, the same as b-qa-gate'
 
 
 HOOK_OFFSETS = (1.2, 0.4, 0.05)   # seconds into the hook; its last line has settled by 1.15 s
+EMPTY_PCT = 0.1   # the first frame only: a typing card opens with one short line, about 0.3 percent (r-reels-faceless uses 0.1 too)
 SILENT_DB = -70.0   # digital silence measures about -91 dB; speech at the bed level is near -16 dB
 
 
@@ -87,9 +88,9 @@ def cmd_frames(a):
     if opening is None:
         print("FAIL: black or unreadable: first frame")
         return 1
-    if opening["flat"]:
+    if opening["detail"] * 100 < EMPTY_PCT:
         print("FAIL: the first frame is nearly one flat colour: %.2f%% of its pixels differ clearly from the rest, need %g%%"
-              % (opening["detail"] * 100, frame_detail.MIN_DETAIL_PCT))
+              % (opening["detail"] * 100, EMPTY_PCT))
         return 1
     print("frames OK: %d sampled, all above %g; the first frame has content (%.2f%% detail)"
           % (len(points), a.floor, opening["detail"] * 100))

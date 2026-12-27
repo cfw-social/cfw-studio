@@ -127,7 +127,10 @@ def load_beats(path):
     beats = bl.get("beats") if isinstance(bl, dict) else None
     if not isinstance(beats, list) or not beats:
         raise Bad("beat list %s has no beats" % path)
-    return sorted(beats, key=lambda b: float(b["start"]))
+    try:
+        return sorted(beats, key=lambda b: (float(b["start"]), float(b["end"])))
+    except (KeyError, TypeError, ValueError):
+        raise Bad("beat list %s has a beat without a start and an end in seconds" % path)
 
 
 def beat_type(b):

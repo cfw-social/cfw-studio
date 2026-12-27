@@ -149,6 +149,7 @@ class CoverTest(Tmp):
 
     def test_the_planned_cover_wins_when_its_frame_has_content(self):
         self.clip("reel.mp4", "color=c=0xF5F0E6:s=270x480," + self.BAR)
+        self.assertEqual(self.cover("reel.mp4", {"cover_at": 6.5, "takeovers": 5}).returncode, 0)
         r = self.cover("reel.mp4", {"cover_at": 6.5, "takeovers": []})
         self.assertEqual((r.returncode, r.stdout.strip()), (0, "6.500"), r.stderr)
         r = self.cover("reel.mp4", {})                                      # no cover_at: 40 percent of the reel

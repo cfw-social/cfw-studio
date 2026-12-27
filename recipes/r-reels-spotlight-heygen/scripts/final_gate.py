@@ -66,7 +66,8 @@ def cover(video, plan_path):
     except (TypeError, ValueError):
         sys.exit("cover: cover_at is not a number")
     times = [cover_at, 1.2, 0.4, 0.05]
-    for tk in plan.get("takeovers") or []:
+    takeovers = plan.get("takeovers")
+    for tk in takeovers if isinstance(takeovers, list) else []:
         if isinstance(tk, dict):
             try:
                 times.append(float(tk["start"]) + 1.0)

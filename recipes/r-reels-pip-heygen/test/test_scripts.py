@@ -557,6 +557,10 @@ class OpeningFrameTest(Tmp):
         late = script("check_reel.py", ["frames", "--video", "late.mp4"], self.d)
         self.assertEqual(late.returncode, 1, late.stdout)
         self.assertIn("first frame is nearly one flat colour", late.stdout)
+        # a typing card's one short line: 0.2 percent of the frame
+        self.clip("line.mp4", vf="drawbox=x=iw*0.1:y=ih*0.2:w=iw*0.2:h=ih*0.01:color=0x111111:t=fill")
+        line = script("check_reel.py", ["frames", "--video", "line.mp4"], self.d)
+        self.assertEqual(line.returncode, 0, line.stdout)
         self.clip("plain-end.mp4", vf=self.BAR + ":enable='lt(t,2)'")
         end = script("check_reel.py", ["frames", "--video", "plain-end.mp4"], self.d)
         self.assertEqual(end.returncode, 0, end.stdout)
