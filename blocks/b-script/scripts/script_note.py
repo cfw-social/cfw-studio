@@ -55,8 +55,10 @@ NOT_A_FACT = re.compile(r"https?://\S+|www\.\S+|#\w+|@(?!%s?\d[\d.,]*(?:%s|%s)?(
                         % (CURRENCY, SIZE, CURRENCY), re.I)
 # a letter or digit of any script (not a lone accent, a long-vowel dash or an invisible filler letter), a thumbs-up or a tick
 SAYS_SOMETHING = re.compile("[^\\W_\u02b0-\u02ff\u0640\u115f\u1160\u30fc\u3164\uff70\uffa0]|[\U0001f44d\u2705\u2714\u2611\u2713]")
-# a whole answer that turns the script down; `no changes, use it` is not one
-REFUSAL = re.compile(r"(?:no+|nope|nah|not yet|no,? thanks?(?: you)?|stop|cancel|don['\u2019]?t|do not)(?:,? (?:use|do) (?:it|this|that))?", re.I)
+# an answer that opens with a no, in the languages listed; `no changes, use it` is a yes. A wrong hit costs one more question
+REFUSAL = re.compile("(?:no+(?!\\s+(?:changes|edits|problem|worries|issues|notes)\\b)|nope|nah|not|never|stop|cancel|don['\u2019]?t|do not|non|nein|nicht|n\u00e3o|nao|nee|nej|nie|tidak|jangan"
+                     "|hay\u0131r|\u043d\u0435\u0442|\u043d\u0435|\u0644\u0627|\u0928\u0939\u0940\u0902|\u0928\u0939\u0940|\u0bb5\u0bc7\u0ba3\u0bcd\u0b9f\u0bbe\u0bae\u0bcd|\u0b87\u0bb2\u0bcd\u0bb2\u0bc8)(?!\\w)"
+                     "|\u4e0d|\u6ca1|\u5225|\u3044\u3044\u3048|\uc544\ub2c8", re.I)
 CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\ud800-\udfff]")
 MARKUP = (
     (re.compile(r"[\[\]{}<>]"), "brackets"),
@@ -388,8 +390,8 @@ def yes_to_this(folder, got, min_words):
     if not SAYS_SOMETHING.search(answer) or count_words(answer) >= min_words:
         raise Stop("%s holds no short answer. An empty one is not a yes. One of %d words or more is their own script (use "
                    "--as person) or a long reply: then ask for a plain yes" % (folder, min_words), 1)
-    if REFUSAL.fullmatch(answer.strip(" \t\r\n.,!")):
-        raise Stop("%s says no: ask what to change, or for their own script" % folder, 1)
+    if REFUSAL.match(re.sub(r"^[\W_]+", "", answer)):
+        raise Stop("%s starts with a no: ask what to change, or for a plain yes" % folder, 1)
     if stamp(folder) == asked.get("before"):
         raise Stop("%s still holds the text from before the question: wait for the answer, then fetch it" % folder, 1)
     return answer
