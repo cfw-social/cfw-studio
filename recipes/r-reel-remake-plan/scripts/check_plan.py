@@ -8,7 +8,8 @@
 
 It checks the plan against plan_schema.py and the breakdown (beats, lengths, duration, effect ids, and that every
 caption word comes from our script, prior/script.md), and lists everything that fails, so one round can fix
-them all. Nothing of the reference is read here: the script's shape and its overlap with the reference are
+them all. The plan's `presenter` must be the person's answer
+in inputs/presenter/presenter.md, when that file is there. Nothing of the reference is read here: the script's shape and its overlap with the reference are
 checked in step 1, where the transcript still exists.
 The outputs are built in the stage folder first. The scene plan follows b-broll-sync's scene plan format
 (version 1) and, when node is installed, is checked with that block's validate-scene-plan.js. Only when
@@ -24,12 +25,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from breakdown_schema import validate_breakdown  # noqa: E402
-from plan_schema import plan_problems  # noqa: E402
+from plan_schema import PRESENTER, build_list, plan_problems, shoot_list  # noqa: E402
 from rp_common import Stop, main, read_bytes, read_json, read_text, rel, resolve, work_root, write_atomic, write_json  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BLOCKS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "blocks"))
 DEFAULT_EFFECTS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "effects"))
+ANSWER = "inputs/presenter/presenter.md"
 MIN_GRAPHIC_S = 1.0
 MAX_HEADLINE = 90
 BEAT_NAMES = {"hook": "HOOK", "close": "CLOSE"}
@@ -110,20 +112,32 @@ def plan_md(plan):
         lab = "%s (%d words)" % (v["label"]["ordinal"], v["label"]["name_words"]) if v["label"] else "none"
         out.append("| %s | %.2f-%.2f | %s | %s | %s | %s | %s | %s |" % (v["id"], v["start_s"], v["end_s"], v["mirrors_beat"], v["shot_type"],
                                                                        v["media_source"], v["effect"] or "none", cues, lab))
-    shoot = {k: [v for v in vis if v["media_source"] == k] for k in ("own_footage", "screen_capture", "stock_licensed")}
     out += ["", "## Shoot list", ""]
-    for k, rows in shoot.items():
-        out.append("- %s: %s" % (k, ", ".join("%s (%.1f s)" % (v["id"], v["end_s"] - v["start_s"]) for v in rows) or "none"))
-    build = {k: [v for v in vis if v["media_source"] == k] for k in ("graphic_card", "illustration", "effect_sample", "none")}
+    for name, rows in shoot_list(vis):
+        out.append("- %s: %s" % (name, ", ".join("%s (%.1f s)" % (v["id"], v["end_s"] - v["start_s"]) for v in rows) or "none"))
     out += ["", "## Build list", ""]
-    for k, rows in build.items():
-        out.append("- %s: %s" % (k, ", ".join(v["id"] for v in rows) or "none"))
+    for name, rows in build_list(vis):
+        out.append("- %s: %s" % (name, ", ".join(v["id"] for v in rows) or "none"))
     effects = sorted({v["effect"] for v in vis if v["effect"]})
     out.append("- effects: %s" % (", ".join(effects) or "none"))
     pages = plan.get("pages") or []
     out += ["", "## Pages to capture", ""]
     out += ["- %s: %s" % (p["id"], p["url"]) for p in pages] or ["- none"]
     return "\n".join(out) + "\n"
+
+
+def answer_problems(root, plan):
+    """The plan's `presenter` against what the person answered. No file means that no answer was given."""
+    if not os.path.exists(resolve(root, ANSWER)):
+        return []
+    said = read_text(root, ANSWER, 10_000).strip("\ufeff \t\r\n.!").lower()
+    if said not in PRESENTER:
+        print("note: %s is not a plain yes or no, so the plan was not compared with it" % ANSWER)
+        return []
+    planned = plan.get("presenter") if isinstance(plan, dict) else None
+    if planned not in PRESENTER or planned == said:
+        return []
+    return ["remake_plan.json: the person answered presenter %s and the plan says %s: change the plan, not the answer" % (said, planned)]
 
 
 def validate_scene_plan(root, blocks_dir, scene_rel, duration, words_rel):
@@ -171,7 +185,7 @@ def run(argv):
     bd = validate_breakdown(read_json(root, a.breakdown))
     plan = read_json(root, a.plan)
     script_text = read_text(root, a.script, 200_000)
-    problems = plan_problems(plan, bd, a.effects_dir, script_text)
+    problems = answer_problems(root, plan) + plan_problems(plan, bd, a.effects_dir, script_text)
     print("PLAN: %s" % ("FAIL" if problems else "PASS"))
     for p in problems[:30]:
         print("  " + p)

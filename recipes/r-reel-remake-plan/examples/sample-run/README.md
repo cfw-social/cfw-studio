@@ -1,12 +1,13 @@
 # Sample run
 
-One real run of the three steps, on 2026-11-28, on macOS (Apple silicon), by an agent acting as the bot. Each step ran in its own fresh folder, with the earlier saves copied into `prior/`, as the per-step folder contract says.
+One real run of the recipe, on 2026-11-28, on macOS (Apple silicon), by an agent acting as the bot. Each step ran in its own fresh folder, with the earlier saves copied into `prior/`, as the per-step folder contract says. The recipe had three steps then. The step that draws the pages was added on 2026-12-26 and run on the same plan (see "What was redone after the run").
 
 ```text
 step 1: our own reel --> 19 shots, 135 whisper entries --> agent fills the answers --> breakdown.json
         agent writes our script --> shape and overlap checks --> reference deleted --> cleanup.json
 step 2: prior/breakdown.json + prior/script.md --> agent writes the plan --> check_plan.py --> remake_plan.json, plan.md, scene_plan.json
-step 3: prior/* --> verify_outputs.py --> verify.json
+then:   prior/* --> verify_outputs.py --> verify.json                              (today this is step 4)
+later:  prior/remake_plan.json + prior/script.md --> draw_plan.py --> page_1.png ... page_5.png, pages.json   (today this is step 3)
 ```
 
 ## The input
@@ -18,7 +19,7 @@ step 3: prior/* --> verify_outputs.py --> verify.json
 
 ## What ran
 
-The three step files' own bash blocks, in order, in three scratch work folders outside this repository, with `RECIPE_DIR` and `BLOCKS_DIR` pointing at this repository.
+The step files' own bash blocks, in order, in three scratch work folders outside this repository, with `RECIPE_DIR` and `BLOCKS_DIR` pointing at this repository.
 
 | Step | What ran | Result |
 |---|---|---|
@@ -28,7 +29,7 @@ The three step files' own bash blocks, in order, in three scratch work folders o
 | 1 | the agent's script, `check_script_shape.py`, `check_overlap.py` | `SHAPE: PASS (134 words, 7 beats)`, `OVERLAP: PASS (longest shared run 3 words, limit 6)` |
 | 1 | `cleanup_reference.py` (and `--check-only`) | `CLEANUP: PASS (86 items removed)`. The agent had made five contact sheets under `work/`; they were deleted with the rest |
 | 2 | the agent's plan, then `check_plan.py` | `PLAN: PASS`; scene plan checked by `b-broll-sync`'s `validate-scene-plan.js` (node present): `OK: 18 scenes covering 45.6s`; `CHECK PLAN: PASS (19 visuals, 18 scenes, scene plan checked)` |
-| 3 | `verify_outputs.py`, on `prior/` only | `VERIFY: PASS (15 checks, scene plan validator: ok)` |
+| last | `verify_outputs.py`, on `prior/` only | `VERIFY: PASS (15 checks, scene plan validator: ok)` |
 
 No speech model was downloaded. No network call was made by the recipe's scripts.
 
@@ -42,6 +43,10 @@ The run was made when the breakdown scripts were still inside this recipe. They 
 - `plan.md` was built again with `check_plan.py` from the run's own plan, which now ends with a "Pages to capture" list (none here). `remake_plan.json` and `scene_plan.json` came out byte for byte the same, and the scene plan passed `b-broll-sync`'s validator again.
 - `captures.json` was added by `capture_pages.py` (status `none`), and `verify_outputs.py` was run again on the nine saves: `VERIFY: PASS (17 checks, scene plan validator: ok)`.
 - `overlap.json` and `cleanup.json` are from the original run and were not made again. The clean-up scan did not run on the new report.
+
+On 2026-12-26, on macOS with Google Chrome 158 and `b-page-capture`: `draw_plan.py` drew the saved plan and script as five pages in about 5 seconds. The brief gave a name and no colours, so the pages use the plain dark set. Each page passed the measured checks of `b-qa-gate`, and an agent looked at all five. A review then found that the shoot list, and so page 1, named only two of the nine visuals that need the presenter on camera: it left out the split screens. `plan.md` and the pages were made again with the corrected scripts. Only the shoot list, page 1 and `pages.json` changed. Then `verify_outputs.py` ran on all the saves: `VERIFY: PASS (22 checks, scene plan validator: ok)`.
+
+On 2026-12-27 steps 2 to 4 ran again on the same saved plan and script, after the scripts were corrected once more. Only `plan.md`, page 1 and `pages.json` changed. `verify_outputs.py` passed with the same 22 checks.
 
 ## How the answers were filled
 
@@ -60,11 +65,12 @@ It chose five effects from `effects/` (`e-stamp`, `e-pullback`, `e-countdown-beh
 | `remake_plan.json`, `plan.md` | Our plan, visual by visual, with a shoot list and a build list (step 2) |
 | `scene_plan.json` | The scene plan in `b-broll-sync`'s format. The reference's fourth shot lasts 0.97 s, so its visual (V04) was merged into the one before it (step 2) |
 | `captures.json` | The page capture receipt (step 2). Our plan names no page, so nothing was captured and the status is `none` |
-| `verify.json` | The final check (step 3). Made again on 2026-11-28 from the saves in this folder with the current `verify_outputs.py`: it now also shows the word window (0.15) and the overlap limit (6), and passed (20 checks, scene plan validator ok) |
+| `page_1.png` to `page_5.png`, `pages.json` | The plan as pages, and the list of them (step 3). Page 1 and the list are from 2026-12-27, the other pages from 2026-12-26 |
+| `verify.json` | The final check (step 4). Made again on 2026-12-26, and with the same result on 2026-12-27, from the saves in this folder: it also shows the word window (0.15) and the overlap limit (6), and passed (22 checks, scene plan validator ok) |
 | `storyboard.jpg` | The middle frame of every shot of our own reel, six to a row. Step 1 deletes the storyboard, so this is the one `measure_shots.py` made in the same step 1 run, copied out before the clean-up |
 
 Left out on purpose: the transcript, the audio, the frames, `looks.json`, the contact sheets and the answer files. Step 1 deleted the first five and checked they were gone.
 
 ## Not shown by this run
 
-A page capture (the plan names no page, so no Chrome ran), a reference reel made by someone else, a different topic from the reference, a real presenter, a missed cut fixed with `split_at_s`, Windows, Linux, a run through CFW Social, and a bot other than this one.
+A capture of a web page (the plan names none), brand colours on the pages, a reference reel made by someone else, a different topic from the reference, a real presenter, a missed cut fixed with `split_at_s`, Windows, Linux, a run through CFW Social, and a bot other than this one.

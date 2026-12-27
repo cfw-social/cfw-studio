@@ -1,7 +1,7 @@
 # Final checks and captions
 
 Read `_shared.md` first. Receive checked `prior/assembled_video.mp4`, `prior/beat_list.json`,
-`prior/transcripts.json`, the optional CTA and `brief.json`. Produce `saves/final_video.mp4`,
+`prior/transcripts.json`, `prior/script_note.json`, the optional CTA and `brief.json`. Produce `saves/final_video.mp4`,
 `saves/cover.png`, `saves/captions.json` and `saves/qa_report.json`. The report records actual commands,
 measurements and the answers to the looks, the recipe version, OS, architecture and tool versions. No
 keys, provider ids or raw provider responses. No check is inferred from a stamp.
@@ -147,6 +147,8 @@ checks: [{id, status, measurement}], vision: [{id, status, evidence}]}`. Include
 every recipe guard result and every explicitly permitted off-option skip. Any missing, failed or unresolved
 required result means the gate fails. Keep the raw logs in `work/`; the report holds only the measurements
 and answers.
+
+When `prior/script_note.json` lists `pages`, name them in the message sent with the reel, not in the caption.
 
 Delivery: the four files in `saves/` are the result. Inside CFW Social, the coordinating bot uploads them to
 the order's Reviews page through its active claim and checks the acknowledgement; use the reference it

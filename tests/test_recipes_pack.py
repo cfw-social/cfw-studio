@@ -14,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RECIPES = ROOT / "recipes"
-# CFW saves a recipe that makes a picture or a video. This one makes a plan, and that is its only problem.
-MAKES_A_PLAN = {"r-reel-remake-plan": "manifest.json deliverable.kind: is 'document'"}
+# These two start from a topic: the bot researches and writes the words itself.
+BOT_WRITES_THE_WORDS = ("r-reels-faceless", "r-reels-spotlight")
 # A path a page writes out, or one that starts with a name the pages set. One with a <blank> or a * is skipped.
 WHOLE = r"(?![A-Za-z0-9_./-]*[<*{$])"
 PACKED_PATH = re.compile(r"(?<![A-Za-z0-9_./-])((?:blocks/b-|effects/(?:e-|fx/))[A-Za-z0-9_./-]*[A-Za-z0-9_])" + WHOLE)
@@ -59,23 +59,26 @@ class RecipesPack(unittest.TestCase):
 
     def test_there_are_recipes_to_pack(self):
         self.assertGreaterEqual(len(self.packs), 13)
-        self.assertEqual(set(MAKES_A_PLAN) - set(self.packs), set(), "a recipe named here is gone")
 
-    def test_every_recipe_that_makes_a_post_can_be_saved(self):
+    def test_every_recipe_can_be_saved(self):
         for name, (code, got, _) in self.packs.items():
-            if name in MAKES_A_PLAN:
-                continue
             with self.subTest(recipe=name):
                 self.assertEqual(got.get("stopped", []), [])
                 self.assertEqual((code, got["ready"], got["problems"]), (0, True, []))
 
-    def test_a_recipe_that_makes_a_plan_has_that_one_problem(self):
-        for name, reason in MAKES_A_PLAN.items():
-            code, got, _ = self.packs[name]
+    def test_every_step_runs_on_the_bots_computer(self):
+        for name in self.packs:
+            manifest = json.loads((RECIPES / name / "manifest.json").read_text(encoding="utf-8"))
             with self.subTest(recipe=name):
-                self.assertEqual(got.get("stopped", []), [])
-                self.assertEqual((code, got["ready"], len(got["problems"])), (1, False, 1), got["problems"])
-                self.assertIn(reason, got["problems"][0])
+                self.assertEqual({step["runsOn"] for step in manifest["steps"]}, {"computer"})
+
+    def test_the_bot_writes_the_words_when_the_person_sent_none(self):
+        for name in BOT_WRITES_THE_WORDS:
+            manifest = json.loads((RECIPES / name / "manifest.json").read_text(encoding="utf-8"))
+            with self.subTest(recipe=name):
+                self.assertEqual(manifest["steps"][0]["id"], "write_script")
+                self.assertEqual([i["id"] for i in manifest["inputs"] if i["required"]], [], "an order may start from a topic")
+                self.assertTrue((self.packs[name][2] / "blocks/b-script/scripts/script_note.py").is_file())
 
     def test_no_line_may_lead_above_the_pack(self):
         for name, (_, got, _) in self.packs.items():

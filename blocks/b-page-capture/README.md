@@ -130,7 +130,7 @@ A capture is a copy of a public page. The person may use it only under that page
 
 ## Used by
 
-- `r-reel-remake-plan`: an optional step. After the plan passes its checks, the pages the plan names are captured into `saves/captures/`. A failed capture is a warning there, not a failed step.
+- `r-reel-remake-plan`: step 3 takes one picture of each plan page, served on `127.0.0.1`. That step needs this block. Step 2 can also capture the public pages the plan names into `saves/captures/`; a failed capture is a warning there, not a failed step.
 - `r-reel-remake`: step 2. It captures the pages the plan names. The reel then scrolls them as page cards.
 
 Recipe templates live under `recipes/`. A recipe calls this block as `../../blocks/b-page-capture/scripts/capture.py`.

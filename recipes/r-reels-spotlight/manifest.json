@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-spotlight",
-  "recipeVersion": "2026.12.3",
+  "recipeVersion": "2026.12.4",
   "label": "Spotlight reel",
   "deliverable": {
     "kind": "video",
@@ -22,10 +22,11 @@
       "id": "talking_head",
       "label": "Talking-head video",
       "kinds": ["video"],
-      "required": true,
-      "count": { "min": 1, "max": 1 },
+      "required": false,
+      "count": { "min": 0, "max": 1 },
       "constraints": { "durationSec": { "min": 20, "max": 60 }, "orientation": "any" },
-      "neededAt": "start"
+      "neededAt": "start",
+      "prompt": "A video of you talking to the camera, 20 to 60 seconds. No video yet? Leave this empty: your bot looks the topic up, writes a script for you to film and then asks for the video."
     },
     {
       "id": "broll",
@@ -47,6 +48,24 @@
     }
   ],
   "steps": [
+    {
+      "id": "write_script",
+      "label": "Write a script to film, if there is no video",
+      "weight": 5,
+      "runsOn": "computer",
+      "uses": { "tools": ["python3"] },
+      "when": "always",
+      "instructions": "steps/00-write-script.md",
+      "saves": [
+        { "id": "script_note", "kind": "json", "preview": false }
+      ],
+      "checks": [
+        { "id": "video_ready", "label": "The talking-head video is there" },
+        { "id": "facts_have_sources", "label": "Every fact has a source, or the words are the person's own" }
+      ],
+      "maxCheckRetries": 2,
+      "canAsk": ["talking_head"]
+    },
     {
       "id": "prepare_footage",
       "label": "Prepare footage",
@@ -112,7 +131,7 @@
     {
       "id": "render_scenes",
       "label": "Render scenes",
-      "weight": 35,
+      "weight": 30,
       "runsOn": "computer",
       "uses": { "tools": ["chromium", "ffmpeg", "ffprobe", "node>=22", "npm", "npx", "python3"] },
       "when": "always",

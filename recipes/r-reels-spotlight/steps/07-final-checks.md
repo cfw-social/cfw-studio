@@ -11,6 +11,7 @@ reel is NOT delivered.
 - `prior/edit_plan.json` — `cover_at`, `takeovers[]`, `duration`.
 - `prior/beat_list.json` — only when b-roll was planned (b-roll windows for the continuity proof).
 - `prior/transcripts.json` — `.words` (source for the post captions).
+- `prior/script_note.json` — only when step 00 saved one. Its `pages` are the web pages behind a script your bot wrote.
 - `inputs/cta/cta.json` (or the typed `inputs/cta/cta.md`) — CTA text / brand name / handle when supplied; else `brief.json.brand`.
 - `brief.json` — `targets` (platform list), `brand.slug`, intent.
 
@@ -154,6 +155,8 @@ one line of value, the CTA; 3–8 relevant hashtags for Instagram/TikTok, a ≤ 
 description for YouTube, no hashtags and a fuller first line for LinkedIn. Include the brand handle
 only if one exists. Latin script only. Validate: `python3 -c "import json;
 c=json.load(open('saves/captions.json')); import sys; sys.exit(0 if 'default' in c else 'captions.json needs a default key')"`.
+
+When `prior/script_note.json` lists `pages`, name them in the message sent with the reel, not in the caption.
 
 ## If you cannot proceed
 

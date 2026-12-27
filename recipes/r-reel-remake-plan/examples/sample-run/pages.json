@@ -1,0 +1,85 @@
+{
+  "pages_version": 1,
+  "count": 5,
+  "width": 1080,
+  "height": 1920,
+  "drawn_from": "6fce4533b0a5ea876ff22d1bda574dd6da85d58e24b5ddb49204a6f2d05641ee",
+  "pages": [
+    {
+      "n": 1,
+      "file": "page_1.png",
+      "sha256": "3c30f8b523ef02cd137e2bcf10cb41d5ff08b9a9a4f94992fb1e63fd3951b45c",
+      "bytes": 159830,
+      "beats": [],
+      "visuals": []
+    },
+    {
+      "n": 2,
+      "file": "page_2.png",
+      "sha256": "7e959e2fdc89a45c1bd848bf1122c6b3f50d816694f269dc859e1d92e303feac",
+      "bytes": 236518,
+      "beats": [
+        "hook",
+        "item_1"
+      ],
+      "visuals": [
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05"
+      ]
+    },
+    {
+      "n": 3,
+      "file": "page_3.png",
+      "sha256": "dcb7708987e4b8099a6203357ec25c55fad6eb5c685c118d0f8010235f30dba2",
+      "bytes": 206362,
+      "beats": [
+        "item_1",
+        "item_2"
+      ],
+      "visuals": [
+        "V06",
+        "V07",
+        "V08",
+        "V09",
+        "V10"
+      ]
+    },
+    {
+      "n": 4,
+      "file": "page_4.png",
+      "sha256": "be93f16358aaef11cc2806d681a2f0d08940433b5b0ad4690b286f81a805c80e",
+      "bytes": 229780,
+      "beats": [
+        "item_3",
+        "item_4"
+      ],
+      "visuals": [
+        "V11",
+        "V12",
+        "V13",
+        "V14",
+        "V15"
+      ]
+    },
+    {
+      "n": 5,
+      "file": "page_5.png",
+      "sha256": "a229756056601bdd0fc6740838722251ce53e7aed66804ad74c8b6f656926f74",
+      "bytes": 193724,
+      "beats": [
+        "item_4",
+        "item_5",
+        "close"
+      ],
+      "visuals": [
+        "V16",
+        "V17",
+        "V18",
+        "V19"
+      ]
+    }
+  ]
+}

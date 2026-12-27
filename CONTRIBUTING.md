@@ -6,7 +6,7 @@ Thank you for improving the templates. This repo holds **templates**: recipes, b
 
 ## What to contribute
 
-The repo holds eleven building blocks under `blocks/`, the effects under `effects/` and the recipe templates under `recipes/`. A recipe refers to a block by the relative path `../../blocks/b-<name>/`.
+The repo holds twelve building blocks under `blocks/`, the effects under `effects/` and the recipe templates under `recipes/`. A recipe refers to a block by the relative path `../../blocks/b-<name>/`.
 
 - An **effect** under `effects/e-<name>/` — a visual or audio treatment (transition, confetti, fireworks, caption style, overlay, sound effect, or music bed). An effect is a block of `kind: effect` that recipes reference by id. Include a preview of the look or sound.
 - A **block** under `blocks/b-<name>/` — reusable instructions plus supporting scripts, with declared inputs and outputs.
@@ -64,7 +64,7 @@ Run the check from the repository root:
 python3 tests/test_repo_rules.py
 ```
 
-After a change to a recipe, also run `python3 tests/test_recipes_pack.py`. It packs every recipe and fails when CFW could not save one that makes a post.
+After a change to a recipe, also run `python3 tests/test_recipes_pack.py`. It packs every recipe and fails when CFW could not save one.
 
 After any change under `recipes/`, `blocks/` or `effects/`, also run `python3 tools/build_index.py` and commit the new [`INDEX.md`](INDEX.md). A changed tool list or summary makes it old too, not only a new folder. Start each `README.md` with a title and then one paragraph of plain words: the index shows the first sentence of a block's page. `python3 tools/build_index.py --check` says when it is old, and so does `tests/test_index.py`.
 

@@ -18,6 +18,7 @@ from helpers import (REF_TEXT, SCRIPT, WorkDir, deep, make_cut_video, read, time
 
 import capture_pages  # noqa: E402  (path set by helpers)
 import check_plan  # noqa: E402
+import draw_plan  # noqa: E402
 import plan_schema  # noqa: E402
 from rp_common import Stop  # noqa: E402
 
@@ -145,10 +146,16 @@ class PlanSchema(unittest.TestCase):
         bad = plan_schema.plan_problems(plan, bd, H.EFFECTS, None)
         self.assertTrue(bad)
 
-    def test_own_footage_needs_a_presenter(self):
+    def test_without_a_presenter_no_visual_shows_or_films_one(self):
         plan = valid_plan()
         plan["presenter"] = "no"
-        self.assert_one(plan, "own_footage needs presenter yes")
+        self.assertEqual(self.problems(plan), ["visual %d: presenter is no, so show a card, a drawing or a screen here, not the presenter" % n for n in (1, 2, 4, 6)])
+        for v in plan["visuals"]:
+            v["shot_type"] = "media_only"
+        self.assertEqual(self.problems(plan), ["visual %d: presenter is no, so own_footage cannot be used: choose another media_source" % n for n in (1, 6)])
+        for v in plan["visuals"]:
+            v["media_source"] = "graphic_card"
+        self.assertEqual(self.problems(plan), [])
 
     def test_labels_cues_and_ids(self):
         for mutate, text in ((lambda p: p["visuals"][1].update(label={"ordinal": "Eleven", "name_words": 2}), "bad label"),
@@ -156,7 +163,8 @@ class PlanSchema(unittest.TestCase):
                              (lambda p: p["visuals"][0]["caption_cues"][0].update(pill="effects now"), "bad caption cue"),
                              (lambda p: p["visuals"][0]["caption_cues"][0].update(t=7.0), "outside the visual"),
                              (lambda p: p["visuals"][0].update(media_source="a movie"), "bad media_source"),
-                             (lambda p: p["visuals"][3].update(id="V01"), "bad id")):
+                             (lambda p: p["visuals"][3].update(id="V01"), "bad id"),
+                             (lambda p: p["visuals"][3].update(id="V001"), "bad id")):           # the pages call both of them Visual 1
             plan = valid_plan()
             mutate(plan)
             self.assert_one(plan, text)
@@ -221,7 +229,8 @@ class CheckPlan(WorkDir):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(sorted(os.listdir(self.p("saves"))), ["plan.md", "remake_plan.json", "scene_plan.json"])
         md = read(self.p("saves", "plan.md"))
-        self.assertIn("## Shoot list", md)
+        self.assertIn("## Shoot list\n\n- Presenter on camera: V01 (5.0 s), V02 (5.0 s), V04 (5.0 s), V06 (5.0 s)\n- Other clips you film: V01 (5.0 s)\n"
+                      "- Screen recordings or page pictures: V02 (5.0 s), V04 (5.0 s)\n- Stock clips with a licence: none\n", md)
         self.assertIn("## Build list", md)
         self.assertIn("e-giant-captions", md)
         self.assertIn("FREE effects", md)                          # the pill word is marked in capitals
@@ -246,6 +255,30 @@ class CheckPlan(WorkDir):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("## Pages to capture\n\n- V02: https://example.org/one", read(self.p("saves", "plan.md")))
         self.assertEqual(json.loads(read(self.p("saves", "remake_plan.json")))["pages"], plan["pages"])
+
+    def test_the_plan_must_say_what_the_person_answered_about_the_presenter(self):
+        answer = self.p("inputs", "presenter", "presenter.md")
+        write(answer, "no\n")
+        self.fails(valid_plan(), text="the person answered presenter no and the plan says yes: change the plan, not the answer")
+        write(answer, "\ufeffYes\r\n")
+        self.assertEqual(self.check().returncode, 0)
+        plan = valid_plan()
+        plan["presenter"] = "no"
+        for v in plan["visuals"]:
+            v.update(shot_type="text_card", media_source="none")
+        shutil.rmtree(self.p("saves"))
+        self.fails(plan, text="the person answered presenter yes and the plan says no")
+        write(answer, "no")
+        self.assertEqual(self.check().returncode, 0)
+        write(answer, "Yes.")
+        shutil.rmtree(self.p("saves"))
+        self.fails(plan, text="the person answered presenter yes and the plan says no")
+
+    def test_an_answer_that_is_not_yes_or_no_is_a_note_never_a_guess(self):
+        write(self.p("inputs", "presenter", "presenter.md"), "no idea yet")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("note: inputs/presenter/presenter.md is not a plain yes or no, so the plan was not compared with it", r.stdout)
 
     def test_it_needs_no_reference_files(self):
         self.assertFalse(os.path.exists(self.p("ref")))
@@ -646,7 +679,7 @@ class CapturePages(WorkDir):
 
 
 class Verify(WorkDir):
-    """Step 3 starts in a fresh folder holding only prior/: it must need nothing left over from step 2."""
+    """Step 4 starts in a fresh folder holding only prior/: it must need nothing left over from the steps before it."""
 
     def setUp(self):
         super().setUp()
@@ -663,6 +696,7 @@ class Verify(WorkDir):
         self.put_json("prior/captures.json", {"receipt_version": 1, "status": "none", "requested": 0, "captured": 0, "warnings": [], "pages": []})
         self.put_json("prior/overlap.json", {"check": "overlap", "limit": 6, "verdict": "PASS"})
         self.put_json("prior/cleanup.json", {"check": "cleanup", "verdict": "PASS", "items_removed": 6})
+        self.pages = H.drawn_pages(self.p("prior"), valid_plan())
         r = self.run_script("check_script_shape.py", "--breakdown", "prior/breakdown.json", "--script", "prior/script.md",
                             "--receipt", "prior/shape.json")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -715,6 +749,106 @@ class Verify(WorkDir):
         self.assertEqual(v["scene_plan_validator"], "ok" if H.NODE else "skipped")
         if H.NODE:
             self.assertIn("scene_plan_validator", [c["id"] for c in v["checks"]])        # a check, not a note
+
+    def test_the_pages_must_be_the_pictures_step_three_drew(self):
+        self.assertEqual(self.verify().returncode, 0)
+        self.assertEqual(self.rows()["pages_drawn"], "PASS")
+        cases = {
+            "another picture": lambda: write(self.p("prior", "page_2.png"), H.png(shade=99), "wb"),
+            "a picture of another size": lambda: write(self.p("prior", "page_2.png"), H.png(540, 960), "wb"),
+            "not a picture": lambda: write(self.p("prior", "page_2.png"), "x"),
+            "a page is gone": lambda: os.remove(self.p("prior", "page_2.png")),
+        }
+        for what, change in cases.items():
+            with self.subTest(what=what):
+                H.drawn_pages(self.p("prior"), valid_plan())
+                change()
+                self.assertEqual(self.verify().returncode, 1)
+                self.assertEqual(self.rows()["pages_drawn"], "FAIL")
+
+    def test_pages_of_an_older_plan_or_script_are_refused(self):
+        newer = valid_plan()
+        newer["visuals"][2]["effect"] = "e-countdown-behind"
+        for name, text in (("remake_plan.json", json.dumps(newer)), ("script.md", SCRIPT.replace("look pro", "look good"))):
+            with self.subTest(name=name):
+                older = read(self.p("prior", name))
+                write(self.p("prior", name), text)
+                r = self.verify()
+                self.assertEqual(r.returncode, 1)
+                self.assertEqual([k for k, v in self.rows().items() if v == "FAIL"], ["pages_drawn"])
+                self.assertIn("the pages show an older plan or script: run step 3 again", r.stdout)
+                write(self.p("prior", name), older)
+        write(self.p("prior", "remake_plan.json"), json.dumps(json.loads(read(self.p("prior", "remake_plan.json"))), indent=7))
+        write(self.p("prior", "script.md"), SCRIPT.replace("\n", "\r\n").encode(), "wb")        # the same plan and words, written another way
+        self.assertEqual(self.verify().returncode, 0)
+
+        def other_way(value):
+            """Keys in another order, and 5 for 5.0, as a JavaScript tool writes them."""
+            if isinstance(value, dict):
+                return {k: other_way(value[k]) for k in reversed(list(value))}
+            if isinstance(value, list):
+                return [other_way(v) for v in value]
+            return int(value) if isinstance(value, float) and value.is_integer() else value
+        self.put_json("prior/remake_plan.json", other_way(valid_plan()))
+        write(self.p("prior", "script.md"), "\ufeff" + SCRIPT + "\n")
+        r = self.verify()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_a_readable_plan_from_another_run_is_refused(self):
+        md = read(self.p("prior", "plan.md"))
+        write(self.p("prior", "plan.md"), md.replace("## Shoot list", "- V99: old\n\n## Shoot list"))
+        r = self.verify()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("plan.md is not the readable copy of remake_plan.json", r.stdout)
+        write(self.p("prior", "plan.md"), md.replace("\n", "\r\n").encode(), "wb")
+        self.assertEqual(self.verify().returncode, 0)
+
+    def test_the_hash_covers_everything_the_pages_show(self):
+        plan = dict(valid_plan(), pages=[])
+        before = draw_plan.drawn_from(plan, SCRIPT)
+        for change in ({"pages": [{"id": "V02", "url": "https://example.org/one"}]}, {"presenter": "no"}, {"duration_s": 30.01}, {"visuals": plan["visuals"][:-1]}):
+            self.assertNotEqual(draw_plan.drawn_from(dict(plan, **change), SCRIPT), before, change)
+
+    def test_a_page_that_the_list_does_not_name_is_an_older_one(self):
+        for name in ("page_3.png", "page_12.png"):
+            with self.subTest(name=name):
+                write(self.p("prior", name), H.png(shade=77), "wb")
+                r = self.verify()
+                self.assertEqual(r.returncode, 1)
+                self.assertEqual([k for k, v in self.rows().items() if v == "FAIL"], ["pages_drawn"])
+                self.assertIn("prior/%s is not in pages.json (it lists 2 pages): it is from an older plan, so take it out of prior/" % name, r.stdout)
+                os.remove(self.p("prior", name))
+        self.assertEqual(self.verify().returncode, 0)
+
+    def test_the_pages_must_show_every_beat_and_every_visual_once_and_in_order(self):
+        def change(what):
+            doc = deep(self.pages)
+            last = doc["pages"][1]
+            if what == "a visual is missing":
+                last["visuals"].pop()
+            elif what == "a visual is shown twice":
+                last["visuals"].append(last["visuals"][-1])
+            elif what == "another order":
+                last["visuals"].reverse()
+            elif what == "a beat is missing":
+                last["beats"].remove("close")
+            elif what == "one page only":
+                doc.update(count=1, pages=[last])
+            elif what == "a wrong count":
+                doc["count"] = 5
+            elif what == "a path in the file name":
+                last["file"] = "../prior/page_2.png"
+            elif what == "rows that are not rows":
+                doc["pages"] = [1, None]
+            elif what == "visuals that are not a list":
+                last["visuals"] = 7
+            return doc
+        for what in ("a visual is missing", "a visual is shown twice", "another order", "a beat is missing", "one page only", "a wrong count",
+                     "a path in the file name", "rows that are not rows", "visuals that are not a list"):
+            with self.subTest(what=what):
+                self.put_json("prior/pages.json", change(what))
+                self.assertEqual(self.verify().returncode, 1)
+                self.assertEqual(self.rows()["pages_drawn"], "FAIL")
 
     def test_a_failed_capture_is_a_warning_and_a_broken_receipt_is_a_fail(self):
         self.put_json("prior/captures.json", {"receipt_version": 1, "status": "failed", "requested": 2, "captured": 0,
@@ -803,6 +937,7 @@ class PathSafety(WorkDir):
         write(self.p("ref", "words.json"), json.dumps(timed(REF_TEXT, gap=0.3, pause=0.4)))
         self.put_json("prior/breakdown.json", valid_breakdown())
         self.put_json("work/remake_plan.json", valid_plan())
+        self.put_json("prior/remake_plan.json", valid_plan())
         write(self.p("work", "script.txt"), SCRIPT)
         write(self.p("prior", "script.md"), SCRIPT)
 
@@ -816,6 +951,8 @@ class PathSafety(WorkDir):
             "capture_pages.py receipt": ["--receipt", out],
             "capture_pages.py outdir": ["--outdir", out],
             "capture_pages.py stage": ["--stage", out],
+            "draw_plan.py saves": ["--saves", out],
+            "draw_plan.py work": ["--work", out],
             "verify_outputs.py": ["--out", out],
             "prepare_reference.py": ["--input-dir", "inputs/reference_reel", "--outdir", out],
             "cleanup_reference.py": ["--ref-dir", out],
@@ -911,6 +1048,8 @@ class Hygiene(unittest.TestCase):
                 self.assertNotRegex(text, r"(?m)^\s*(import|from)\s+%s\b" % re.escape(mod), "%s imports %s" % (name, mod))
             self.assertNotIn("os.environ", text, name)
             self.assertNotIn("getenv", text, name)
+            if "http.server" in text:                                  # draw_plan.py shows its own pages to the browser, on this computer only
+                self.assertEqual((name, re.findall(r"HTTPServer\(\((.*?),", text)), ("draw_plan.py", ['"127.0.0.1"']))
 
     def test_scripts_are_short_and_self_contained(self):
         for name in self.scripts():
@@ -941,57 +1080,59 @@ class Hygiene(unittest.TestCase):
 
     def test_manifest_matches_the_step_files_and_saves(self):
         m = json.loads(read(os.path.join(H.RECIPE, "manifest.json")))
-        self.assertEqual((m["recipe"], m["recipeVersion"], m["manifestFormat"]), ("r-reel-remake-plan", "2026.12.2", 1))
-        d = m["deliverable"]                                          # a document, and the size of the reel it plans
-        self.assertEqual((d["kind"], d["aspect"], d["width"], d["height"]), ("document", "9:16", 1080, 1920))
-        self.assertEqual([s["id"] for s in m["steps"]], ["breakdown_and_script", "plan_our_version", "final_checks"])
+        self.assertEqual((m["recipe"], m["recipeVersion"], m["manifestFormat"]), ("r-reel-remake-plan", "2026.12.3", 1))
+        self.assertEqual(m["deliverable"], {"kind": "image", "aspect": "9:16", "width": 1080, "height": 1920})      # the pages of the plan
+        self.assertEqual([s["id"] for s in m["steps"]], ["breakdown_and_script", "plan_our_version", "draw_plan", "final_checks"])
+        self.assertEqual(sum(s["weight"] for s in m["steps"]), 100)
+        pages = {"page_%d" % n for n in range(1, draw_plan.MAX_PAGES + 1)}
         for s in m["steps"]:
             self.assertTrue(os.path.isfile(os.path.join(H.RECIPE, s["instructions"])), s["instructions"])
         by_step = {s["id"]: {sv["id"] for sv in s["saves"]} for s in m["steps"]}
         self.assertEqual(by_step, {"breakdown_and_script": {"breakdown", "breakdown_report", "script", "overlap", "shape", "cleanup"},
-                                   "plan_our_version": {"remake_plan", "plan", "scene_plan", "captures"}, "final_checks": {"verify"}})
+                                   "plan_our_version": {"remake_plan", "plan", "scene_plan", "captures"},
+                                   "draw_plan": pages | {"pages"}, "final_checks": {"verify"}})
         for i in m["inputs"]:
             self.assertEqual(i["neededAt"], "start", i["id"])
         self.assertEqual(m["steps"][0]["canAsk"], ["reference_reel", "topic"])
-        saves = {sv["id"] for s in m["steps"] for sv in s["saves"]}
-        self.assertEqual(saves, {"breakdown", "breakdown_report", "remake_plan", "plan", "script", "scene_plan", "overlap",
-                                 "shape", "cleanup", "captures", "verify"})
-        self.assertNotIn("reference_reel", saves)
+        self.assertEqual([sv["id"] for s in m["steps"] for sv in s["saves"] if sv["kind"] == "image"], ["page_%d" % n for n in range(1, 13)])
         self.assertEqual(m["providers"] if "providers" in m else m["needs"]["providers"], [])
         self.assertEqual(m["needs"]["os"], ["macos"])
 
-    def test_both_pages_say_once_near_the_top_that_cfw_cannot_save_this_recipe(self):
+    def test_both_pages_say_near_the_top_that_a_plan_is_not_a_post(self):
         for name in ("README.md", "SKILL.md"):
             page = read(os.path.join(H.RECIPE, name))
             top = page.split("\n## ", 1)[0]
             with self.subTest(page=name):
-                self.assertIn("This recipe is a guide to follow by hand or with your own agent. CFW cannot save it, because it makes a plan "
-                              "and not a post. A bot that wants a recipe to save starts from ", top)
+                self.assertIn("This recipe makes a plan you can look at, as pictures. CFW saves it like any other picture recipe, with `postKind` "
+                              "`carousel`, because there are always two or more pages.", top)
+                self.assertIn("**A plan is never a post:** always order it as a test order (`place_render_order` with `testMode: true`), because CFW "
+                              "never publishes the result of a test order.", top)
+                self.assertIn("Never put this recipe in an automation: an automation places ordinary orders", top)
                 self.assertIn("`r-reel-remake`", top)
-                self.assertEqual(page.count("cannot save"), 1)
-                self.assertNotRegex(page, r"(?i)recipe library|own recipe|brand recipe|tools for saving|does not save|an image or a video")
+                self.assertNotIn("cannot save", page)
+        self.assertIn("a plan and not a post", read(os.path.join(H.STEPS, "04-final-checks.md")))
         self.assertTrue(os.path.isfile(os.path.join(H.REPO, "recipes", "r-reel-remake", "SKILL.md")))   # where both pages send a bot
 
     def test_the_steps_follow_the_per_step_folder_contract(self):
-        names = ("01-breakdown-and-script.md", "02-plan-our-version.md", "03-final-checks.md")
+        names = ("01-breakdown-and-script.md", "02-plan-our-version.md", "03-draw-the-plan.md", "04-final-checks.md")
         texts = [read(os.path.join(H.STEPS, n)) for n in names]
         bash = ["\n".join(re.findall(r"```bash\n(.*?)\n```", x, re.S)) for x in texts]
         for b in bash[1:]:
-            self.assertNotIn("ref/", b)                               # steps 2 and 3 never touch the reference
+            self.assertNotIn("ref/", b)                               # steps 2 to 4 never touch the reference
             self.assertNotIn("measure_shots", b)
+            self.assertIn("prior/", b)
+            self.assertNotIn("cleanup_reference.py", b)
+            self.assertNotIn("check_overlap.py", b)
         self.assertIn("prior/breakdown.json", bash[1])
         self.assertIn("prior/script.md", bash[1])
-        self.assertIn("prior/", bash[2])
         self.assertNotIn("prior/", bash[0])                           # step 1 has nothing before it
         self.assertIn("cleanup_reference.py", bash[0])
-        self.assertNotIn("cleanup_reference.py", bash[1] + bash[2])
         self.assertIn("check_overlap.py", bash[0])
-        self.assertNotIn("check_overlap.py", bash[1] + bash[2])
         shared = read(os.path.join(H.STEPS, "_shared.md"))
         self.assertIn("fresh **step work folder**", shared)
         self.assertNotIn("one work folder", shared.replace("in one work folder from start", ""))
         readme = read(os.path.join(H.RECIPE, "README.md"))
-        self.assertNotIn("All three steps run in one work folder", readme)
+        self.assertNotRegex(readme, r"All (three|four) steps run in one work folder")
         self.assertIn("prior/", readme)
 
     def test_the_step_text_gets_the_proof_run_details_right(self):
@@ -1003,6 +1144,8 @@ class Hygiene(unittest.TestCase):
         self.assertIn("PREVIEW.md", two)
         self.assertIn("effect.yaml", two)
         self.assertNotIn("effect's own README", two)
+        self.assertIn("With `presenter` `no`, use neither `split_presenter_media` nor `fullframe_presenter`: put a card, a drawing or a screen in their place.", two)
+        self.assertIn("N is `count` in `prior/pages.json`", read(os.path.join(H.STEPS, "04-final-checks.md")))
         for word in ("missed_cut", "split_at_s", "Word budget", "clipped at 1.0", "browser_page", "keyword_caption",
                      "screen_recording", "title_card_over_media", "every image file anywhere under `work/`"):
             self.assertIn(word, one, word)
@@ -1010,8 +1153,8 @@ class Hygiene(unittest.TestCase):
     def test_the_skill_names_the_blocks_it_uses_and_they_exist(self):
         skill = read(os.path.join(H.RECIPE, "SKILL.md"))
         self.assertRegex(skill, r"(?m)^name: r-reel-remake-plan$")
-        self.assertRegex(skill, r"(?m)^dependsOn: \[b-audio, b-reel-breakdown, b-page-capture, b-broll-sync\]$")
-        for name in ("b-audio", "b-broll-sync", "b-reel-breakdown"):
+        self.assertRegex(skill, r"(?m)^dependsOn: \[b-audio, b-reel-breakdown, b-page-capture, b-broll-sync, b-qa-gate\]$")
+        for name in ("b-audio", "b-broll-sync", "b-reel-breakdown", "b-page-capture", "b-qa-gate"):
             self.assertTrue(os.path.isdir(os.path.join(H.BLOCKS, name)))
 
 

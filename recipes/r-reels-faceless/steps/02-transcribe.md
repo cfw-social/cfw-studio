@@ -1,6 +1,8 @@
 # Transcribe
 
-Read `_shared.md` first. Receive `prior/voice_bed.mp4` and the exact script. Produce
+Read `_shared.md` first. Receive `prior/voice_bed.mp4` and the exact script, `work/script.txt`. When `work/` is
+fresh, make it again with the first command in step 1. If you changed the script in step 1, that command gives the
+older words: use them only to spell names. Produce
 `saves/transcripts.json` with `duration` and `words`. Word timestamps are ground truth for scenes,
 b-roll and captions; never invent, scale or move them to fit a picture. Speech to text is local
 and belongs to the `b-audio` block. No hosted speech-to-text, no key lookup and no silent switch to

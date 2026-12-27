@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-faceless",
-  "recipeVersion": "2026.12.3",
+  "recipeVersion": "2026.12.4",
   "label": "Faceless reel",
   "deliverable": {
     "kind": "video",
@@ -22,10 +22,24 @@
       "id": "script",
       "label": "Voice-over script",
       "kinds": ["text"],
-      "required": true,
-      "count": { "min": 1, "max": 1 },
-      "neededAt": "start",
-      "prompt": "Paste the narration script (roughly 80–230 words for a 30–90 second reel): a hook line first, then one idea per sentence, ending on the call to action."
+      "required": false,
+      "count": { "min": 0, "max": 1 },
+      "neededAt": { "step": "write_script" },
+      "prompt": "Paste the narration script (roughly 80–230 words for a 30–90 second reel): a hook line first, then one idea per sentence, ending on the call to action. No script? Leave this empty: your bot looks the topic up, writes the script and shows it to you."
+    },
+    {
+      "id": "script_check",
+      "label": "When your bot writes the script",
+      "kinds": ["choice"],
+      "required": false,
+      "count": { "min": 0, "max": 1 },
+      "neededAt": { "step": "write_script" },
+      "prompt": "Do you want to see the script before your bot makes the voice?",
+      "choices": [
+        { "id": "show_me", "label": "Show me the script first" },
+        { "id": "go_ahead", "label": "Go ahead without asking" }
+      ],
+      "default": "show_me"
     },
     {
       "id": "voice_id",
@@ -67,6 +81,22 @@
     }
   ],
   "steps": [
+    {
+      "id": "write_script",
+      "label": "Research and write the script",
+      "weight": 5,
+      "runsOn": "computer",
+      "uses": { "tools": ["python3"] },
+      "when": "always",
+      "instructions": "steps/00-write-script.md",
+      "saves": [{ "id": "script_note", "kind": "json", "preview": false }],
+      "checks": [
+        { "id": "script_length", "label": "The script has a length this reel can hold" },
+        { "id": "facts_have_sources", "label": "Every fact has a source, or the words are the person's own" }
+      ],
+      "maxCheckRetries": 2,
+      "canAsk": ["script"]
+    },
     {
       "id": "voice_over",
       "label": "Generate the voice-over",
@@ -114,7 +144,7 @@
     {
       "id": "render_graphics",
       "label": "Render the graphics",
-      "weight": 30,
+      "weight": 25,
       "runsOn": "computer",
       "uses": { "tools": ["ffmpeg", "ffprobe", "node>=22", "npm", "chromium", "python3"] },
       "when": "always",

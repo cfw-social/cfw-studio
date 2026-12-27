@@ -16,6 +16,7 @@ from rp_common import Stop, normalize
 MEDIA_SOURCES = ("own_footage", "screen_capture", "graphic_card", "effect_sample", "illustration", "stock_licensed", "none")
 ORDINALS = ("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten")
 PRESENTER = ("yes", "no")
+PRESENTER_SHOTS = ("split_presenter_media", "fullframe_presenter")
 VISUAL_KEYS = ("id", "start_s", "end_s", "mirrors_beat", "shot_type", "media_source", "effect", "label", "caption_cues")
 ID = re.compile(r"V[0-9]{2,3}")
 PAGE_ID = re.compile(r"(V[0-9]{2,3}|[a-z0-9][a-z0-9-]{0,40})")
@@ -72,9 +73,10 @@ def structure_problems(obj, effects_dir=None):
         if missing:
             bad.append("%s: missing %s" % (w, missing[0]))
             continue
-        if not (type(v["id"]) is str and ID.fullmatch(v["id"])) or v["id"] in seen:
+        number = int(v["id"][1:]) if type(v["id"]) is str and ID.fullmatch(v["id"]) else None
+        if number is None or number in seen:                 # V01 and V001 are one name on the pages
             bad.append("%s: bad id" % w)
-        seen.add(v["id"])
+        seen.add(number)
         if not (num(v["start_s"], 2) and num(v["end_s"], 2) and v["start_s"] < v["end_s"]):
             bad.append("%s: bad start_s or end_s" % w)
         if not (type(v["mirrors_beat"]) is str and BEAT.fullmatch(v["mirrors_beat"])):
@@ -109,9 +111,32 @@ def structure_problems(obj, effects_dir=None):
                 bad.append("%s: bad caption cue" % w)
             elif num(v["start_s"], 2) and num(v["end_s"], 2) and not v["start_s"] <= c["t"] < v["end_s"]:
                 bad.append("%s: a caption cue is outside the visual" % w)
-        if v["media_source"] == "own_footage" and obj["presenter"] != "yes":
-            bad.append("%s: own_footage needs presenter yes" % w)
+        if obj["presenter"] != "yes" and v["shot_type"] in PRESENTER_SHOTS:
+            bad.append("%s: presenter is no, so show a card, a drawing or a screen here, not the presenter" % w)
+        elif obj["presenter"] != "yes" and v["media_source"] == "own_footage":
+            bad.append("%s: presenter is no, so own_footage cannot be used: choose another media_source" % w)
     return bad
+
+
+def shoot_list(visuals):
+    """What a person films or finds, each with its visuals. A split shot is in two rows, the presenter and the media
+    beside them, unless the bot makes that media or there is none."""
+    def media(source):
+        return [v for v in visuals if v["media_source"] == source]
+    return (("Presenter on camera", [v for v in visuals if v["shot_type"] in PRESENTER_SHOTS]),
+            ("Other clips you film", [v for v in media("own_footage") if v["shot_type"] != "fullframe_presenter"]),
+            ("Screen recordings or page pictures", media("screen_capture")),
+            ("Stock clips with a licence", media("stock_licensed")))
+
+
+def build_list(visuals):
+    """What the bot makes, each with its visuals. With no media and no presenter, the picture itself is still to be made."""
+    def made(v):
+        if v["media_source"] == "none" and v["shot_type"] not in PRESENTER_SHOTS:
+            return "illustration" if v["shot_type"] == "illustration_only" else "graphic_card"
+        return v["media_source"]
+    return tuple((name, [v for v in visuals if made(v) == source])
+                 for name, source in (("Cards", "graphic_card"), ("Drawings", "illustration"), ("Effect clips", "effect_sample")))
 
 
 def page_problems(pages, visuals):

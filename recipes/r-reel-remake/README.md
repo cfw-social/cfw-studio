@@ -19,7 +19,7 @@ step 4  assemble              --> HyperFrames project (build_comp.mjs) --> reel.
 step 5  final_checks          --> quality gate + looks --> final.mp4 + qa_report.json
 ```
 
-The plan recipe [`r-reel-remake-plan`](../r-reel-remake-plan/) is steps 1 and 2 on their own: it stops at a plan and renders nothing. This recipe goes on to the finished reel.
+The plan recipe [`r-reel-remake-plan`](../r-reel-remake-plan/) does the work of steps 1 and 2 only. It stops at a plan, drawn as pictures, and makes no video. This recipe goes on to the finished reel.
 
 ## 2. What you need
 

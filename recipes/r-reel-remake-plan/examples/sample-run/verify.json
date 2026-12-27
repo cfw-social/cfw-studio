@@ -45,6 +45,10 @@
       "status": "PASS"
     },
     {
+      "id": "save_pages.json",
+      "status": "PASS"
+    },
+    {
       "id": "breakdown_schema",
       "status": "PASS"
     },
@@ -74,6 +78,10 @@
     },
     {
       "id": "captures_receipt",
+      "status": "PASS"
+    },
+    {
+      "id": "pages_drawn",
       "status": "PASS"
     },
     {
