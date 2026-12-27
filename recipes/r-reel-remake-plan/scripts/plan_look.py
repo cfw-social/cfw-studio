@@ -45,8 +45,10 @@ def colours(brand):
     muted = mix(bg, fg, 0.72)
     if contrast(muted, card) < 4.5:
         muted = fg
+    line = mix(bg, fg, 0.2)
+    bar, track = next(p for p in ((accent, line), (accent, bg), (fg, line), (fg, bg)) if contrast(*p) >= 3)    # the last pair is 4.5 or more
     on_accent = max(("#000000", "#FFFFFF"), key=lambda c: contrast(c, accent))
-    return {"bg": bg, "fg": fg, "accent": accent, "card": card, "muted": muted, "line": mix(bg, fg, 0.2),
+    return {"bg": bg, "fg": fg, "accent": accent, "card": card, "muted": muted, "line": line, "bar": bar, "track": track,
             "soft": mix(card, accent, 0.3), "onaccent": on_accent}
 
 

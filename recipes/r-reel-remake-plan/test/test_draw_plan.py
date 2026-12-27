@@ -6,6 +6,7 @@
 A stand-in for b-page-capture reads each page over 127.0.0.1 and keeps its HTML, so the tests can read what a browser
 would draw. One test uses the real block with a real Chrome; it is skipped, by name, when there is no Chrome.
 """
+import errno
 import hashlib
 import html
 import json
@@ -20,7 +21,8 @@ from unittest import mock
 import helpers as H
 from helpers import SCRIPT, WorkDir, deep, read, read_bytes, valid_breakdown, valid_plan, visual, write
 
-import draw_plan  # noqa: E402  (path set by helpers)
+import check_plan  # noqa: E402  (path set by helpers)
+import draw_plan  # noqa: E402
 import plan_look  # noqa: E402
 import plan_pages  # noqa: E402
 from rp_common import Stop, write_atomic  # noqa: E402
@@ -99,7 +101,7 @@ class DrawPlan(WorkDir):
         self.assertEqual(film, ["You film or find", "Presenter on camera", "4 clips, 20 s", "Other clips you film", "1 clip, 5 s",
                                 "Screen recordings or page", "2 clips, 10 s", "pictures"])
         self.assertEqual(make, ["Your bot makes", "Effect clips", "2 pieces, 10 s", "Effects to use: Giant captions, Stamp"])
-        bars = re.findall(r'<i style="left:(\d+)px;top:\d+px;width:(\d+)px;height:22px;background:var\(--accent\)', self.html_pages()[0])
+        bars = re.findall(r'<i style="left:(\d+)px;top:\d+px;width:(\d+)px;height:22px;background:var\(--bar\)', self.html_pages()[0])
         whole = plan_pages.WIDTH - 450
         self.assertEqual([(int(a), int(b)) for a, b in bars], [(200 + round(whole * a / 30), round(whole * b / 30)) for a, b in ((0, 5), (5, 10), (15, 10), (25, 5))])
 
@@ -222,6 +224,54 @@ class DrawPlan(WorkDir):
         self.assertEqual(sorted(os.listdir(self.p("saves"))), before)
         self.assertEqual([n for n in before if read_bytes(self.p("saves", n)) != b"good " + n.encode()], ["page_1.png"])
 
+    def stopped(self):
+        with self.assertRaises(Stop) as stopped:
+            draw_plan.run(["--workdir", self.work, "--blocks-dir", self.blocks])
+        return stopped.exception.code, stopped.exception.msg
+
+    def test_an_old_page_or_a_page_list_that_is_in_use_gets_the_same_plain_message(self):
+        self.put_json("prior/remake_plan.json", busy_plan(8))
+        self.draw()
+        last = "saves/page_%d.png" % json.loads(read(self.p("saves", "pages.json")))["count"]
+        self.put_json("prior/remake_plan.json", valid_plan())
+        in_use = PermissionError(13, "in use")
+        text = "cannot replace %s: close the program that has it open, then draw the pages again"
+        remove = os.remove
+        with mock.patch.object(draw_plan.os, "remove", lambda path: (_ for _ in ()).throw(in_use) if path.endswith(os.path.basename(last)) else remove(path)):
+            self.assertEqual(self.stopped(), (1, text % last))
+        with mock.patch.object(draw_plan, "write_json", self.fails_at("saves/pages.json", in_use, draw_plan.write_json)):
+            self.assertEqual(self.stopped(), (1, text % "saves/pages.json"))
+
+    @staticmethod
+    def fails_at(name, error, real):
+        def write_it(root, relpath, data):
+            if relpath == name:
+                raise error
+            return real(root, relpath, data)
+        return write_it
+
+    def test_a_full_disk_and_any_other_reason_are_named(self):
+        self.draw()
+        for number, text in ((errno.ENOSPC, "cannot write saves/page_2.png: the disk is full. Free some space, then draw the pages again"),
+                             (errno.EIO, "cannot write saves/page_2.png: %s" % os.strerror(errno.EIO))):
+            with self.subTest(number=number), mock.patch.object(draw_plan, "write_atomic", self.fails_at("saves/page_2.png", OSError(number, os.strerror(number)), write_atomic)):
+                self.assertEqual(self.stopped(), (1, text))
+
+    @unittest.skipIf(os.name == "nt" or getattr(os, "geteuid", lambda: 1)() == 0, "a read-only folder does not stop this user")
+    def test_a_read_only_folder_is_named(self):
+        for name in ("saves", "work"):
+            with self.subTest(name=name):
+                os.makedirs(self.p(name), exist_ok=True)
+                os.chmod(self.p(name), 0o555)
+                self.addCleanup(os.chmod, self.p(name), 0o755)
+                self.assertRegex(self.draw(code=1), r"cannot write %s\S*: the folder is read-only\. Allow writing to it, then draw the pages again" % name)
+                os.chmod(self.p(name), 0o755)
+
+    def test_an_old_page_12_does_not_stay(self):
+        write(self.p("saves", "page_12.png"), "old")
+        self.draw()
+        self.assertFalse(os.path.exists(self.p("saves", "page_12.png")))
+
     def test_a_missing_block_is_exit_3(self):
         r = self.run_script("draw_plan.py", "--blocks-dir", os.path.join(self.outside, "nowhere"))
         self.assertEqual(r.returncode, 3)
@@ -319,6 +369,21 @@ class Layout(unittest.TestCase):
                 self.assertRegex(page, r">1 (clip|piece), 30 s<", (shot, media))
                 self.assertEqual("Presenter on camera" in page, "presenter" in shot, (shot, media))
 
+    def test_page_1_and_plan_md_count_the_same_things_to_make(self):
+        made = {"graphic_card": "Cards", "illustration": "Drawings", "effect_sample": "Effect clips"}
+        for shot in plan_pages.SHOTS:
+            for media in plan_pages.MEDIA:
+                want = made.get(media)
+                if media == "none" and "presenter" not in shot:                      # nothing is filmed or found, so the bot makes the picture
+                    want = "Drawings" if shot == "illustration_only" else "Cards"
+                plan = dict(valid_plan(), visuals=[visual(1, "hook", 0.0, 30.0, shot_type=shot, media_source=media)])
+                cards = [words_of("".join(p.html)) for p in plan_pages.overview(plan, "")]
+                page = [card[1:] for card in cards if card[0] == "Your bot makes"]
+                build = check_plan.plan_md(plan).split("## Build list\n\n")[1].split("\n\n")[0].splitlines()
+                with self.subTest(shot=shot, media=media):
+                    self.assertEqual(page, [[want, "1 piece, 30 s"]] if want else [])
+                    self.assertEqual(build, ["- %s: %s" % (n, "V01" if n == want else "none") for n in ("Cards", "Drawings", "Effect clips", "effects")])
+
     def test_a_part_that_runs_over_starts_the_next_page_with_its_name(self):
         pages = self.pages(busy_plan(9))
         for before, after in zip(pages[1:], pages[2:]):
@@ -346,6 +411,24 @@ class Look(unittest.TestCase):
         for palette in (None, {}, "x", {"bg": "#000000"}, {"bg": "#777777", "fg": "#888888", "accent": "#FF0000"}, {"bg": "red", "fg": "#FFFFFF", "accent": "#FF0000"},
                         {"bg": "#FFFFFF;}", "fg": "#000000", "accent": "#FF0000"}, {"bg": 1, "fg": 2, "accent": 3}):
             self.assertEqual(plan_look.colours({"palette": palette})["bg"], plan_look.DEFAULT_COLOURS[0], palette)
+        self.assertEqual(plan_look.colours({"palette": {"bg": "#777777", "fg": "#888888", "accent": "#FF0000"}})["accent"], "#FF0000")
+
+    def test_the_bars_of_page_1_can_be_seen_on_every_palette(self):
+        page = "".join("".join(p.html) for p in plan_pages.overview(valid_plan(), ""))
+        (track, bar), = set(zip(*[iter(re.findall(r"height:22px;background:var\(--(\w+)\)", page))] * 2))
+        rng = random.Random(9)
+        some = (lambda: rng.randrange(0x1000000), lambda: rng.randrange(256) * 0x010101, lambda: sum(rng.randrange(80) << s for s in (0, 8, 16)))
+        palettes = [{"bg": "#FFFFFF", "fg": "#000000", "accent": "#CCCCCC"}, {"primary": "#0F172A", "accent": "#334155"}]      # both were unseen once
+        for n in range(24000):
+            keys = ("accent",) if n % 4 == 0 else ("bg", "fg", "accent")
+            palettes.append({k: "#%06x" % some[n % 3]() for k in keys})
+        bad = [p for p in palettes for c in [plan_look.colours({"palette": p})] if plan_look.contrast(c[bar], c[track]) < 3]
+        self.assertEqual((len(bad), bad[:3]), (0, []))
+
+    def test_a_bar_keeps_the_brand_colour_when_it_can_be_seen(self):
+        for palette in ({}, {"bg": "#101820", "fg": "#FFFFFF", "accent": "#FEE715"}, {"bg": "#FFFFFF", "fg": "#111111", "accent": "#0055FF"}):
+            c = plan_look.colours({"palette": palette})
+            self.assertEqual((c["bar"], c["track"]), (c["accent"], c["line"]), palette)
 
     def test_text_can_be_read_on_every_palette_that_is_used(self):
         rng = random.Random(5)

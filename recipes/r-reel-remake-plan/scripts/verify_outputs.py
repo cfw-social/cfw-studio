@@ -13,7 +13,8 @@ It reads the earlier steps' saves from prior/ (named by save id, so prior/breakd
   the overlap and cleanup receipts say PASS, and the ref folder, the frames, the storyboard, the looks
   list and any image under work/ are gone;
   pages.json lists 2 to 12 pages drawn from this plan and this script, each picture is there with the size and hash it had
-  when it was drawn, and every beat and every visual of the plan is on the pages, each visual once and in order;
+  when it was drawn, every beat and every visual of the plan is on the pages, each visual once and in order, and prior/
+  holds no page_N.png that pages.json does not list (a page of an older plan);
   scene_plan.json passes b-broll-sync's validate-scene-plan.js. The script's words are rebuilt from
   prior/script.md for that check, so it needs nothing left over from step 2. A validator FAIL is a FAIL.
   When node is not installed the check is skipped, with a printed note and "skipped" in verify.json:
@@ -24,6 +25,7 @@ and the overlap limit (overlap_limit). Exit 0 pass, 1 fail, 2 bad input.
 import argparse
 import hashlib
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -51,6 +53,10 @@ def page_problem(root, prior, plan):
         return "pages.json does not list %d to %d pages" % (MIN_PAGES, MAX_PAGES)
     if doc.get("drawn_from") != drawn_from(plan, read_text(root, os.path.join(prior, "script.md"), 200_000)):
         return "the pages show an older plan or script: run step 3 again"
+    old = [n for n in sorted(os.listdir(resolve(root, prior))) if re.fullmatch(r"page_\d+\.png", n.lower())
+           and n.lower() not in ["page_%d.png" % k for k in range(1, len(rows) + 1)]]
+    if old:
+        return "%s/%s is not in pages.json (it lists %d pages): it is from an older plan, so take it out of %s/" % (prior, old[0], len(rows), prior)
     beats, visuals = [], []
     for n, row in enumerate(rows, 1):
         if not isinstance(row, dict) or row.get("file") != "page_%d.png" % n:

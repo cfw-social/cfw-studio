@@ -133,6 +133,16 @@ class TheWords(unittest.TestCase):
         self.assertEqual((note["answer"], [page["title"] for page in note["pages"]]), ("Yes, looks good!", ["Plants in winter"]))
         self.step_01_reads(BOTS)
 
+    def test_an_answer_that_says_nothing_leaves_the_question_open(self):
+        self.write_and_ask()
+        for nothing in ("", "\u2026", "\u2014", "\u200d"):
+            self.person_types(nothing)
+            self.refused(SAVE_YES, "holds no short answer")
+        self.assertTrue(self.is_there("needs_input.json"))
+        self.person_types("\u0b86\u0bae\u0bcd")
+        self.bot(SAVE_YES)
+        self.step_00_ends("written", BOTS)
+
     def test_go_ahead_skips_the_question_only_when_the_brief_names_every_page(self):
         self.write()
         self.refused(SAVE_GO_AHEAD, "does not say go_ahead")

@@ -46,6 +46,8 @@ The run was made when the breakdown scripts were still inside this recipe. They 
 
 On 2026-12-26, on macOS with Google Chrome 158 and `b-page-capture`: `draw_plan.py` drew the saved plan and script as five pages in about 5 seconds. The brief gave a name and no colours, so the pages use the plain dark set. Each page passed the measured checks of `b-qa-gate`, and an agent looked at all five. A review then found that the shoot list, and so page 1, named only two of the nine visuals that need the presenter on camera: it left out the split screens. `plan.md` and the pages were made again with the corrected scripts. Only the shoot list, page 1 and `pages.json` changed. Then `verify_outputs.py` ran on all the saves: `VERIFY: PASS (22 checks, scene plan validator: ok)`.
 
+On 2026-12-27 steps 2 to 4 ran again on the same saved plan and script, after the scripts were corrected once more. Only `plan.md`, page 1 and `pages.json` changed. `verify_outputs.py` passed with the same 22 checks.
+
 ## How the answers were filled
 
 By the agent's own vision. The agent opened the three frames of every shot (as one side-by-side sheet for each group of four or fewer shots, so every frame was seen) and three full-size frames to measure the layout boxes and sample three colours. It wrote `work/shot_answers.json`, `work/pattern_answers.json` and `work/layout_answers.json`. It counted words on the frames and did not type any. No shot showed two different pictures, so no `split_at_s` was needed here. A different bot may answer differently: the labels are a judgement, with confidence at most 0.8 here.
@@ -63,7 +65,7 @@ It chose five effects from `effects/` (`e-stamp`, `e-pullback`, `e-countdown-beh
 | `remake_plan.json`, `plan.md` | Our plan, visual by visual, with a shoot list and a build list (step 2) |
 | `scene_plan.json` | The scene plan in `b-broll-sync`'s format. The reference's fourth shot lasts 0.97 s, so its visual (V04) was merged into the one before it (step 2) |
 | `captures.json` | The page capture receipt (step 2). Our plan names no page, so nothing was captured and the status is `none` |
-| `page_1.png` to `page_5.png`, `pages.json` | The plan as pages, and the list of them (step 3). Drawn on 2026-12-26 |
+| `page_1.png` to `page_5.png`, `pages.json` | The plan as pages, and the list of them (step 3). Page 1 and the list are from 2026-12-27, the other pages from 2026-12-26 |
 | `verify.json` | The final check (step 4). Made again on 2026-12-26 from the saves in this folder: it also shows the word window (0.15) and the overlap limit (6), and passed (22 checks, scene plan validator ok) |
 | `storyboard.jpg` | The middle frame of every shot of our own reel, six to a row. Step 1 deletes the storyboard, so this is the one `measure_shots.py` made in the same step 1 run, copied out before the clean-up |
 
