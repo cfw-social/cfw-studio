@@ -42,7 +42,7 @@ One entry point: `scripts/script_note.py` (Python 3.9 or newer, standard library
 | `--draft`, `--checked`, `--brief` | `work/script_draft.json`, `work/script_checked.json`, `brief.json` | Other names for these files |
 | `--out` | see the table above | Where to write |
 | `--min-words` (`save` and `text`) | 60 | From this many words on, a typed text is a script. A shorter one is an answer |
-| `--person-text` (`check` and `save`) | none | What the person typed so far. `check` takes its numbers as known. `text` does not take it for a newer script |
+| `--person-text` (`check` and `save`) | none | What the person typed so far. `check` takes its numbers as known. `text` does not take it for a newer script, also when they send the same words again: it then prints what to run. Name the folder, not a file in it |
 | `--note` (`text`) | `prior/script_note.json` | The note to read |
 
 Exit codes: `0` done | `1` a rule failed, and nothing was written | `2` bad usage, a file that cannot be read, or an unsafe path. It has no exit 3: it needs no tool, key or model.
@@ -64,11 +64,13 @@ A typed input is one `.md` or `.txt` file, or a `.json` file with `text`. Two te
 |---|---|
 | A script that is too short or too long. Words are counted by the spaces between them | The length of a script in a language written without spaces |
 | Brackets, formatting marks, list marks, part names such as `HOOK:`, web addresses | A stage direction written as plain words |
-| A number in digits that is not in the brief, the person's words or a listed fact | A number written as a word, or stuck to letters (`MP3`, `Rs500`). The same number used for something else (5 shops, 5 years). A made-up name, a false claim |
-| A fact said to come from the brief or the person, with a number they never gave | Whether a page really says it, or whether the brand's notes do. The bot opens the page and reads the line |
+| A number in digits that is not in the brief, the person's words or a listed fact | A number written as a word, or stuck to letters that are not a currency (`MP3`). A size word it does not know (`5 juta`). The same number used for something else (5 shops, 5 years). A made-up name, a false claim |
+| A fact said to come from the brief or the person, with a number they never gave | Whether a page really says it, or whether the brand's notes do. The bot opens the page, or the notes, and reads the line. `--go-ahead` cannot find it either |
 | A page the brief does not name. Its fact then needs the person's yes | |
 
-Digits in a web address, a handle, a tag or a long mixed code do not count as facts. A number is read whole: `12,000`, `12.000`, `12k` and `12 thousand` are one number, `2,50,000` is 2.5 lakh and `1,5` is 1.5. The words it knows for size are thousand, lakh, million, crore and billion.
+Digits in a web address, a handle, a tag or a long mixed code do not count as facts. A number is read whole: `12,000`, `12.000`, `12 000`, `12k` and `12 thousand` are one number, `2,50,000` is 2.5 lakh, `1,5` is 1.5 and `5½` is 5.5. `RM50`, `Rs500` and `@50` hold a number too. A date such as `24.12.2026` in a source also gives its day, month and year. A bare number in `brief.json` counts.
+
+The words it knows for size are dozen, hundred, thousand (`k`, grand), lakh (lac, `5L`), million (`m`, `mm`, `mn`, `mln`, `mio`), crore (`cr`), billion (`b`, `bn`, milliard, `mrd`) and trillion (`tn`, `5T`). When a mark can mean two things, it takes the size: `5 m` is 5 million, so write `5 metres`.
 
 ## The note
 
@@ -113,7 +115,7 @@ A recipe calls this block as `../../blocks/b-script/scripts/script_note.py`.
 
 | What | Status | Detail |
 |---|---|---|
-| Automated tests | 63 tests, as of 2026-12-26 | `python3 -I -m unittest discover -s blocks/b-script/test -v`, from the repository root |
+| Automated tests | 73 tests, as of 2026-12-27 | `python3 -I -m unittest discover -s blocks/b-script/test -v`, from the repository root |
 | Run on which operating systems | macOS only; Windows and Linux not run | The tests ran on macOS with Python 3.9.6, 3.13.13, 3.14.4 and 3.15.2 |
 | Run with a real provider account | no provider | No key, no account |
 | Used in a real start-to-finish recipe run | no | The two recipes' tests run its commands from the step pages. No real order has used it yet |

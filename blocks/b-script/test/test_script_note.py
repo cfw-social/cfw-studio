@@ -141,6 +141,49 @@ class CheckADraft(Case):
                 self.draft(WORDS.replace("14 days", spoken), [])
                 self.check()
 
+    def accepts(self, brief, spoken, code=0):
+        with self.subTest(brief=brief, spoken=spoken):
+            self.put("brief.json", brief if isinstance(brief, dict) else {"intent": brief})
+            self.draft(WORDS.replace("14 days", spoken), [])
+            out = self.check(code=code)
+            if code:
+                self.assertIn("no source for: ", out)
+
+    def test_a_true_number_is_known_with_its_currency_attached(self):
+        for brief, spoken in (("Meals from RM50", "50 ringgit"), ("Meals from Rs500", "500 rupees"), ("AED500 fee", "500 dirhams"), ("Combo @50 rupees", "50 rupees"),
+                              ("Combo @Rs50", "50 rupees"), ("Combo @50/-", "RM50"), ("50 ringgit", "RM50"), ("RM5k a month", "5,000 ringgit"), ("500rs", "Rs500"),
+                              ("5  million people", "5 million people"), ("12\u202f000 clients", "12,000 clients"), ("2 500 people", "2,500 people"),
+                              ("5\u00bd million", "5.5 million"), ("\u00be of people", "\u00be of people"), ("5\u2153 years", "5\u2153 years")):
+            self.accepts(brief, spoken)
+        self.put("brief.json", {"intent": "Meals from RM50"})
+        self.draft(WORDS.replace("14 days", "50 days"), [{"says": "Meals from 50 ringgit", "source": "brief"}])
+        self.check()
+
+    def test_a_date_in_the_brief_gives_its_day_and_its_year(self):
+        for spoken in ("24 December 2026", "24.12.2026"):
+            self.accepts("Open on 24.12.2026", spoken)
+        self.accepts("Open on 2026.12.24", "24 December 2026")
+        self.accepts("Version 1.2.3", "3 loaves", code=1)
+
+    def test_a_bare_number_in_the_brief_is_known(self):
+        brief = {"intent": "Bread", "brand": {"founded": 2019, "rating": 4.5, "sold": 1e6, "open": True}}
+        for spoken in ("2019 loaves", "4.5 stars", "1 million loaves"):
+            self.accepts(brief, spoken)
+        self.accepts(brief, "1 loaf", code=1)
+        self.accepts({"intent": json.dumps({"founded": 2019, "about": "Bread\n77 loaves"})}, "2019 and 77 loaves")
+
+    def test_a_made_up_size_is_refused(self):
+        for brief, spoken in [("5 shops", s) for s in ("5 k people", "$5 M in sales", "$5 B in sales", "5mn people", "5 mn people", "5 lacs people", "5 cr rupees",
+                                                       "\u20b95L", "5MM users", "$5T", "5 trillion", "5 hundred people", "5 dozen", "5\u00bd million people",
+                                                       "5\u00bd years", "5\u2153 years", "5\u2011million people", "5\nmillion people", "5 hundred thousand people",
+                                                       "5 m\u0131llion people")] + \
+                [("5 billion", "5 Billionen Euro"), ("5 hundred shops", "5 hundred thousand people"), ("Bread", "only @99 rupees"), ("Bread", "only @99rupees"), ("Bread", "only @Rs99"),
+                 ("Bread", "only RM99"), ("Bread", "\u00be of people"), ("2 shops, 500 loaves", "2 500 people"), ("2 shops, 500 loaves", "2\n500 people"),
+                 ("2 shops, 500 loaves", "2'500 people"), ("2 shops", "2 500,000 people")]:
+            self.accepts(brief, spoken, code=1)
+        self.accepts({"a": "2 shops", "b": "500 loaves"}, "2 shops and 500 loaves")
+        self.accepts("5 T-shirts", "5 shirts")
+
     def test_digits_in_a_handle_a_link_or_an_id_in_the_brief_are_not_facts(self):
         self.put("brief.json", {"intent": "Bread, see www.example.com/66", "brand": {"handle": "@bakery77", "site": "https://example.com/88",
                                                              "voiceId": "abc99def1234567", "accent": "#998877"}})
@@ -293,6 +336,18 @@ class AskThePerson(Case):
         self.check()
         self.ask(code=1)
 
+    def test_a_question_that_could_not_be_written_was_not_asked(self):
+        self.draft()
+        self.check()
+        (self.wd / "needs_input.json").mkdir()
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), "ask", "--kind", "approve", "--input", "script"], cwd=str(self.wd), capture_output=True, timeout=60)
+        self.assertEqual((r.returncode, r.stdout), (1, b""))
+        self.assertIsNone(self.get("work/script_checked.json")["asked"])
+        (self.wd / "needs_input.json").rmdir()
+        self.put("inputs/script/script.md", "make it about cakes")
+        self.assertIn("nobody was asked", self.run_it("save", "--as", "written", "--yes", "inputs/script", code=1))
+        self.assertNotIn("saves/script_note.json", self.files())
+
     def test_it_only_asks_about_a_checked_draft(self):
         self.draft()
         self.ask(code=2)
@@ -433,6 +488,39 @@ class SaveTheWords(Case):
             self.assertIn("holds no short answer", self.written("--yes", "inputs/script", code=1))
         self.assertNotIn("saves/script_note.json", self.files())
 
+    def test_an_answer_with_no_letter_or_digit_is_not_a_yes(self):
+        self.draft()
+        self.check()
+        self.ask()
+        for marks in ("\u2026", "\u2014", '""', "\u201c\u201d", "\uff1f", "\u061f", "\u3002", "*", "/", "()", "_", "\u00ad", "\u200d", "\ufe0f", "\u0301", "\u2800",
+                      "\u3164", "\u30fc", "\u0640", "\U0001F44E", "\u274c", "\U0001F914"):
+            with self.subTest(ascii(marks)):
+                for name, body in (("script.md", marks), ("script.json", {"text": marks})):
+                    self.put("inputs/script/" + name, body)
+                    self.assertIn("holds no short answer", self.written("--yes", "inputs/script", code=1))
+                    (self.wd / "inputs/script" / name).unlink()
+        self.assertNotIn("saves/script_note.json", self.files())
+        self.assertIn("needs_input.json", self.files())
+
+    def test_a_yes_in_any_script_and_a_lone_thumbs_up_or_tick_count(self):
+        self.draft()
+        self.check()
+        for yes in ("\u0b86\u0bae\u0bcd", "\u0646\u0639\u0645", "\u597d", "\u306f\u3044", "\u0939\u093e\u0901", "\u0434\u0430", "ok", "1", "\u0661", "\U0001F44D\U0001F3FD",
+                    "\u2714\ufe0f", "\u2611\ufe0f", "\u2713"):
+            with self.subTest(ascii(yes)):
+                self.ask()
+                self.put("inputs/script/script.md", yes)
+                self.written("--yes", "inputs/script")
+                self.assertEqual(self.note()["answer"], yes)
+
+    def test_a_file_named_in_place_of_its_folder_is_refused(self):
+        self.put("brief.json", {"intent": WORDS})
+        self.put("inputs/script/script.md", "Keep the pace calm. " * 20)
+        self.assertIn("name the folder, not a file in it: inputs/script/script.md",
+                      self.run_it("save", "--as", "order", "--person-text", "inputs/script/script.md", code=2))
+        self.assertNotIn("saves/script_note.json", self.files())
+        self.run_it("save", "--as", "order", "--person-text", "inputs/nothing")
+
     def test_going_ahead_needs_the_choice_and_only_known_facts(self):
         self.draft()
         self.check()
@@ -509,6 +597,18 @@ class UseTheWords(Case):
         newer = WORDS.replace("Most small", "Many small")
         self.put("inputs/script/script.md", newer)
         self.assertEqual(self.text(), newer + "\n")
+
+    def test_an_older_text_sent_again_is_pointed_out_and_the_commands_it_names_use_it(self):
+        old = WORDS.replace("Most small", "Many small")
+        self.put("inputs/script/script.md", old)
+        self.put("prior/script_note.json", {"script": WORDS, "person_text": [old]})
+        out = self.run_it("text", "--typed", "inputs/script", "--out", "work/script.txt")
+        self.assertIn("inputs/script holds a text from before the note, so the note's script is used", out)
+        save, note = re.findall(r"`([^`]+)`", out)
+        self.run_it(*save.split())
+        self.assertEqual(self.text(*note.split()), old + "\n")
+        self.put("inputs/script/script.md", "yes")
+        self.assertNotIn("holds a text", self.run_it("text", "--typed", "inputs/script", "--out", "work/script.txt"))
 
     def test_long_directions_beside_a_script_in_the_order_are_not_a_newer_script(self):
         self.put("brief.json", {"intent": WORDS})
@@ -588,6 +688,13 @@ class SafeFiles(Case):
 
 
 class ThePages(unittest.TestCase):
+    def test_the_page_says_what_going_ahead_and_an_older_text_really_do(self):
+        page = " ".join((BLOCK / "SKILL.md").read_text(encoding="utf-8").split())
+        self.assertNotIn("refuses it in every other case", page)
+        self.assertIn("It cannot see the brand's notes", page)
+        self.assertIn("word for word a text they typed before", page)
+        self.assertIn("A lone thumbs-up or tick is a yes", page)
+
     def test_the_script_starts_nothing_and_opens_no_connection(self):
         tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
         names = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | \

@@ -59,7 +59,7 @@ Write `work/remake_plan.json` with your file-writing tool. Read the beat table, 
 Rules:
 
 - `mirrors` is copied from `prior/breakdown.json` (`video.shot_count`, `video.duration_s`) and must match.
-- `duration_s` is within 15 percent of the reference's length. `presenter` is the input's value.
+- `duration_s` is within 15 percent of the reference's length. `presenter` is the input's value: `check_plan.py` compares it with `inputs/presenter/presenter.md`.
 - The visuals cover 0 to `duration_s` with no gap and no overlap (0.02 s slack). The beat labels of the visuals are exactly the beat labels of the breakdown, in the same order, each beat in one run. For every beat, our length (first visual start to last visual end) is within 25 percent of the reference beat's length (40 percent for `hook` and `close`). When the reference item had 3 or more shots, our item has at least 2 visuals.
 - `shot_type` uses the same labels as the breakdown. With `presenter` `no`, use neither `split_presenter_media` nor `fullframe_presenter`: put a card, a drawing or a screen in their place. `media_source` is one of `own_footage` (only when `presenter` is `yes`), `screen_capture`, `graphic_card`, `effect_sample`, `illustration`, `stock_licensed`, `none`. Choose what the brand can really supply.
 - `effect` is `null` or the id of a folder under `$RECIPE_DIR/../../effects/` (list it with `ls "$RECIPE_DIR/../../effects"`). Each effect folder holds `SKILL.md`, `PREVIEW.md` and `effect.yaml`: read those to see what it does. Use one where a graphic shot calls for it.
@@ -74,7 +74,7 @@ Rules:
 python3 "$RS/check_plan.py" --blocks-dir "$BLOCKS_DIR" --effects-dir "$RECIPE_DIR/../../effects"
 ```
 
-It lists everything that fails, so fix all of it before the next run: the plan against the breakdown (beats, lengths, duration, effect ids) and every caption word against `prior/script.md`. The script's shape and its overlap with the reference were already checked in step 1, where the transcript still existed. After three failed rounds, stop and tell the person; do not weaken a check.
+It lists everything that fails, so fix all of it before the next run: the plan against the breakdown (beats, lengths, duration, effect ids), its `presenter` against the person's answer, and every caption word against `prior/script.md`. The script's shape and its overlap with the reference were already checked in step 1, where the transcript still existed. After three failed rounds, stop and tell the person; do not weaken a check.
 
 It builds the readable plan and the scene plan in `work/` first. The scene plan follows the scene plan format of `$BLOCKS_DIR/b-broll-sync/SCENE-PLAN.md`: one scene per visual, a `graphic` scene with a headline made from the caption words (or `ITEM <ordinal>`), an `avatar` scene for own footage, and your `media_source` carried in an extra key. A graphic scene shorter than 1 s is merged into the scene before it. If node is installed, `b-broll-sync`'s `validate-scene-plan.js` checks it; without node a note says so. Only when everything passes does it write the three saves, so a failed run leaves `saves/` with nothing new.
 

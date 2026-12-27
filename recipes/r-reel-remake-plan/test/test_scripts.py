@@ -149,10 +149,10 @@ class PlanSchema(unittest.TestCase):
     def test_without_a_presenter_no_visual_shows_or_films_one(self):
         plan = valid_plan()
         plan["presenter"] = "no"
-        self.assertEqual(self.problems(plan), ["visual %d: a shot with the presenter needs presenter yes" % n for n in (1, 2, 4, 6)])
+        self.assertEqual(self.problems(plan), ["visual %d: presenter is no, so show a card, a drawing or a screen here, not the presenter" % n for n in (1, 2, 4, 6)])
         for v in plan["visuals"]:
             v["shot_type"] = "media_only"
-        self.assertEqual(self.problems(plan), ["visual %d: own_footage needs presenter yes" % n for n in (1, 6)])
+        self.assertEqual(self.problems(plan), ["visual %d: presenter is no, so own_footage cannot be used: choose another media_source" % n for n in (1, 6)])
         for v in plan["visuals"]:
             v["media_source"] = "graphic_card"
         self.assertEqual(self.problems(plan), [])
@@ -163,7 +163,8 @@ class PlanSchema(unittest.TestCase):
                              (lambda p: p["visuals"][0]["caption_cues"][0].update(pill="effects now"), "bad caption cue"),
                              (lambda p: p["visuals"][0]["caption_cues"][0].update(t=7.0), "outside the visual"),
                              (lambda p: p["visuals"][0].update(media_source="a movie"), "bad media_source"),
-                             (lambda p: p["visuals"][3].update(id="V01"), "bad id")):
+                             (lambda p: p["visuals"][3].update(id="V01"), "bad id"),
+                             (lambda p: p["visuals"][3].update(id="V001"), "bad id")):           # the pages call both of them Visual 1
             plan = valid_plan()
             mutate(plan)
             self.assert_one(plan, text)
@@ -254,6 +255,27 @@ class CheckPlan(WorkDir):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("## Pages to capture\n\n- V02: https://example.org/one", read(self.p("saves", "plan.md")))
         self.assertEqual(json.loads(read(self.p("saves", "remake_plan.json")))["pages"], plan["pages"])
+
+    def test_the_plan_must_say_what_the_person_answered_about_the_presenter(self):
+        answer = self.p("inputs", "presenter", "presenter.md")
+        write(answer, "no\n")
+        self.fails(valid_plan(), text="the person answered presenter no and the plan says yes: change the plan, not the answer")
+        write(answer, "\ufeffYes\r\n")
+        self.assertEqual(self.check().returncode, 0)
+        plan = valid_plan()
+        plan["presenter"] = "no"
+        for v in plan["visuals"]:
+            v.update(shot_type="text_card", media_source="none")
+        shutil.rmtree(self.p("saves"))
+        self.fails(plan, text="the person answered presenter yes and the plan says no")
+        write(answer, "no")
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_an_answer_that_is_not_yes_or_no_is_a_note_never_a_guess(self):
+        write(self.p("inputs", "presenter", "presenter.md"), "no idea yet")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("note: inputs/presenter/presenter.md is not a plain yes or no, so the plan was not compared with it", r.stdout)
 
     def test_it_needs_no_reference_files(self):
         self.assertFalse(os.path.exists(self.p("ref")))
@@ -757,6 +779,35 @@ class Verify(WorkDir):
         write(self.p("prior", "script.md"), SCRIPT.replace("\n", "\r\n").encode(), "wb")        # the same plan and words, written another way
         self.assertEqual(self.verify().returncode, 0)
 
+        def other_way(value):
+            """Keys in another order, and 5 for 5.0, as a JavaScript tool writes them."""
+            if isinstance(value, dict):
+                return {k: other_way(value[k]) for k in reversed(list(value))}
+            if isinstance(value, list):
+                return [other_way(v) for v in value]
+            return int(value) if isinstance(value, float) and value.is_integer() else value
+        self.put_json("prior/remake_plan.json", other_way(valid_plan()))
+        write(self.p("prior", "script.md"), "\ufeff" + SCRIPT + "\n")
+        r = self.verify()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_the_hash_covers_everything_the_pages_show(self):
+        plan = dict(valid_plan(), pages=[])
+        before = draw_plan.drawn_from(plan, SCRIPT)
+        for change in ({"pages": [{"id": "V02", "url": "https://example.org/one"}]}, {"presenter": "no"}, {"duration_s": 30.01}, {"visuals": plan["visuals"][:-1]}):
+            self.assertNotEqual(draw_plan.drawn_from(dict(plan, **change), SCRIPT), before, change)
+
+    def test_a_page_that_the_list_does_not_name_is_an_older_one(self):
+        for name in ("page_3.png", "page_12.png"):
+            with self.subTest(name=name):
+                write(self.p("prior", name), H.png(shade=77), "wb")
+                r = self.verify()
+                self.assertEqual(r.returncode, 1)
+                self.assertEqual([k for k, v in self.rows().items() if v == "FAIL"], ["pages_drawn"])
+                self.assertIn("prior/%s is not in pages.json (it lists 2 pages): it is from an older plan, so take it out of prior/" % name, r.stdout)
+                os.remove(self.p("prior", name))
+        self.assertEqual(self.verify().returncode, 0)
+
     def test_the_pages_must_show_every_beat_and_every_visual_once_and_in_order(self):
         def change(what):
             doc = deep(self.pages)
@@ -1081,6 +1132,8 @@ class Hygiene(unittest.TestCase):
         self.assertIn("PREVIEW.md", two)
         self.assertIn("effect.yaml", two)
         self.assertNotIn("effect's own README", two)
+        self.assertIn("With `presenter` `no`, use neither `split_presenter_media` nor `fullframe_presenter`: put a card, a drawing or a screen in their place.", two)
+        self.assertIn("N is `count` in `prior/pages.json`", read(os.path.join(H.STEPS, "04-final-checks.md")))
         for word in ("missed_cut", "split_at_s", "Word budget", "clipped at 1.0", "browser_page", "keyword_caption",
                      "screen_recording", "title_card_over_media", "every image file anywhere under `work/`"):
             self.assertIn(word, one, word)

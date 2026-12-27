@@ -43,7 +43,7 @@ Write `work/script_draft.json`:
 python3 "$BLOCKS_DIR/b-script/scripts/script_note.py" check --min-words 80 --max-words 215
 ```
 
-Give `--person-text inputs/<id>` for each text input the person typed (for example `inputs/script` and `inputs/cta`), so its numbers count as known. The check remembers those words, also after a newer answer replaces them. Exit 1 lists every problem. Fix the draft and run it again.
+Give `--person-text inputs/<id>` (the folder, not a file in it) for each text input the person typed (for example `inputs/script` and `inputs/cta`), so its numbers count as known. The check remembers those words, also after a newer answer replaces them. Exit 1 lists every problem. Fix the draft and run it again.
 
 ## 4. Show it to the person
 
@@ -65,7 +65,7 @@ Read the answer when it comes:
 | What to change, or a yes with a change | Change the draft, `check`, and ask again |
 | Yes, but the draft is gone | Write it again, `check`, and ask again. Never use words the person has not seen |
 
-You may skip the question only when the recipe has a choice for it, the person picked it, and every fact comes from the brief, the brand's notes, the person or a page the brief names: `save --as written --go-ahead inputs/<choice id>`. The script refuses it in every other case.
+You may skip the question only when the recipe has a choice for it, the person picked it, and every fact comes from the brief, the brand's notes, the person or a page the brief names: `save --as written --go-ahead inputs/<choice id>`. The script refuses it without that choice, and when a page is not named in the brief. It cannot see the brand's notes: a fact with the source `brand` passes as you wrote it. Find each one in the notes yourself first. If one is not there, ask.
 
 ## 5. Save, then use
 
@@ -75,12 +75,12 @@ You may skip the question only when the recipe has a choice for it, the person p
 python3 "$BLOCKS_DIR/b-script/scripts/script_note.py" text --typed inputs/script --out work/script.txt
 ```
 
-A script of 60 words or more that the person typed after the note was written wins over the note. At the end, name the pages from the note in the message sent with the reel, not in the caption.
+A script of 60 words or more that the person typed after the note was written wins over the note. One case is different: a text that is word for word a text they typed before is taken for the old one. `text` then uses the note and says so. If they did send it again as their script, run the two commands it prints. At the end, name the pages from the note in the message sent with the reel, not in the caption.
 
 ## Rules
 
 - The Facts rule of the recipe holds for every line. A page you found yourself is not in the brief. Its fact may go in only when the person sees the script with the page's name and says yes: the script is then their own.
-- Never read an empty answer or silence as a yes. The question stays open.
+- Never read an empty answer or silence as a yes. The question stays open. An answer with no letter or digit in it, such as `...`, is an empty one. A lone thumbs-up or tick is a yes.
 - Never write a script to fill a gap when the person said a file is coming. Ask for the file.
 
 Full interface: README.md.

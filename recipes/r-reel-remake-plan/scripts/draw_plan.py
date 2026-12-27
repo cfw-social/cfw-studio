@@ -15,6 +15,8 @@ the script, so step 4 refuses pages that were drawn from older ones.
 Exit 0 done, 1 the plan or a page failed, 2 bad input, 3 the block or the browser is missing.
 """
 import argparse
+import contextlib
+import errno
 import hashlib
 import http.server
 import json
@@ -58,8 +60,27 @@ def serve(pages):
 
 
 def drawn_from(plan, words):
-    """One hash of the plan and the script that the pages show."""
-    return hashlib.sha256(json.dumps([plan, words.replace("\r\n", "\n")], sort_keys=True).encode("utf-8")).hexdigest()
+    """One hash of the plan and the script that the pages show. The same plan and words, written another way, give the same hash."""
+    plan = json.loads(json.dumps(plan), parse_int=float)
+    return hashlib.sha256(json.dumps([plan, words.replace("\r\n", "\n").strip("\ufeff\n")], sort_keys=True).encode("utf-8")).hexdigest()
+
+
+@contextlib.contextmanager
+def writing(root, name):
+    """Turn a write that the system refused into one plain line that names the real reason."""
+    try:
+        yield
+    except OSError as e:
+        path = folder = resolve(root, name)
+        while not os.path.isdir(folder):
+            folder = os.path.dirname(folder)
+        if errno.errorcode.get(e.errno) in ("ENOSPC", "EDQUOT"):
+            raise Stop("cannot write %s: the disk is full. Free some space, then draw the pages again" % name, 1)
+        if e.errno == errno.EROFS or not os.access(folder, os.W_OK):
+            raise Stop("cannot write %s: the folder is read-only. Allow writing to it, then draw the pages again" % name, 1)
+        if isinstance(e, PermissionError) and os.path.exists(path):
+            raise Stop("cannot replace %s: close the program that has it open, then draw the pages again" % name, 1)
+        raise Stop("cannot write %s: %s" % (name, e.strerror or "the system refused it"), 1)
 
 
 def png_size(data):
@@ -75,7 +96,8 @@ def take_pictures(root, folder, documents, blocks_dir, chrome):
     server = serve({"/%s.html" % i: d for i, d in zip(ids, documents)})
     try:
         base = "http://127.0.0.1:%d" % server.server_address[1]
-        write_json(root, folder + "/pages.json", [{"id": i, "url": "%s/%s.html" % (base, i)} for i in ids])
+        with writing(root, folder):
+            write_json(root, folder + "/pages.json", [{"id": i, "url": "%s/%s.html" % (base, i)} for i in ids])
         cmd = [sys.executable, "-I", script, "--pages", folder + "/pages.json", "--outdir", folder + "/shots", "--allow-host", "127.0.0.1",
                "--width", str(W), "--height", str(H), "--scale", "1", "--wait-ms", "500"] + (["--chrome", chrome] if chrome else [])
         try:
@@ -131,8 +153,9 @@ def run(argv):
                    "and check it again" % (len(plan["visuals"]), len(pages), MAX_PAGES), 1)
     paint = colours(brand)
     documents = [page_html(pieces, n, len(pages), paint) for n, pieces in enumerate(pages, 1)]
-    os.makedirs(resolve(root, a.work), exist_ok=True)
-    folder = tempfile.mkdtemp(prefix="plan-pages-", dir=resolve(root, a.work, kind="dir"))
+    with writing(root, a.work):
+        os.makedirs(resolve(root, a.work), exist_ok=True)
+        folder = tempfile.mkdtemp(prefix="plan-pages-", dir=resolve(root, a.work, kind="dir"))
     try:
         pictures = take_pictures(root, rel(root, folder), documents, a.blocks_dir, a.chrome)
     finally:
@@ -140,16 +163,15 @@ def run(argv):
     rows = [{"n": n, "file": "page_%d.png" % n, "sha256": hashlib.sha256(d).hexdigest(), "bytes": len(d),
              "beats": list(dict.fromkeys(p.part for _, p in pieces if p.part)), "visuals": [p.visual for _, p in pieces if p.visual]}
             for n, (d, pieces) in enumerate(zip(pictures, pages), 1)]
-    try:
-        for name, data in zip(names, pictures):
+    for name, data in zip(names, pictures):
+        with writing(root, name):
             write_atomic(root, name, data)
-        for name in names[len(pictures):MAX_PAGES]:
-            if os.path.exists(resolve(root, name)):
+    for name in names[len(pictures):MAX_PAGES]:
+        if os.path.exists(resolve(root, name)):
+            with writing(root, name):
                 os.remove(resolve(root, name))               # a shorter plan must not leave an old page behind
-        name = names[-1]
-        write_json(root, name, {"pages_version": 1, "count": len(rows), "width": W, "height": H, "drawn_from": drawn_from(plan, words), "pages": rows})
-    except OSError:
-        raise Stop("cannot replace %s: close the program that has it open, then draw the pages again" % name, 1)
+    with writing(root, names[-1]):
+        write_json(root, names[-1], {"pages_version": 1, "count": len(rows), "width": W, "height": H, "drawn_from": drawn_from(plan, words), "pages": rows})
     print("PAGES: %d drawn, %dx%d" % (len(rows), W, H))
     return 0
 

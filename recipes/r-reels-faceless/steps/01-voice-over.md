@@ -13,8 +13,9 @@ already ask about the script? Then start with the answer, in the last part of th
 python3 "$BLOCKS_DIR/b-script/scripts/script_note.py" text --typed inputs/script --out work/script.txt
 ```
 
-It writes the script in the note, or a newer one when the person typed it after step 0 (60 words or more). Read
-`work/script.txt` before you go on: it must be words to be spoken.
+It writes the script in the note, or a newer one when the person typed it after step 0 (60 words or more). When it
+prints that the person's text is from before the note, read what it says to do. Read `work/script.txt` before you go
+on: it must be words to be spoken.
 
 Use that script verbatim for meaning. For TTS-clean `work/vo-script.txt`, remove headings,
 markup and stage directions and spell tricky tokens for speech without adding

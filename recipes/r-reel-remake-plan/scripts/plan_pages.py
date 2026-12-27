@@ -9,7 +9,7 @@ import html
 import unicodedata
 
 from plan_look import sketch
-from plan_schema import PRESENTER_SHOTS, shoot_list
+from plan_schema import build_list, shoot_list
 from rp_common import Stop
 
 W, H = 1080, 1920
@@ -197,16 +197,13 @@ def overview(plan, brand_name):
         y = 26 + 62 + 54 * n
         a, b = rows[0]["start_s"], rows[-1]["end_s"]
         p.text(28, y, part_name(beat), SMALL)
-        p.box(bar_x, y + 8, bar_w, 22, "line", 11)
-        p.box(bar_x + round(bar_w * a / plan["duration_s"]), y + 8, max(14, round(bar_w * (b - a) / plan["duration_s"])), 22, "accent", 11)
+        p.box(bar_x, y + 8, bar_w, 22, "track", 11)
+        p.box(bar_x + round(bar_w * a / plan["duration_s"]), y + 8, max(14, round(bar_w * (b - a) / plan["duration_s"])), 22, "bar", 11)
         p.text(WIDTH - 28, y, span(a, b), SMALL, False, "muted", right=True)
     out.append(p)
-    cards_of = [v for v in vis if v["media_source"] == "graphic_card" or v["media_source"] == "none" and v["shot_type"] not in PRESENTER_SHOTS]
-    makes = (("Cards", cards_of), ("Drawings", [v for v in vis if v["media_source"] == "illustration"]),
-             ("Effect clips", [v for v in vis if v["media_source"] == "effect_sample"]))
     out += cards("You film or find", [(words, amount(rows, "clip")) for words, rows in shoot_list(vis) if rows])
     names = sorted({effect_name(v["effect"]) for v in vis if v["effect"]})
-    out += cards("Your bot makes", [(words, amount(rows, "piece")) for words, rows in makes if rows]
+    out += cards("Your bot makes", [(words, amount(rows, "piece")) for words, rows in build_list(vis) if rows]
                  + ([("Effects to use: " + ", ".join(names), "")] if names else []))
     return out + cards("Web pages to show", [("%s: %s" % (visual_name(p["id"]), p["url"]), "") for p in plan.get("pages") or []])
 

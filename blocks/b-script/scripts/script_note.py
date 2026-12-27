@@ -37,11 +37,24 @@ LEADS = {
     "film": "No video came with this order, so here is a script to film. Say it to the camera, change any words you like, "
             "then add your video here.",
 }
-NUMBER = re.compile(r"(?<!\w)(?<!\d[.,])(\d+(?:[.,]\d+)*)(?:\s?-?(thousand|lakh|million|crore|billion|bn)(?:s|en)?\b|([kmb])(?![^\W_]))?", re.I)
-TIMES = {"k": 10 ** 3, "thousand": 10 ** 3, "lakh": 10 ** 5, "m": 10 ** 6, "million": 10 ** 6, "crore": 10 ** 7,
-         "b": 10 ** 9, "bn": 10 ** 9, "billion": 10 ** 9}
-# web addresses, @handles, #tags and long mixed codes such as a voice id
-NOT_A_FACT = re.compile(r"https?://\S+|www\.\S+|[@#]\w+|\b(?=\w*\d)(?=\w*[^\W\d_])\w{12,}\b")
+TIMES = {"dozen": 12, "hundred": 100, "k": 10 ** 3, "thousand": 10 ** 3, "tausend": 10 ** 3, "grand": 10 ** 3, "l": 10 ** 5, "lac": 10 ** 5,
+         "lakh": 10 ** 5, "m": 10 ** 6, "mm": 10 ** 6, "mn": 10 ** 6, "mln": 10 ** 6, "mio": 10 ** 6, "million": 10 ** 6, "cr": 10 ** 7, "crore": 10 ** 7,
+         "b": 10 ** 9, "bn": 10 ** 9, "mrd": 10 ** 9, "milliard": 10 ** 9, "billion": 10 ** 9, "billionen": 10 ** 12, "t": 10 ** 12, "tn": 10 ** 12,
+         "trillion": 10 ** 12}
+# a lone L or T counts only when it touches the number: `5 T-shirts` is no size
+SIZE = r"(?:(?:%s)(?:s|en)?|[kmb]|(?<=\d)[lt])(?![^\W_])" % "|".join(sorted((w for w in TIMES if len(w) > 1), key=len, reverse=True))
+CURRENCY = ("(?:rs|rupees|rm|rmb|rp|kr|dhs?|aed|aud|bdt|bhd|brl|cad|chf|cny|dkk|egp|eur|gbp|hkd|idr|inr|jpy|kes|krw|kwd|lkr|mxn|myr|ngn|nok|npr|nzd|omr"
+            "|php|pkr|pln|qar|sar|sek|sgd|thb|usd|vnd|zar)")
+FRACTION = "[\u00bc-\u00be\u2150-\u215f\u2189]"
+NUMBER = re.compile(r"(?<!\w)(?<!\d[.,])((?:\d{1,3}(?:[ '\u2019]\d{3})+(?!\d)|\d+)(?:[.,]\d+)*(?: ?%s)?|%s)((?:\s?[-\u2010\u2011]?%s){0,3})"
+                    % (FRACTION, FRACTION, SIZE), re.I)
+STUCK_CURRENCY = re.compile(r"(?<![^\W_])(%s)(?=\d)" % CURRENCY, re.I)
+DATE = re.compile(r"\d{1,2}\.\d{1,2}\.\d{4}|\d{4}\.\d{1,2}\.\d{1,2}")
+# web addresses, @handles (but not a price such as @50), #tags and long mixed codes such as a voice id
+NOT_A_FACT = re.compile(r"https?://\S+|www\.\S+|#\w+|@(?!%s?\d[\d.,]*(?:%s|%s)?(?!\.?\w))\w+|\b(?=\w*\d)(?=\w*[^\W\d_])\w{12,}\b"
+                        % (CURRENCY, SIZE, CURRENCY), re.I)
+# a letter or digit of any script (not a lone accent, a long-vowel dash or an invisible filler letter), a thumbs-up or a tick
+SAYS_SOMETHING = re.compile("[^\\W_\u02b0-\u02ff\u0640\u115f\u1160\u30fc\u3164\uff70\uffa0]|[\U0001f44d\u2705\u2714\u2611\u2713]")
 CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\ud800-\udfff]")
 MARKUP = (
     (re.compile(r"[\[\]{}<>]"), "brackets"),
@@ -110,6 +123,8 @@ def read_json(rel):
 def names_in(rel):
     path = resolve(rel)
     if not os.path.isdir(path):
+        if os.path.exists(path):
+            raise Stop("name the folder, not a file in it: %s" % rel)
         return []
     return sorted(n for n in os.listdir(path) if not n.startswith("."))
 
@@ -149,7 +164,12 @@ def seconds(words):
 
 
 def value_of(digits):
-    """12,000 and 12.000 and 12000 are one number, and 1,5 is 1.5. Any other shape (a date, 1.2.3) stays as it is written."""
+    """12,000 and 12.000 and 12 000 are one number, and 1,5 is 1.5. Any other shape (a date, 1.2.3) stays as it is written."""
+    quarters = re.fullmatch("(\\d*) ?([\u00bc-\u00be])", digits)
+    if quarters:
+        return Decimal(quarters.group(1) or 0) + Decimal(ord(quarters.group(2)) - 0xbb) / 4
+    if re.fullmatch(r"[1-9]\d{0,2}(?:[ '\u2019]\d{3})+(?:[.,]\d{1,2})?", digits):
+        return Decimal(re.sub(r"[ '\u2019]", "", digits).replace(",", "."))
     for mark, point in (",.", ".,"):
         if re.fullmatch(r"[1-9]\d{0,2}(?:[%s]\d{2,3})*[%s]\d{3}(?:[%s]\d+)?" % (mark, mark, point), digits):
             return Decimal(digits.replace(mark, "").replace(point, "."))
@@ -160,17 +180,37 @@ def numbers_in(text):
     """{value: as written}. Numbers in a web address, a @handle or a #tag do not count."""
     found = {}
     text = re.sub(r"\d", lambda digit: str(int(digit.group())), NOT_A_FACT.sub(" ", text))    # digits of any script
-    for hit in NUMBER.finditer(text):
-        value, size = value_of(hit.group(1)), (hit.group(2) or hit.group(3) or "").lower()
-        if size:
-            value = value * TIMES[size] if isinstance(value, Decimal) else value + size
+    for hit in NUMBER.finditer(STUCK_CURRENCY.sub(r"\1 ", text)):
+        value = value_of(hit.group(1))
+        for size in re.findall(r"[^\W\d_]+", hit.group(2).casefold()):
+            times = TIMES.get(size) or TIMES.get(re.sub(r"(?:s|en)$", "", size))
+            value = value * times if times and isinstance(value, Decimal) else "%s %s" % (value, size)
         found.setdefault(value, hit.group())
     return found
 
 
+def known_in(texts):
+    """The numbers a source gives. A date such as 24.12.2026 also gives its day, month and year."""
+    known = {value for text in texts for value in numbers_in(text)}
+    return known | {Decimal(part) for value in known if isinstance(value, str) and DATE.fullmatch(value) for part in value.split(".")}
+
+
+def form_fields(text):
+    """The typed form fields, which CFW sends as one JSON text, or None when it is ordinary text."""
+    try:
+        value = json.loads(text)
+    except (ValueError, RecursionError):
+        return None
+    return value if isinstance(value, (dict, list)) else None
+
+
 def strings_in(value):
+    """Every text and every bare number in the brief, as texts."""
     if isinstance(value, str):
-        return [value]
+        fields = form_fields(value)
+        return [tidy(value)] if fields is None else strings_in(fields)
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return [format(Decimal(str(value)), "f")]
     if isinstance(value, dict):
         value = list(value.values())
     return [s for v in value for s in strings_in(v)] if isinstance(value, list) else []
@@ -231,9 +271,10 @@ def named_in(address, text):
 
 # ---- the four commands ----------------------------------------------------------------------------
 
-def check_facts(facts, brief_text, person_text, problems):
+def check_facts(facts, brief, typed, problems):
     """Return (clean facts, pages). Adds one plain line to `problems` for each thing that is wrong."""
     clean, pages = [], []
+    known = {"brief": known_in(brief), "person": known_in(typed)}
     if not isinstance(facts, list) or len(facts) > 40:
         problems.append("`facts` must be a list of at most 40 facts")
         return clean, pages
@@ -246,8 +287,7 @@ def check_facts(facts, brief_text, person_text, problems):
             problems.append("fact %d: `says` must be 1 to 300 characters" % n)
             continue
         if source in PLAIN_SOURCES:
-            held = {"brief": brief_text, "person": person_text}.get(source)
-            missing = [raw for value, raw in numbers_in(says).items() if held is not None and value not in numbers_in(held)]
+            missing = [raw for value, raw in numbers_in(says).items() if source in known and value not in known[source]]
             if missing:
                 problems.append("fact %d names the %s, which does not hold: %s" % (n, source, ", ".join(missing)))
             clean.append({"says": says, "source": source})
@@ -261,7 +301,7 @@ def check_facts(facts, brief_text, person_text, problems):
             continue
         clean.append({"says": says, "source": source, "title": title})
         if address not in [p["address"] for p in pages]:
-            pages.append({"title": title, "address": address, "in_brief": named_in(address, brief_text)})
+            pages.append({"title": title, "address": address, "in_brief": named_in(address, "\n".join(brief))})
     return clean, pages
 
 
@@ -272,18 +312,17 @@ def check(a):
     if not 1 <= a.min_words <= a.max_words:
         raise Stop("--min-words must be 1 or more and at most --max-words")
     script = tidy(draft["script"])
-    brief_text = "\n".join(strings_in(read_json(a.brief)))
+    brief = strings_in(read_json(a.brief))
     typed = person_texts(a.out, EARLIER_NOTE) + [typed_text(folder) for folder in a.person_text]
     typed = [t for n, t in enumerate(typed) if t and t not in typed[:n]]
-    person_text = "\n".join(typed)
     problems = []
     words = count_words(script)
     if not a.min_words <= words <= a.max_words:
         problems.append("the script has %d words; it needs %d to %d" % (words, a.min_words, a.max_words))
     problems += ["take out %s: every word here is spoken" % what for rule, what in MARKUP if rule.search(script)]
-    facts, pages = check_facts(draft.get("facts", []), brief_text, person_text, problems)
-    known = numbers_in("\n".join([brief_text, person_text] + [f["says"] for f in facts]))
-    loose = [raw for value, raw in numbers_in(script).items() if value not in known]
+    facts, pages = check_facts(draft.get("facts", []), brief, typed, problems)
+    known = known_in(brief + typed + [f["says"] for f in facts])
+    loose = [raw for value, raw in numbers_in(" ".join(script.split())).items() if value not in known]
     if loose:
         problems.append("no source for: %s. Name the source in `facts`, or take the line out" % ", ".join(loose))
     if problems:
@@ -326,22 +365,16 @@ def ask(a):
         print("  the question is %d characters and CFW takes %d: make the script about %d words shorter%s"
               % (QUESTION_MAX + over, QUESTION_MAX, over // 6 + 1, ", or use fewer pages or shorter titles" if got["pages"] else ""))
         return 1
-    write_json(a.checked, dict(got, asked={"input": a.input, "before": stamp("inputs/" + a.input)}))
+    asked = {"input": a.input, "before": stamp("inputs/" + a.input)}
     write_json(a.out, {"inputId": a.input, "reason": text, "count": 1})
+    write_json(a.checked, dict(got, asked=asked))           # last: a question that was not written was not asked
     print("ASK: written (%d of %d characters)" % (units(text), QUESTION_MAX))
     return 0
 
 
 def order_text(intent):
-    """The order's text, or nothing when it is typed form fields, which CFW sends as one JSON text."""
-    if not isinstance(intent, str):
-        return ""
-    try:
-        if isinstance(json.loads(intent), (dict, list)):
-            return ""
-    except (ValueError, RecursionError):
-        pass
-    return tidy(intent)
+    """The order's text, or nothing when it is typed form fields."""
+    return tidy(intent) if isinstance(intent, str) and form_fields(intent) is None else ""
 
 
 def yes_to_this(folder, got, min_words):
@@ -350,7 +383,7 @@ def yes_to_this(folder, got, min_words):
     if not isinstance(asked, dict) or asked.get("input") != last_part(folder):
         raise Stop("nobody was asked about this script yet: run `ask`, send the question and wait for the answer", 1)
     answer = typed_text(folder)
-    if not re.search(r"[^\s.,;:!?-]", answer) or count_words(answer) >= min_words:
+    if not SAYS_SOMETHING.search(answer) or count_words(answer) >= min_words:
         raise Stop("%s holds no short answer. An empty one is not a yes. One of %d words or more is their own script (use "
                    "--as person) or a long reply: then ask for a plain yes" % (folder, min_words), 1)
     if stamp(folder) == asked.get("before"):
@@ -397,14 +430,19 @@ def save(a):
 
 
 def text(a):
-    words = typed_text(a.typed)
+    typed = words = typed_text(a.typed)
     # a long text the person typed before the note was written was a topic or their old words, not a newer script
-    if count_words(words) < a.min_words or words in person_texts(a.note):
+    older = typed in person_texts(a.note)
+    if count_words(typed) < a.min_words or older:
         words = read_json(a.note).get("script")
         if not isinstance(words, str) or not words:
             raise Stop("%s holds no script" % a.note, 1)
     write(a.out, words + "\n")
     print("TEXT: written (%d words)" % count_words(words))
+    if older and count_words(typed) >= a.min_words and typed != words:
+        print("  %s holds a text from before the note, so the note's script is used. Did the person send that text again as "
+              "their script? Then run `save --as person --text %s --out work/script_note.json`, and this command again with "
+              "`--note work/script_note.json`" % (a.typed, a.typed))
     return 0
 
 

@@ -35,10 +35,9 @@ Length 45.60 s, 19 visuals, presenter: yes. Built from `remake_plan.json`; our o
 
 ## Build list
 
-- graphic_card: V02
-- illustration: none
-- effect_sample: V05, V07, V08, V10, V11, V13, V14, V16, V17
-- none: none
+- Cards: V02
+- Drawings: none
+- Effect clips: V05, V07, V08, V10, V11, V13, V14, V16, V17
 - effects: e-countdown-behind, e-glass-card, e-pullback, e-scribble-outline, e-stamp
 
 ## Pages to capture
