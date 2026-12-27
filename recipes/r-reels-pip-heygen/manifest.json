@@ -52,7 +52,7 @@
     },
     {
       "id": "avatar_id",
-      "label": "Avatar id",
+      "label": "HeyGen avatar id",
       "kinds": [
         "text"
       ],
@@ -66,7 +66,7 @@
     },
     {
       "id": "voice_id",
-      "label": "Voice id",
+      "label": "HeyGen voice id",
       "kinds": [
         "text"
       ],

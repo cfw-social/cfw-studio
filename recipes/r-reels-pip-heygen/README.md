@@ -201,7 +201,8 @@ You can ignore these outside CFW Social.
   are expected to work; it is not a record of testing. The manifest's tool list does not name the browser,
   because `b-hyperframes` downloads its own pinned one at setup (section 6).
 - **`order-brand-v2`**: how CFW Social hands a brand to a recipe, as `brief.json.brand`. Its optional
-  `heygen.avatarId` and `heygen.voiceId` are what step 0 falls back to when the order has no avatar or voice id.
+  `renderProfile.heygen.avatarId` and `voiceId` are what step 0 falls back to when the order has no HeyGen avatar
+  or voice id. The brand's ElevenLabs voice does not count as one.
 - **`acceptance.json`**: the checks `b-qa-gate` applies.
 
 ## 10. Limits and known gaps

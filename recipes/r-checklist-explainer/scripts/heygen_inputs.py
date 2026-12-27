@@ -96,9 +96,9 @@ def main(argv=None):
     if not 50 <= words <= 150 or len(script) > 5000:
         return ask("script", "The script needs about 50 to 150 words for a 20 to 60 second reel.")
     if not avatar:
-        return ask("avatar_id", "Please provide the avatar id to use.")
+        return ask("avatar_id", "Please provide the HeyGen avatar id to use.")
     if not voice:
-        return ask("voice_id", "Please provide the voice id to use.")
+        return ask("voice_id", "Please provide the HeyGen voice id to use. An ElevenLabs voice id does not work here.")
     for name, value in (("avatar_id", avatar), ("voice_id", voice)):
         if not ID.fullmatch(value):
             return ask(name, "That id may use only letters, digits, hyphens and underscores, up to 128 characters.")
