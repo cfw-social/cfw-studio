@@ -199,7 +199,10 @@ class GenerateStepTest(unittest.TestCase):
         self.assertEqual(Fake.bodies[0]["background"]["value"], "#0F172A")             # the default when the brand has none
 
     def test_the_ids_saved_for_the_brand_in_cfw_are_used(self):
-        wd = self.workdir(avatar=None, voice=None, brand={"renderProfile": {"heygen": {"avatarId": "saved_av", "voiceId": "saved_vo"}}})
+        # CFW can fill voice_id with the brand's ElevenLabs voice, which HeyGen does not know
+        wd = self.workdir(avatar=None, voice="eleven_vo", brand={
+            "renderProfile": {"heygen": {"avatarId": "saved_av", "voiceId": "saved_vo"}, "elevenlabs": {"voiceId": "eleven_vo"}},
+            "heygen": {"avatarId": "older_av", "voiceId": "older_vo"}})
         r = self.run_step(wd)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual((Fake.bodies[0]["avatar_id"], Fake.bodies[0]["voice_id"]), ("saved_av", "saved_vo"))

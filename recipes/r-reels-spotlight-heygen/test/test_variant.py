@@ -90,6 +90,9 @@ class SpecTest(unittest.TestCase):
         self.assertEqual({s["id"]: s["uses"]["providers"] for s in manifest["steps"] if s["uses"].get("providers")},
                          {"generate_avatar": [["heygen"]]}, "step 00 is the one step that needs HeyGen")
         self.assertEqual([i["id"] for i in manifest["inputs"]], ["script", "avatar_id", "voice_id", "broll", "cta"])
+        for i in manifest["inputs"][1:3]:
+            self.assertEqual((i["required"], i["count"]["min"], i["default"]), (False, 0, "brand"), "CFW holds the brand's own ids")
+        self.assertEqual(manifest["steps"][0]["canAsk"], ["script", "avatar_id", "voice_id"], "with none saved, step 00 asks")
         self.assertEqual([x["id"] for x in manifest["steps"][0]["saves"]], ["talking_head", "avatar_render"])
 
     def test_the_tools_the_readme_requires_are_in_the_manifest(self):

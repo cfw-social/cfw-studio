@@ -85,7 +85,7 @@
       "label": "Plan the edit",
       "weight": 15,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "python3"] },
+      "uses": { "tools": ["ffmpeg", "ffprobe", "python3"] },
       "when": "always",
       "instructions": "steps/03-plan-edit.md",
       "saves": [
@@ -146,7 +146,7 @@
       "label": "Final checks and captions",
       "weight": 10,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "python3"] },
+      "uses": { "tools": ["ffmpeg", "ffprobe", "python3"] },
       "when": "always",
       "instructions": "steps/07-final-checks.md",
       "saves": [

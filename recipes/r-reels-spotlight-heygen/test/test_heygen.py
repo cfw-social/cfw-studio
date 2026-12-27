@@ -276,8 +276,15 @@ class InputsTest(Tmp):
         write_json(os.path.join(self.wd, "brief.json"), {"brand": {"heygen": {"avatarId": "a-1", "voiceId": "v_2"}}})
         r = self.run_it()
         self.assertEqual(r.stdout.split(), ["a-1", "v_2", "inputs/script/script.txt"])
-        write_json(os.path.join(self.wd, "brief.json"), {"brand": {"renderProfile": {"heygen": {"avatarId": "a-3", "voiceId": "v_4"}}}})
+        saved = {"heygen": {"avatarId": "a-3", "voiceId": "v_4"}, "elevenlabs": {"voiceId": "eleven"}}
+        write_json(os.path.join(self.wd, "brief.json"), {"brand": {"renderProfile": saved, "heygen": {"avatarId": "a-1", "voiceId": "v_2"}}})
         self.assertEqual(self.run_it().stdout.split()[:2], ["a-3", "v_4"], "where CFW puts the ids saved for the brand")
+        write_text(os.path.join(self.wd, "inputs", "voice_id", "voice_id.md"), "eleven")
+        self.assertEqual(self.run_it().stdout.split()[:2], ["a-3", "v_4"], "CFW can fill in the ElevenLabs voice, which HeyGen does not know")
+        del saved["heygen"]["voiceId"]
+        write_json(os.path.join(self.wd, "brief.json"), {"brand": {"renderProfile": saved}})
+        self.assertEqual(self.run_it().returncode, 1)
+        self.assertEqual(load_json(os.path.join(self.wd, "needs_input.json"))["inputId"], "voice_id")
 
     def test_typed_answers_arrive_as_md_files(self):
         self.reset()
@@ -294,7 +301,8 @@ class InputsTest(Tmp):
     def reset(self):
         for rel, body in (("script/script.txt", SCRIPT), ("avatar_id/avatar_id.txt", AVATAR), ("voice_id/voice_id.txt", VOICE)):
             write_text(os.path.join(self.wd, "inputs", rel), body)
-        for gone in (os.path.join(self.wd, "inputs", "script", "script.md"), os.path.join(self.wd, "needs_input.json")):
+        for gone in (os.path.join(self.wd, "inputs", "script", "script.md"), os.path.join(self.wd, "inputs", "voice_id", "voice_id.md"),
+                     os.path.join(self.wd, "needs_input.json")):
             if os.path.exists(gone):
                 os.remove(gone)
 

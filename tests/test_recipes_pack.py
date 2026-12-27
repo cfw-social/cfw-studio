@@ -19,13 +19,17 @@ MAKES_A_PLAN = {"r-reel-remake-plan": "manifest.json deliverable.kind: is 'docum
 # A path a page writes out, or one that starts with a name the pages set. One with a <blank> or a * is skipped.
 WHOLE = r"(?![A-Za-z0-9_./-]*[<*{$])"
 PACKED_PATH = re.compile(r"(?<![A-Za-z0-9_./-])((?:blocks/b-|effects/(?:e-|fx/))[A-Za-z0-9_./-]*[A-Za-z0-9_])" + WHOLE)
-NAMED_PATH = re.compile(r"\$\{?(BLOCKS_DIR|EFFECTS_DIR|RECIPE_DIR)\}?\"?/([A-Za-z0-9_./-]*[A-Za-z0-9_])" + WHOLE)
+NAMED_PATH = re.compile(r"\$\{?([A-Z][A-Z0-9_]*)\}?\"?/([A-Za-z0-9_./-]*[A-Za-z0-9_])" + WHOLE)
 FOLDER = {"BLOCKS_DIR": "blocks/", "EFFECTS_DIR": "effects/", "RECIPE_DIR": ""}
+SHORT_NAME = re.compile(r"(?m)(?:^|[\s;])([A-Z][A-Z0-9_]*)=\"?\$\{?([A-Z][A-Z0-9_]*)\}?\"?/([A-Za-z0-9_./-]*[A-Za-z0-9_])\"?(?=[\s;]|$)")
 
 
 def paths_named_by(page):
-    text = page.read_text(encoding="utf-8")
-    return sorted(set(PACKED_PATH.findall(text)) | {FOLDER[name] + rest for name, rest in NAMED_PATH.findall(text)})
+    text, folder = page.read_text(encoding="utf-8"), dict(FOLDER)
+    for name, base, rest in SHORT_NAME.findall(text):
+        if base in folder and name not in FOLDER:
+            folder[name] = folder[base] + rest + "/"
+    return sorted(set(PACKED_PATH.findall(text)) | {folder[name] + rest for name, rest in NAMED_PATH.findall(text) if name in folder})
 
 
 def recipes():
@@ -85,6 +89,16 @@ class RecipesPack(unittest.TestCase):
             with self.subTest(recipe=name):
                 self.assertTrue(named, "this test reads no path of this recipe")
                 self.assertEqual([(page, path) for page, path in named if not (folder / path).exists()], [])
+
+    def test_a_step_that_calls_heygen_may_ask_for_the_ids_it_needs(self):
+        # CFW refuses a question for an input that is not in the step's canAsk, and the order is then stuck.
+        for name in self.packs:
+            manifest = json.loads((RECIPES / name / "manifest.json").read_text(encoding="utf-8"))
+            for step in manifest["steps"]:
+                uses = step.get("uses", {})
+                if "heygen" in sum(uses.get("providers", []), []) + uses.get("optionalProviders", []):
+                    with self.subTest(recipe=name, step=step["id"]):
+                        self.assertEqual({"avatar_id", "voice_id"} - set(step.get("canAsk", [])), set())
 
 
 if __name__ == "__main__":

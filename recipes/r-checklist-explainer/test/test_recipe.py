@@ -190,7 +190,7 @@ class Plan(unittest.TestCase):
 
     def test_the_call_to_action_saved_for_the_brand_is_used(self):
         self._narration("plain")
-        for body, want in (('{"text": " Follow along ", "handle": "@brand"}', "Follow along"), ('{"text": null}', ""), ("[]", "")):
+        for body, want in (('{"text": " Follow along ", "handle": "@brand"}', "Follow along"), ('{"text": null}', ""), ('{"text": true}', ""), ("[]", "")):
             self._input("cta", body, ".json")
             self.assertEqual(plan_beats.load_copy()["cta"], want, body)
 
@@ -288,6 +288,22 @@ class HeygenInputs(unittest.TestCase):
         with open("work/heygen.json", encoding="utf-8") as fh:
             got = json.load(fh)
         self.assertEqual((got["avatar_id"], got["voice_id"]), ("saved-av", "saved-vo"))
+
+    def test_the_elevenlabs_voice_of_the_brand_is_never_sent_to_heygen(self):
+        brand = {"renderProfile": {"elevenlabs": {"voiceId": "eleven"}, "heygen": {"avatarId": "av", "voiceId": "hey"}}}
+        self.assertEqual([heygen_inputs.heygen_voice(brand, typed) for typed in ("eleven", "typed", "")], ["", "typed", ""])
+        self._script()
+        os.makedirs("inputs/voice_id")
+        with open("inputs/voice_id/voice_id.md", "w", encoding="utf-8") as fh:
+            fh.write("eleven\n")
+        for saved, code in ((brand, 0), ({"renderProfile": {"elevenlabs": {"voiceId": "eleven"}, "heygen": {"avatarId": "av"}}}, 3)):
+            with open("brief.json", "w", encoding="utf-8") as fh:
+                json.dump({"brand": saved}, fh)
+            self.assertEqual(heygen_inputs.main([]), code)
+        with open("work/heygen.json", encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["voice_id"], "hey")
+        with open("needs_input.json", encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["inputId"], "voice_id")
 
     def test_only_a_real_id_text_counts_as_saved(self):
         for brand in ({"heygen": {"avatarId": True}}, {"renderProfile": [], "heygen": ["x"]}, {"renderProfile": {"heygen": None}},

@@ -54,15 +54,20 @@ def get(key):
     return 0
 
 
-def brand_id(brand, key):
-    """An id saved for the brand. CFW's order holds it in brand.renderProfile.heygen."""
+def brand_id(brand, key, provider="heygen"):
+    """An id saved for the brand. CFW's order holds it in brand.renderProfile."""
     profile = brand.get("renderProfile")
     for place in (profile if isinstance(profile, dict) else {}, brand):
-        ids = place.get("heygen")
+        ids = place.get(provider)
         value = ids.get(key) if isinstance(ids, dict) else None
         if isinstance(value, str) and value.strip():
             return value.strip()
     return ""
+
+
+def heygen_voice(brand, typed):
+    """CFW can fill voice_id with the brand's ElevenLabs voice. HeyGen does not know that id."""
+    return "" if typed == brand_id(brand, "voiceId", "elevenlabs") else typed
 
 
 def main(argv=None):
@@ -80,7 +85,7 @@ def main(argv=None):
         brand = brief.get("brand") if isinstance(brief, dict) and isinstance(brief.get("brand"), dict) else {}
         script = text_input("script")
         avatar = text_input("avatar_id") or brand_id(brand, "avatarId")
-        voice = text_input("voice_id") or brand_id(brand, "voiceId")
+        voice = heygen_voice(brand, text_input("voice_id")) or brand_id(brand, "voiceId")
         colours = resolve(brief)
     except (OSError, ValueError) as exc:
         sys.stderr.write("heygen_inputs.py: FAILED - %s\n" % exc)

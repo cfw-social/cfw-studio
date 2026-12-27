@@ -63,8 +63,8 @@ def load_copy():
     end_card = _typed("end_card")
     cta = _typed("cta")
     saved = _json("inputs/cta/cta.json")
-    if isinstance(saved, dict) and str(saved.get("text") or "").strip():
-        cta = str(saved["text"]).strip()
+    if isinstance(saved, dict) and isinstance(saved.get("text"), str) and saved["text"].strip():
+        cta = saved["text"].strip()
     comment = _typed("comment")
     app = _json("inputs/app/app.json")
     if not isinstance(app, dict):

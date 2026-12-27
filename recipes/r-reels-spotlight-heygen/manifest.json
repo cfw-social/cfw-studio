@@ -169,7 +169,12 @@
           "label": "Video is not black"
         }
       ],
-      "maxCheckRetries": 0
+      "maxCheckRetries": 0,
+      "canAsk": [
+        "script",
+        "avatar_id",
+        "voice_id"
+      ]
     },
     {
       "id": "prepare_footage",
@@ -242,6 +247,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3"
         ]
       },
@@ -361,6 +367,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3"
         ]
       },

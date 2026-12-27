@@ -224,6 +224,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3>=3.10",
           "whisper-cli"
         ]
@@ -356,6 +357,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3>=3.10"
         ]
       },

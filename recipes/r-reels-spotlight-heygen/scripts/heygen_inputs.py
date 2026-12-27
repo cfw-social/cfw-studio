@@ -11,7 +11,8 @@ Check what step 00 needs BEFORE anything is sent or paid for, and print ONE line
   and 150 words is 60 s, which is the window `check_avatar.py` enforces on the video.
 - The avatar id is the first line of `inputs/avatar_id/avatar_id.txt` or `avatar_id.md` (CFW saves a typed
   answer as `.md`), else `avatarId` in `brief.json` `brand.renderProfile.heygen` (where CFW puts the id saved
-  for the brand) or `brand.heygen`; the voice id is the same with `voice_id`. This recipe ships none: they come from
+  for the brand) or `brand.heygen`; the voice id is the same with `voice_id`. The brand's ElevenLabs voice,
+  which CFW can put in `voice_id`, is not a HeyGen voice and is passed over. This recipe ships none: they come from
   the person, and must belong to the brand and to a person who agreed. An id is 1 to 128 letters, digits,
   `-` or `_` (b-heygen's rule).
 
@@ -87,15 +88,20 @@ def script_file():
     return path
 
 
-def brand_id(brand, key):
-    """An id saved for the brand. CFW's order holds it in brand.renderProfile.heygen."""
+def brand_id(brand, key, provider="heygen"):
+    """An id saved for the brand. CFW's order holds it in brand.renderProfile."""
     profile = brand.get("renderProfile")
     for place in (profile if isinstance(profile, dict) else {}, brand):
-        ids = place.get("heygen")
+        ids = place.get(provider)
         value = ids.get(key) if isinstance(ids, dict) else None
         if isinstance(value, str) and value.strip():
             return value.strip()
     return ""
+
+
+def heygen_voice(brand, typed):
+    """CFW can fill voice_id with the brand's ElevenLabs voice. HeyGen does not know that id."""
+    return "" if typed == brand_id(brand, "voiceId", "elevenlabs") else typed
 
 
 def an_id(name, brief_key, brief, label):
@@ -113,8 +119,11 @@ def an_id(name, brief_key, brief, label):
         except (OSError, UnicodeDecodeError):
             fail("%s is not readable UTF-8 text" % path)
         value = lines[0].strip() if lines else ""
-    elif isinstance(brief, dict) and isinstance(brief.get("brand"), dict):
-        value = brand_id(brief["brand"], brief_key)
+    brand = brief.get("brand") if isinstance(brief, dict) else None
+    brand = brand if isinstance(brand, dict) else {}
+    if name == "voice_id":
+        value = heygen_voice(brand, value)
+    value = value or brand_id(brand, brief_key)
     if not value:
         ask(name, "No %s is set for this brand; please provide the brand's own %s." % (label, label))
     if not ID.fullmatch(value):
