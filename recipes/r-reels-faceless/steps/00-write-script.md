@@ -70,6 +70,7 @@ python3 "$BLOCKS_DIR/b-script/scripts/script_note.py" ask --kind approve --input
 | Their own script, 60 words or more | Part 1, first row |
 | Their own script, shorter than that | Too short for this reel. Keep their words, add lines from the brief around them, `check`, ask |
 | A topic | Part 2 |
+| A plain no | Ask what to change, or for their own script. `save` refuses it |
 | What to change, or a yes with a change | Change the draft, `check`, ask again |
 | Yes, but `work/script_checked.json` is gone | Write it again, `check`, ask again. Never use words the person has not seen |
 

@@ -270,6 +270,9 @@ class CheckPlan(WorkDir):
         self.fails(plan, text="the person answered presenter yes and the plan says no")
         write(answer, "no")
         self.assertEqual(self.check().returncode, 0)
+        write(answer, "Yes.")
+        shutil.rmtree(self.p("saves"))
+        self.fails(plan, text="the person answered presenter yes and the plan says no")
 
     def test_an_answer_that_is_not_yes_or_no_is_a_note_never_a_guess(self):
         write(self.p("inputs", "presenter", "presenter.md"), "no idea yet")
@@ -790,6 +793,15 @@ class Verify(WorkDir):
         write(self.p("prior", "script.md"), "\ufeff" + SCRIPT + "\n")
         r = self.verify()
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_a_readable_plan_from_another_run_is_refused(self):
+        md = read(self.p("prior", "plan.md"))
+        write(self.p("prior", "plan.md"), md.replace("## Shoot list", "- V99: old\n\n## Shoot list"))
+        r = self.verify()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("plan.md is not the readable copy of remake_plan.json", r.stdout)
+        write(self.p("prior", "plan.md"), md.replace("\n", "\r\n").encode(), "wb")
+        self.assertEqual(self.verify().returncode, 0)
 
     def test_the_hash_covers_everything_the_pages_show(self):
         plan = dict(valid_plan(), pages=[])

@@ -502,6 +502,18 @@ class SaveTheWords(Case):
         self.assertNotIn("saves/script_note.json", self.files())
         self.assertIn("needs_input.json", self.files())
 
+    def test_a_plain_no_is_not_a_yes(self):
+        self.draft()
+        self.check()
+        self.ask()
+        for no in ("no", "No.", "NO!", "nope", "Not yet", "no thanks", "No, thank you.", "stop", "Don't use it", "don\u2019t", "do not use this"):
+            with self.subTest(ascii(no)):
+                self.put("inputs/script/script.md", no)
+                self.assertIn("says no: ask what to change", self.written("--yes", "inputs/script", code=1))
+        self.assertNotIn("saves/script_note.json", self.files())
+        self.put("inputs/script/script.md", "No changes, use it")
+        self.written("--yes", "inputs/script")
+
     def test_a_yes_in_any_script_and_a_lone_thumbs_up_or_tick_count(self):
         self.draft()
         self.check()

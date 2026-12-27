@@ -66,7 +66,7 @@ It chose five effects from `effects/` (`e-stamp`, `e-pullback`, `e-countdown-beh
 | `scene_plan.json` | The scene plan in `b-broll-sync`'s format. The reference's fourth shot lasts 0.97 s, so its visual (V04) was merged into the one before it (step 2) |
 | `captures.json` | The page capture receipt (step 2). Our plan names no page, so nothing was captured and the status is `none` |
 | `page_1.png` to `page_5.png`, `pages.json` | The plan as pages, and the list of them (step 3). Page 1 and the list are from 2026-12-27, the other pages from 2026-12-26 |
-| `verify.json` | The final check (step 4). Made again on 2026-12-26 from the saves in this folder: it also shows the word window (0.15) and the overlap limit (6), and passed (22 checks, scene plan validator ok) |
+| `verify.json` | The final check (step 4). Made again on 2026-12-26, and with the same result on 2026-12-27, from the saves in this folder: it also shows the word window (0.15) and the overlap limit (6), and passed (22 checks, scene plan validator ok) |
 | `storyboard.jpg` | The middle frame of every shot of our own reel, six to a row. Step 1 deletes the storyboard, so this is the one `measure_shots.py` made in the same step 1 run, copied out before the clean-up |
 
 Left out on purpose: the transcript, the audio, the frames, `looks.json`, the contact sheets and the answer files. Step 1 deleted the first five and checked they were gone.

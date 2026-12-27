@@ -115,7 +115,7 @@ A recipe calls this block as `../../blocks/b-script/scripts/script_note.py`.
 
 | What | Status | Detail |
 |---|---|---|
-| Automated tests | 73 tests, as of 2026-12-27 | `python3 -I -m unittest discover -s blocks/b-script/test -v`, from the repository root |
+| Automated tests | 74 tests, as of 2026-12-27 | `python3 -I -m unittest discover -s blocks/b-script/test -v`, from the repository root |
 | Run on which operating systems | macOS only; Windows and Linux not run | The tests ran on macOS with Python 3.9.6, 3.13.13, 3.14.4 and 3.15.2 |
 | Run with a real provider account | no provider | No key, no account |
 | Used in a real start-to-finish recipe run | no | The two recipes' tests run its commands from the step pages. No real order has used it yet |

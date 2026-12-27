@@ -14,7 +14,8 @@ It reads the earlier steps' saves from prior/ (named by save id, so prior/breakd
   list and any image under work/ are gone;
   pages.json lists 2 to 12 pages drawn from this plan and this script, each picture is there with the size and hash it had
   when it was drawn, every beat and every visual of the plan is on the pages, each visual once and in order, and prior/
-  holds no page_N.png that pages.json does not list (a page of an older plan);
+  holds no page_N.png that pages.json does not list (a page of an older plan), and plan.md is the readable copy
+  of that same plan;
   scene_plan.json passes b-broll-sync's validate-scene-plan.js. The script's words are rebuilt from
   prior/script.md for that check, so it needs nothing left over from step 2. A validator FAIL is a FAIL.
   When node is not installed the check is skipped, with a printed note and "skipped" in verify.json:
@@ -31,7 +32,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_script_shape  # noqa: E402
 from breakdown_schema import validate_breakdown  # noqa: E402
-from check_plan import DEFAULT_BLOCKS, DEFAULT_EFFECTS, validate_scene_plan, words_for  # noqa: E402
+from check_plan import DEFAULT_BLOCKS, DEFAULT_EFFECTS, plan_md, validate_scene_plan, words_for  # noqa: E402
 from cleanup_reference import GONE, REF_NAME, left_behind, work_images  # noqa: E402
 from draw_plan import MAX_PAGES, MIN_PAGES, drawn_from, png_size  # noqa: E402
 from plan_pages import H, W  # noqa: E402
@@ -53,6 +54,8 @@ def page_problem(root, prior, plan):
         return "pages.json does not list %d to %d pages" % (MIN_PAGES, MAX_PAGES)
     if doc.get("drawn_from") != drawn_from(plan, read_text(root, os.path.join(prior, "script.md"), 200_000)):
         return "the pages show an older plan or script: run step 3 again"
+    if read_text(root, os.path.join(prior, "plan.md"), 2_000_000).replace("\r\n", "\n").strip("\ufeff\n") != plan_md(plan).strip("\n"):
+        return "plan.md is not the readable copy of remake_plan.json: take it from the same run of step 2"
     old = [n for n in sorted(os.listdir(resolve(root, prior))) if re.fullmatch(r"page_\d+\.png", n.lower())
            and n.lower() not in ["page_%d.png" % k for k in range(1, len(rows) + 1)]]
     if old:
