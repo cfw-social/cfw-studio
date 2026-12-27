@@ -1,4 +1,8 @@
-# Agent instructions
+# CFW Studio — project rules
+
+Shared rules: the owner's coding agents also follow the owner's shared rules, which they load separately. A brand's bot does not need them. This file adds only what is true here.
+
+## Purpose
 
 CFW Studio holds **templates**: recipes, blocks and effects. A template teaches. It never runs for a brand.
 
@@ -12,7 +16,7 @@ Your brand's bot reads a template here, builds its own recipe, saves it as a dra
 
 The names "templates", "recipe library" and "built-in recipes" are proposed. The owner has not confirmed them.
 
-Two kinds of agent read this page. A brand's bot reads the next part. An agent that changes this repository reads the part after it. The Facts rule and the hard rules are for both.
+Two kinds of agent read this page. A brand's bot reads the next part. An agent that changes this repository reads the part after it. The Facts rule, the hard rules and the Do not list are for both.
 
 ## If you are a brand's bot
 
@@ -67,7 +71,39 @@ Start with [docs/SETUP.md](docs/SETUP.md). It lists every tool the templates nee
 5. If a template fails or is wrong, read [docs/REPORTING.md](docs/REPORTING.md) and file an issue.
 6. After any change under `recipes/`, `blocks/` or `effects/`, run `python3 tools/build_index.py` and commit the new `INDEX.md`. `python3 tools/build_index.py --check` says when it is old, and so does `tests/test_index.py`.
 
-## What exists and what does not
+## Mode and workspace
+
+This part and the next two are for the owner's own coding agents and for contributors.
+
+- Practice mode: `local-only`, set by the owner. The owner's agents find the task list and the handoff route in the owner's private registry.
+- Tests and an independent review are still required.
+
+## Run, test, and gates
+
+- What to install: [docs/SETUP.md](docs/SETUP.md). Install nothing it does not list without asking.
+- Repository rules: `python3 tests/test_repo_rules.py`.
+- After a change to a recipe: `python3 tests/test_recipes_pack.py`.
+- After a change under `recipes/`, `blocks/` or `effects/`: `python3 tools/build_index.py --check`.
+- The whole suite: `pytest` from the repository root. It needs the effects packages, which need Python 3.10 to 3.14 today.
+- This page is under test too. `tests/test_pack_recipe.py`, `tests/test_index.py`, `tests/test_template.py` and `tests/test_repo_rules.py` check its headings, their order, step names, the pack command and the Facts rule line. Run them after any edit here.
+- One single gate command: Not recorded. There is no CI workflow in this repository.
+
+## Branch, worktree, and release rules
+
+- `main` is the default branch and the target of every pull request. There is no `develop` branch.
+- The owner is the only one who merges. The shared standing yes to merge finished work does not apply here.
+- Work on a branch in its own worktree. Put new worktrees in the `worktrees/` folder beside this checkout.
+- Every pull request uses the template and its eight-point checklist. Tick only what is true. Attach a sample run.
+- There is no release step. Merging here does not change what runs for any brand.
+- Evidence names repo, branch, worktree, host and commits. Keep local paths out of the pull request: this repository is public.
+
+## Where things live
+
+- Registry id: `cfw-studio`. GitHub: https://github.com/cfw-social/cfw-studio. License: MIT.
+- Templates: `recipes/`, `blocks/`, `effects/`. Scripts: `tools/`. Tests: `tests/` and `effects/tests/`. Guides: `docs/`.
+- Vault files: none. A provider key comes with the order. Never read a key from disk.
+
+### What exists and what does not
 
 - Exists: this repo, with building blocks under `blocks/`, the `effects/` library (`e-*` folders, mostly the Python package `fx`) and recipe templates under `recipes/`. [INDEX.md](INDEX.md) lists and counts them. A recipe refers to a block by the relative path `../../blocks/b-<name>/`.
 - Exists: two scripts under `tools/`. `build_index.py` builds `INDEX.md` from the folders. `pack_recipe.py` packs a recipe for the CFW save tools.
@@ -75,6 +111,13 @@ Start with [docs/SETUP.md](docs/SETUP.md). It lists every tool the templates nee
 - Built: the CFW bot guide teaches this loop. A bot starts at `https://app.cfw.social/assets/bot-setup.md`. Saving, trying and locking in are on `https://app.cfw.social/assets/bot-studio.md`.
 - Planned, not built: tags on posts that show the brand recipe and the template it came from, and a "Your recipes" page in CFW Social.
 - There is no sync from this repo into CFW. Merging here does not change what runs for any brand.
+
+## Project-only rules
+
+- Improve first. Before you add a folder, try to make an existing block, recipe or effect do the job. [CONTRIBUTING.md](CONTRIBUTING.md) has the full rule.
+- A new block needs at least two recipes that call its code.
+- Every fix adds a test that would have caught the problem.
+- The Facts rule and the hard rules below are project rules too. Their headings stay as they are, because a test looks for them.
 
 ## Facts rule
 
@@ -86,8 +129,15 @@ Every recipe built from this studio must keep this rule in every step that write
 
 - Open pull requests and issues only. The owner vets every pull request against the eight-point checklist in CONTRIBUTING.md and is the only one who merges. Never push to `main`.
 - A brand's bot saves its own recipes through CFW tools. It never edits built-in recipes and never writes rows by hand.
+- Recipes ship whole first, in today's file format. `block.yaml` and `recipe.yaml` come later. Do not convert existing templates yet.
+
+## Do not
+
 - Do not commit secrets, keys, private local paths, brand facts, customer names, or order text.
 - Do not put order text or brand text into a shell command.
 - Do not copy AGPL third-party application code into this repo. Rebuild ideas as CFW effects, blocks and recipes.
-- Recipes ship whole first, in today's file format. `block.yaml` and `recipe.yaml` come later. Do not convert existing templates yet.
 - Do not implement CFW-side tools in this repo. They belong in the Social app.
+
+## History
+
+- 2026-12-27: this page was moved into the shared project-rules layout. The text for a brand's bot did not change.
