@@ -19,7 +19,7 @@ reel is NOT delivered.
 
 - `saves/final_video.mp4` — 1080×1920 30 fps: a 0.4 s money-shot freeze at position 0 followed by
   the assembled reel; AAC 48 kHz stereo throughout; duration = bed + 0.4 s.
-- `saves/cover.png` — the money-shot frame (1080×1920) extracted at `cover_at`.
+- `saves/cover.png` — the money-shot frame (1080×1920) extracted at the time `cover` prints.
 - `saves/captions.json` — per-platform post text:
 
 ```json
@@ -52,10 +52,11 @@ python3 "$RECIPE_DIR/scripts/final_gate.py" continuity "$OUT_RAW" || exit 1
 ### 2. First-frame cover (mandatory)
 
 Feeds use frame 1 as the poster; the hook animates from black. Prepend a 0.4 s freeze of the
-money shot at `cover_at`.
+money shot at `cover_at`. `cover` prints that time. When that frame is empty (one flat colour, or too dark) it
+tries the opening hook once it is drawn, then each takeover. It never prints an empty frame.
 
 ```bash
-COVER_AT=$(python3 -c "import json; p=json.load(open('prior/edit_plan.json')); print(p.get('cover_at', $DUR*0.4))") || exit 1
+COVER_AT=$(python3 "$RECIPE_DIR/scripts/final_gate.py" cover "$OUT_RAW" prior/edit_plan.json) || exit 1
 ffmpeg -y -ss "$COVER_AT" -protocol_whitelist file -i "$OUT_RAW" -frames:v 1 -update 1 work/cover.png || exit 1
 ffmpeg -y -loop 1 -t 0.4 -protocol_whitelist file -i work/cover.png -f lavfi -t 0.4 -i "anullsrc=r=48000:cl=stereo" \
   -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p" \
@@ -74,7 +75,7 @@ python3 -c "print('cover OK: %.2fs' % $COVER_DUR)" || exit 1
 (`anullsrc` must be a lavfi input, not an `-af` filter; the concat must re-encode — `-c copy`
 gives non-monotonic DTS.) The video is built in `work/` and copied to `saves/` only after the delivery
 check passes (section 4). Frame 0 of `work/final_video.mp4` must not be black — look at
-`work/cover.png`; it must show the speaker mid-content, not a card, not a fade.
+`work/cover.png`; it must show the speaker mid-content, not a half-drawn card, not a fade.
 
 ### 3. QA gate (`b-qa-gate`)
 
@@ -109,8 +110,9 @@ cover freeze) and look at it, for example
 `ffmpeg -y -ss 8.9 -protocol_whitelist file -i work/final_video.mp4 -frames:v 1 -update 1 work/broll-look-1.png`. The questions are: captions legible in the lower band
 and not on the face; Latin script only; takeover frames show an opaque card or b-roll clip; grade
 subtle, skin natural; no black or empty frame; b-roll beats show the planned clip (only with b-roll);
-the voice is audible under every takeover; frame 0 shows the speaker at `cover_at`, not black, not a
-card, not a fade. Answer "no" if you did not really look or are unsure. A failed item means you stop
+the voice is audible under every takeover; frame 0 shows the speaker at `cover_at` (or
+the frame `cover` picked when that one was empty), not black, not one flat colour, not a half-drawn card,
+not a fade. Answer "no" if you did not really look or are unsure. A failed item means you stop
 and report which: do not "fix" the picture here (that is a rerun of an earlier step).
 
 Write `work/answers.json` **after you have looked**, one entry for every `LOOK` row id in the scorecard.
@@ -171,7 +173,8 @@ All of them are in section 3 and section 4, on `work/final_video.mp4` (and the d
 - `qa_gate` — the `b-qa-gate` reel floor: video and audio streams, 1080×1920, 30 fps, length above 0,
   loudness about −14 LUFS, and the frame-0 cover rule (a bright frame that also shows real picture detail: not black, and not one flat colour).
 - `duration_window` — duration within 20–65 s. `canvas_1080x1920` — video stream exactly 1080×1920.
-- `frame_not_black` — frames at 5/20/40/60/80/95 % have mean luma above 16/255.
+- `frame_not_black` — frame 0 and frames at 5/20/40/60/80/95 % have mean luma above 16/255.
+- `frame0_has_content` — frame 0 is not empty: the same cover rule as in `qa_gate`.
 - Looks (your vision pass, section 3): `captions_legible_not_on_face`, `latin_script_only`,
   `takeover_frames_not_blank`, `grade_is_subtle`, `no_black_empty_frames`, `broll_beats_correct`,
   `vo_continuous_bed`, `cover_is_moneyshot`.

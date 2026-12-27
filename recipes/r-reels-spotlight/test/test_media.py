@@ -5,6 +5,7 @@
 
 No HyperFrames render, no network, no paid call. The takeover pages are built and inspected, not rendered.
 """
+import importlib.util
 import os
 import re
 import subprocess
@@ -104,6 +105,73 @@ class BrollHelpersTest(Tmp):
                     bad["beats"][0].update(edit)
                 write_json(os.path.join(self.wd, "bad.json"), bad)
                 self.assertNotEqual(py("beats_guard.py", "bad.json", "plan.json", "10", cwd=self.wd).returncode, 0)
+
+
+@NEEDS_FFMPEG
+class CoverTest(Tmp):
+    """`final_gate.py cover`: the plan's cover_at, and never an empty frame."""
+    BAR = "drawbox=x=20:y=80:w=200:h=40:color=0x111111:t=fill"
+
+    def clip(self, name, source, seconds=10):
+        path = self.path(name)
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-f", "lavfi", "-i", source, "-t", str(seconds), "-r", "30",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", path], check=True)
+        return path
+
+    def cover(self, name, plan):
+        write_json(self.path("plan.json"), plan)
+        return py("final_gate.py", "cover", name, "plan.json", cwd=self.tmp)
+
+    def test_the_empty_frame_rule_is_the_one_of_b_qa_gate(self):
+        """frame_detail.py is a copy of the measure in b-qa-gate: same numbers, same answer, on every frame."""
+        spec = importlib.util.spec_from_file_location("qa_gate_check", os.path.join(BLOCKS, "b-qa-gate", "check.py"))
+        gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        sys.path.insert(0, SCRIPTS)
+        try:
+            import frame_detail
+        finally:
+            sys.path.pop(0)
+        self.assertEqual((frame_detail.DETAIL_DELTA, frame_detail.MIN_DETAIL_PCT), (gate.DETAIL_DELTA, gate.MIN_DETAIL_PCT))
+        for name, source, want in (
+                ("cream", "color=c=0xF5F0E6:s=270x480", False),
+                ("black", "color=c=black:s=270x480", False),
+                ("speck", "color=c=0xF5F0E6:s=270x480,drawbox=x=20:y=20:w=16:h=16:color=0x111111:t=fill", False),
+                ("words", "color=c=0xF5F0E6:s=270x480,drawbox=x=20:y=80:w=200:h=40:color=0x111111:t=fill", True),
+                ("colour", "color=c=0xBFD9F2:s=270x480,drawbox=x=60:y=100:w=150:h=280:color=0xD01C8B:t=fill", True),
+                ("dark", "color=c=0x0F172A:s=270x480,drawbox=x=20:y=80:w=200:h=40:color=0xF8FAFC:t=fill", True)):
+            clip = self.clip(name + ".mp4", source, 1)
+            mine = frame_detail.measure(clip, 0.0)
+            mean, lo, hi, bright, share = gate.Tools().luma(clip, None, 0.0, with_detail=True)
+            self.assertEqual((mine["mean"], mine["range"], mine["bright"], mine["detail"]), (mean, hi - lo, bright, share), name)
+            self.assertEqual(mine["ok"], gate.cover_ok(mean, hi - lo, bright, {})[0] and gate.detail_ok(share, {})[0], name)
+            self.assertEqual(mine["ok"], want, name)
+
+    def test_the_planned_cover_wins_when_its_frame_has_content(self):
+        self.clip("reel.mp4", "color=c=0xF5F0E6:s=270x480," + self.BAR)
+        self.assertEqual(self.cover("reel.mp4", {"cover_at": 6.5, "takeovers": 5}).returncode, 0)
+        r = self.cover("reel.mp4", {"cover_at": 6.5, "takeovers": []})
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "6.500"), r.stderr)
+        r = self.cover("reel.mp4", {})                                      # no cover_at: 40 percent of the reel
+        self.assertEqual(r.stdout.strip(), "4.000")
+
+    def test_an_empty_planned_frame_moves_the_cover_to_the_drawn_hook_and_then_to_a_takeover(self):
+        self.clip("hook.mp4", "color=c=0xF5F0E6:s=270x480," + self.BAR + ":enable='between(t,1,3)'")
+        r = self.cover("hook.mp4", {"cover_at": 6.5, "takeovers": [{"start": 1.5, "end": 4}]})
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "1.200"), r.stderr)
+        self.clip("takeover.mp4", "color=c=0xF5F0E6:s=270x480," + self.BAR + ":enable='gte(t,7)'")
+        r = self.cover("takeover.mp4", {"cover_at": 5.0, "takeovers": [{"start": 7, "end": 9}]})
+        self.assertEqual(r.stdout.strip(), "8.000")
+
+    def test_a_flat_reel_has_no_cover(self):
+        for name, colour in (("cream", "0xF5F0E6"), ("white", "white"), ("black", "black")):
+            self.clip(name + ".mp4", "color=c=%s:s=270x480" % colour, 3)
+            r = self.cover(name + ".mp4", {"cover_at": 2.0})
+            self.assertEqual((r.returncode, r.stdout), (1, ""), name)
+            self.assertIn("one flat colour", r.stderr)
+        r = self.cover("cream.mp4", {"cover_at": "soon"})
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("cover_at is not a number", r.stderr)
 
 
 @NEEDS_FFMPEG

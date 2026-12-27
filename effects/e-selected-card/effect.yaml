@@ -5,7 +5,7 @@ kind: effect
 variation: default
 engine: standalone
 label: "Selected card"
-summary: "A clip inside a square card with an accent border and eight selection handles, on paper, with an optional slide-up entrance. Audio is kept."
+summary: "A clip inside a square card with an accent border, on paper, with an optional slide-up entrance. Selection handles are drawn only when asked for. Audio is kept."
 
 inputs:
   - id: clip

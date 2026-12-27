@@ -12,9 +12,9 @@ NOT delivered. Everything is local.
 
 ## You must produce
 
-- `saves/final_video.mp4`: 1080×1920, 30 fps, copied only after the delivery check passes: a 0.4 s freeze of the money shot at position 0, then
+- `saves/final_video.mp4`: 1080×1920, 30 fps, copied only after the delivery check passes: a 0.4 s freeze of the finished opening hook at position 0, then
   the assembled reel; AAC 48 kHz stereo throughout; length = assembled + 0.4 s.
-- `saves/cover.png`: the money-shot frame (1080×1920) taken at `cover_at`.
+- `saves/cover.png`: that hook frame (1080×1920), with its words already drawn.
 - `saves/captions.json`: post text per platform, one key per platform in `brief.json.targets` plus
   `default`:
 
@@ -42,12 +42,14 @@ python3 "$RECIPE_DIR/scripts/check_reel.py" voice --video "$IN" --beats prior/be
 
 ### 1. The cover freeze (mandatory)
 
-Feeds use frame 1 as the poster. Prepend a 0.4 s freeze of the money shot. The join re-encodes;
+Feeds use frame 1 as the poster. Prepend a 0.4 s freeze of the finished opening hook, with its
+words already drawn. `hook-cover` prints the time. When that frame is empty it tries `cover_at`, then the later
+cards. It never picks a frame of one flat colour (cream, white, black, navy). The join re-encodes;
 a stream copy gives non-monotonic timestamps. The silent audio for the freeze is an `anullsrc`
 input, not a filter.
 
 ```bash
-COVER_AT=$(python3 -c "import json,sys; p=json.load(open('prior/beat_list.json')); print(p.get('cover_at') or round(float(sys.argv[1])*0.4, 2))" "$DUR")
+COVER_AT=$(python3 "$RECIPE_DIR/scripts/check_reel.py" hook-cover --video "$IN" --beats prior/beat_list.json) || exit 1
 ffmpeg -v error -y -protocol_whitelist file -ss "$COVER_AT" -i "$IN" -frames:v 1 saves/cover.png
 ffmpeg -v error -y -protocol_whitelist file -loop 1 -t 0.4 -i saves/cover.png -f lavfi -t 0.4 -i "anullsrc=r=48000:cl=stereo" \
   -vf "scale=1080:1920,setsar=1,fps=30,format=yuv420p" -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -ar 48000 -ac 2 work/cover-freeze.mp4
@@ -59,13 +61,14 @@ python3 "$RECIPE_DIR/scripts/check_reel.py" duration --video work/final_video.mp
 python3 "$RECIPE_DIR/scripts/check_reel.py" frames --video work/final_video.mp4 || exit 1
 ```
 
-Look at `saves/cover.png`: the speaker in the card over a content beat, not a title card and not a
-fade. If it is not, move `cover_at` in the beat list (rerun this step) rather than shipping it.
+Look at `saves/cover.png`: the finished hook with its words drawn, and the speaker card. Not a flat colour
+and not a fade. If it is not, fix the opening card (rerun step 4) rather than shipping it.
 
 ### 2. The checks: `b-qa-gate`, and the delivery check that stops the step
 
 `acceptance.json` lists the measured checks (reel floor: size, frame rate, length, loudness near
--14 LUFS, audio, frame 0 bright and not one flat colour; duration 20 to 62 s; canvas 1080×1920; no black sample) and the questions
+-14 LUFS, audio, frame 0 bright and not one flat colour; duration 20 to 62 s; canvas 1080×1920; no black sample,
+frame 0 included) and the questions
 that need a look. A check kind the block does not know is a FAIL, never a skip. The gate runs on
 `work/final_video.mp4`; nothing is in `saves/` as the final video yet.
 
@@ -118,7 +121,7 @@ and report which look and which earlier step to rerun; do not touch the picture 
 | `captions_legible_not_over_pip` | Captions are legible, the emphasis words are in the brand accent, and no caption overlaps the speaker card. |
 | `latin_script_only` | All captions and card text use Latin script only. |
 | `broll_beats_correct` | Where the plan placed a b-roll clip, that clip is on screen; where it did not, a card is. |
-| `cover_is_moneyshot` | Frame 0 shows the speaker card over a content beat (the planned money shot): not black, not a title card, not a fade. |
+| `cover_is_moneyshot` | Frame 0 shows the finished opening hook with its words drawn, or the later frame `hook-cover` picked, and the speaker card: not a flat colour, not a fade, not an empty card. |
 
 ### 3. Post captions
 
@@ -142,6 +145,6 @@ exit non-zero and say which check failed and at which time, so the right earlier
 
 ## Checks (declared in `manifest.json`)
 
-- `qa_gate`, `duration_window`, `canvas_1080x1920`, `frame_not_black`: rows of the final scorecard, and
+- `qa_gate`, `duration_window`, `canvas_1080x1920`, `frame_not_black`, `frame0_has_content`: rows of the final scorecard, and
   `check_delivery.py` passes for the saved file.
 - The nine looks above, answered through `--finalize`.

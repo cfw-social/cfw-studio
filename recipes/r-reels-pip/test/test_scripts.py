@@ -6,8 +6,10 @@
 No network, no paid account, no private file. Tests that need ffmpeg, node or a block say so and are
 skipped by name when it is missing. The pages are checked with the local-only check of b-hyperframes.
 """
+import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -484,14 +486,19 @@ class MediaScriptsTest(Tmp):
         self.assertEqual(script("check_reel.py", ["range", "--video", "bad.mp4", "--min", "1", "--max", "9"], self.d).returncode, 2)
 
     def test_check_reel_frames_duration_and_voice(self):
-        self.make("good.mp4", "320x180", seconds=3, audio="sine=frequency=300:duration=3")
+        self.make("good.mp4", "320x180", vf="drawbox=x=10:y=10:w=220:h=100:color=0x111111:t=fill",
+                  seconds=3, audio="sine=frequency=300:duration=3")
         ff(["-f", "lavfi", "-i", "color=black:s=320x180:d=3:r=30", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest",
             "-c:a", "aac", "-pix_fmt", "yuv420p", "black.mp4"], self.d)
+        ff(["-f", "lavfi", "-i", "color=c=0xF5F0E6:s=320x180:d=3:r=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "cream.mp4"], self.d)
         dump(os.path.join(self.d, "beats.json"), {"beats": [{"start": 0, "end": 1.5}, {"start": 1.5, "end": 3}]})
         self.assertEqual(script("check_reel.py", ["frames", "--video", "good.mp4"], self.d).returncode, 0)
         bad = script("check_reel.py", ["frames", "--video", "black.mp4"], self.d)
         self.assertEqual(bad.returncode, 1)
         self.assertIn("black", bad.stdout)
+        cream = script("check_reel.py", ["frames", "--video", "cream.mp4"], self.d)
+        self.assertEqual(cream.returncode, 1)
+        self.assertIn("flat", cream.stdout)
         self.assertEqual(script("check_reel.py", ["duration", "--video", "good.mp4", "--expect", "3"], self.d).returncode, 0)
         self.assertEqual(script("check_reel.py", ["duration", "--video", "good.mp4", "--expect", "5"], self.d).returncode, 1)
         self.assertEqual(script("check_reel.py", ["voice", "--video", "good.mp4", "--beats", "beats.json"], self.d).returncode, 0)
@@ -499,6 +506,87 @@ class MediaScriptsTest(Tmp):
         self.assertEqual(silent.returncode, 1)
         self.assertIn("silent", silent.stdout)
         self.assertEqual(script("check_reel.py", ["voice", "--video", "good.mp4", "--beats", "nope.json"], self.d).returncode, 2)
+
+
+@unittest.skipUnless(FFMPEG, "needs ffmpeg")
+class OpeningFrameTest(Tmp):
+    """The opening frame and the cover: an empty frame fails, and the cover comes from the opening hook."""
+    CREAM = "color=c=0xF5F0E6:s=270x480:d=%s:r=30"
+    BAR = "drawbox=x=20:y=80:w=200:h=40:color=0x111111:t=fill"
+
+    def clip(self, name, seconds=3, vf="null"):
+        ff(["-f", "lavfi", "-i", self.CREAM % seconds, "-vf", vf, "-c:v", "libx264", "-pix_fmt", "yuv420p", name], self.d)
+
+    def cover(self, name, beats, **extra):
+        dump(os.path.join(self.d, "beats.json"), dict({"beats": beats}, **extra))
+        return script("check_reel.py", ["hook-cover", "--video", name, "--beats", "beats.json"], self.d)
+
+    HOOK = {"kind": "graphics", "start": 0, "end": 3, "scene": {"type": "hook"}}
+    CARD = {"kind": "graphics", "start": 3, "end": 6, "scene": {"type": "standard"}}
+
+    @unittest.skipUnless(HAVE_BLOCKS, "needs the blocks beside the recipe")
+    def test_the_empty_frame_rule_is_the_one_of_b_qa_gate(self):
+        """frame_detail.py is a copy of the measure in b-qa-gate: same numbers, same answer, on every frame."""
+        spec = importlib.util.spec_from_file_location("qa_gate_check", os.path.join(BLOCKS, "b-qa-gate", "check.py"))
+        gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        sys.path.insert(0, SCRIPTS)
+        try:
+            import frame_detail
+        finally:
+            sys.path.pop(0)
+        self.assertEqual((frame_detail.DETAIL_DELTA, frame_detail.MIN_DETAIL_PCT), (gate.DETAIL_DELTA, gate.MIN_DETAIL_PCT))
+        for name, source, want in (
+                ("cream", "color=c=0xF5F0E6:s=270x480", False),
+                ("black", "color=c=black:s=270x480", False),
+                ("speck", "color=c=0xF5F0E6:s=270x480,drawbox=x=20:y=20:w=16:h=16:color=0x111111:t=fill", False),
+                ("words", "color=c=0xF5F0E6:s=270x480,drawbox=x=20:y=80:w=200:h=40:color=0x111111:t=fill", True),
+                ("colour", "color=c=0xBFD9F2:s=270x480,drawbox=x=60:y=100:w=150:h=280:color=0xD01C8B:t=fill", True),
+                ("dark", "color=c=0x0F172A:s=270x480,drawbox=x=20:y=80:w=200:h=40:color=0xF8FAFC:t=fill", True)):
+            clip = os.path.join(self.d, name + ".mp4")
+            ff(["-f", "lavfi", "-i", source, "-t", "1", "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", clip], self.d)
+            mine = frame_detail.measure(clip, 0.0)
+            mean, lo, hi, bright, share = gate.Tools().luma(clip, None, 0.0, with_detail=True)
+            self.assertEqual((mine["mean"], mine["range"], mine["bright"], mine["detail"]), (mean, hi - lo, bright, share), name)
+            self.assertEqual(mine["ok"], gate.cover_ok(mean, hi - lo, bright, {})[0] and gate.detail_ok(share, {})[0], name)
+            self.assertEqual(mine["ok"], want, name)
+
+    def test_only_the_first_frame_must_show_something(self):
+        # a card that is drawn after half a second opens on an empty frame; a plain card at the end is allowed
+        self.clip("late.mp4", vf=self.BAR + ":enable='gte(t,0.5)'")
+        late = script("check_reel.py", ["frames", "--video", "late.mp4"], self.d)
+        self.assertEqual(late.returncode, 1, late.stdout)
+        self.assertIn("first frame is nearly one flat colour", late.stdout)
+        # a typing card's one short line: 0.2 percent of the frame
+        self.clip("line.mp4", vf="drawbox=x=iw*0.1:y=ih*0.2:w=iw*0.2:h=ih*0.01:color=0x111111:t=fill")
+        line = script("check_reel.py", ["frames", "--video", "line.mp4"], self.d)
+        self.assertEqual(line.returncode, 0, line.stdout)
+        self.clip("plain-end.mp4", vf=self.BAR + ":enable='lt(t,2)'")
+        end = script("check_reel.py", ["frames", "--video", "plain-end.mp4"], self.d)
+        self.assertEqual(end.returncode, 0, end.stdout)
+
+    def test_the_cover_is_the_opening_hook_once_its_lines_are_drawn(self):
+        self.clip("reel.mp4", 6, self.BAR)
+        got = self.cover("reel.mp4", [self.HOOK, self.CARD], cover_at=4.0)
+        self.assertEqual((got.returncode, got.stdout.strip()), (0, "1.200"), got.stderr)
+        # no hook card: the first card is the opening
+        got = self.cover("reel.mp4", [dict(self.CARD, start=0, end=3), self.CARD], cover_at=4.0)
+        self.assertEqual(got.stdout.strip(), "1.200")
+        # a hook shorter than 1.2 s: the same card, earlier
+        got = self.cover("reel.mp4", [dict(self.HOOK, end=1), dict(self.CARD, start=1)])
+        self.assertEqual(got.stdout.strip(), "0.400")
+
+    def test_an_empty_hook_is_never_the_cover(self):
+        self.clip("empty-hook.mp4", 6, self.BAR + ":enable='gte(t,3)'")
+        got = self.cover("empty-hook.mp4", [self.HOOK, self.CARD], cover_at=4.0)
+        self.assertEqual((got.returncode, got.stdout.strip()), (0, "4.000"), got.stderr)
+        got = self.cover("empty-hook.mp4", [self.HOOK, self.CARD], cover_at=None)      # 40 percent is 2.4 s, empty too
+        self.assertEqual(got.stdout.strip(), "4.500")
+        self.clip("cream.mp4", 6)
+        got = self.cover("cream.mp4", [self.HOOK, self.CARD], cover_at=4.0)
+        self.assertEqual((got.returncode, got.stdout), (1, ""))
+        self.assertIn("one flat colour", got.stderr)
+        self.assertEqual(self.cover("cream.mp4", []).returncode, 2)
 
 
 class DeliveryCheckTest(Tmp):
@@ -643,6 +731,12 @@ class PlainCardTest(Tmp):
         self.assertEqual(p.returncode, 0, p.stderr)
         page = read(os.path.join(self.d, "comp", "index.html"))
         self.assertIn('id="mc-title"></div>', page)
+        # the eyebrow and the title are at full opacity from frame 1, in the CSS and in the timeline
+        for name in ("mc-eyebrow", "mc-title"):
+            rule = re.search(r"\.%s \{(.*?)\}" % name, page, re.S).group(1)
+            self.assertNotRegex(rule, r"opacity:\s*0")
+            tween = re.search(r'\.fromTo\("#%s", (\{.*?\}, \{.*?\})' % name, page).group(1)
+            self.assertNotIn("opacity", tween)
         self.assertNotIn("{{", page)
         self.assertEqual(subprocess.run([sys.executable, CHECK_LOCAL, "--comp", "comp"], cwd=self.d, capture_output=True).returncode, 0)
         for bad in ({"plain": "yes"}, {"plain": True}, {"eyebrow": "x"}):

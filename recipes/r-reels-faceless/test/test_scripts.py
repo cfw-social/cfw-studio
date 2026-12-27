@@ -564,6 +564,27 @@ class CoverAndDrift(Base):
         self.assertGreaterEqual(float(r.stdout), 4.0)
         self.assertEqual(float(qa("cover-pick", reel, beats, "--cover-at", "5.0").stdout), 5.0)
 
+    def test_a_beat_without_a_time_is_one_plain_line(self):
+        beats = os.path.join(self.tmp, "beats.json")
+        for beat in ({"start": None, "end": 2}, {"start": 0}, {"start": 0, "end": "soon"}, 7):
+            with open(beats, "w", encoding="utf-8") as fh:
+                json.dump({"beats": [beat]}, fh)
+            r = qa("cover-pick", "reel.mp4", beats, "--cover-at", "1.0")
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("has a beat without a start and an end in seconds", r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+
+    def test_cover_pick_takes_the_opening_hook_once_its_lines_are_drawn(self):
+        reel = os.path.join(self.tmp, "hook-reel.mp4")
+        card_clip(reel, 8.0)
+        beats = os.path.join(self.tmp, "beats.json")
+        beats_json(beats, [4.0, 4.0], types=["hook", "standard"])
+        self.assertEqual(float(qa("cover-pick", reel, beats, "--cover-at", "6.0").stdout), 1.2)
+        beats_json(beats, [1.0, 7.0], types=["hook", "standard"])               # a short hook: the same card, earlier
+        self.assertEqual(float(qa("cover-pick", reel, beats, "--cover-at", "6.0").stdout), 0.4)
+        beats_json(beats, [4.0, 4.0], types=["standard", "standard"])           # no hook card: the planner's time
+        self.assertEqual(float(qa("cover-pick", reel, beats, "--cover-at", "6.0").stdout), 6.0)
+
     def test_color_drift_measures_a_green_shift(self):
         a, b = os.path.join(self.tmp, "a.mp4"), os.path.join(self.tmp, "b.mp4")
         for p, c in ((a, "0xECEFEF"), (b, "0xE9F0EC")):

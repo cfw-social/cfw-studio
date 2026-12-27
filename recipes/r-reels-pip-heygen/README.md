@@ -177,7 +177,7 @@ real footage, no render.
   finalize commands to show that a "no", a missing answer or a failed gate stops the step with nothing in `saves/`.
 
 Results when written: 10 tests in `test_generate_step.py`, 3 in `test_shared_files.py`, 33 in
-`test_card_and_cta.py`, 47 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (115 in all, none
+`test_card_and_cta.py`, 51 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (119 in all, none
 skipped), and 46 of 46 static checks of `verify-skill.sh` passed.
 
 ## 8. Sample

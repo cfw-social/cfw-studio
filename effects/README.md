@@ -94,7 +94,7 @@ These do not use the `fx` package. Each has its own script, declared in its `eff
 | --- | --- | --- | --- |
 | [e-camera-motion](e-camera-motion/) | full frame | One-command camera moves with ffmpeg: push in, pull out, pans, slow drift, tilt, orbit, sway, or a floating card. | [camera_motion.mp4](examples/samples/camera_motion.mp4) |
 | [e-page-scroll](e-page-scroll/) | full frame | A tall page screenshot scrolls and zooms in a browser-window card on paper, with an optional highlight that wipes in. | [page_scroll.mp4](examples/samples/page_scroll.mp4) |
-| [e-selected-card](e-selected-card/) | full frame | A clip in a square card with an accent border and eight handles, optional slide-up entrance, audio kept. | [selected_card.mp4](examples/samples/selected_card.mp4) |
+| [e-selected-card](e-selected-card/) | full frame | A clip in a square card with an accent border, optional handles (off by default), optional slide-up entrance, audio kept. | [selected_card.mp4](examples/samples/selected_card.mp4) |
 
 Some of the newer effects are made to be chained. `press_front` and `paper_tear` share the same segment: `press_front` builds the newspaper page, and `paper_tear` runs in the last part of the page's window (set its `start`, and give both the same `end`), so the page is complete when the tear opens and tears away to the live clip. When the page effect fades in, set `"sheet": "frame"` on `paper_tear`; with the default `"auto"` it would pick the sheet before the page has fully arrived.
 

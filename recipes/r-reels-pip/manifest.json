@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-pip",
-  "recipeVersion": "2026.12.3",
+  "recipeVersion": "2026.12.4",
   "label": "Picture-in-picture reel",
   "deliverable": {
     "kind": "video",
@@ -328,7 +328,11 @@
         },
         {
           "id": "frame_not_black",
-          "label": "Sampled frames are not black"
+          "label": "Sampled frames, including frame 0, are not black"
+        },
+        {
+          "id": "frame0_has_content",
+          "label": "Frame 0 has content, not a flat colour"
         },
         {
           "id": "bg_has_content",

@@ -130,7 +130,7 @@ stand-in, and the local-only check of `b-hyperframes` is run on every filled pag
 also runs the real `blocks/b-qa-gate/check.py` on a generated reel with this recipe's `acceptance.json`
 and proves that no check kind is "not supported"; it also runs step 6's own gate and finalize commands and checks
 that a "no", a missing answer or a failed gate stops the step with nothing in `saves/`. Results when written: 33 tests in `test_card_and_cta.py`,
-47 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (102 in all, none skipped), and 42 of 42 static
+51 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (106 in all, none skipped), and 42 of 42 static
 checks of `verify-skill.sh` passed.
 
 ## 8. Sample

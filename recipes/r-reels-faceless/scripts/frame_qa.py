@@ -28,7 +28,8 @@ Each subcommand prints what it measured and exits 1 when the picture fails (2 = 
   color-drift SRC DST         FAIL when DST shifts near-neutral surfaces of SRC toward green/magenta
                               (the premium pass must not tint the picture).
   cover-pick VIDEO BEATS      Prints a cover time whose frame passes the gate's frame-0 contrast rule:
-                              the planner's cover_at when it passes, else the best graphics-beat frame.
+                              the finished opening hook when it passes, else the planner's cover_at, else the
+                              best graphics-beat frame.
   luma-floor VIDEO            Mean luma (full range) at sampled points must be >= --floor.
   tail-luma VIDEO             Mean luma of the last frame (-sseof -0.1) must be > --min.
 """
@@ -126,7 +127,10 @@ def load_beats(path):
     beats = bl.get("beats") if isinstance(bl, dict) else None
     if not isinstance(beats, list) or not beats:
         raise Bad("beat list %s has no beats" % path)
-    return sorted(beats, key=lambda b: float(b["start"]))
+    try:
+        return sorted(beats, key=lambda b: (float(b["start"]), float(b["end"])))
+    except (KeyError, TypeError, ValueError):
+        raise Bad("beat list %s has a beat without a start and an end in seconds" % path)
 
 
 def beat_type(b):
@@ -384,6 +388,9 @@ def cmd_color_drift(a):
 
 # ---------------------------------------------------------------- cover-pick / luma
 
+HOOK_OFFSETS = (1.2, 0.4, 0.05)   # seconds into the hook card, best first; its last line has settled by 1.15 s
+
+
 def contrast_stats(path, t):
     """The cover contrast rule for frame 0 (acceptance.json cover_has_contrast), full range."""
     fr = raw_frame(path, t, None, (270, 480), "gray")
@@ -397,7 +404,13 @@ def contrast_stats(path, t):
 
 def cmd_cover_pick(a):
     beats = load_beats(a.beats)
-    cands = [("planner", a.cover_at)]
+    cands = []
+    for b in beats:
+        if is_graphics(b) and beat_type(b) == "hook":
+            s, e = float(b["start"]), float(b["end"])
+            cands += [("hook", s + off) for off in HOOK_OFFSETS if s + off < e]
+            break
+    cands.append(("planner", a.cover_at))
     for b in beats:
         if is_graphics(b) and beat_type(b) not in ("hook", "typing-ui") and float(b["start"]) >= 1.0:
             s, e = float(b["start"]), float(b["end"])
@@ -408,7 +421,7 @@ def cmd_cover_pick(a):
         ok, m, rng, bright = contrast_stats(a.video, a.offset + t)
         sys.stderr.write("cover candidate %-24s t=%.2fs mean=%.0f range=%d bright=%.1f%% %s\n"
                          % (name, t, m, rng, bright * 100, "ok" if ok else "fails"))
-        if ok and name == "planner":
+        if ok and name in ("hook", "planner"):
             print("%.3f" % t)
             return 0
         if ok and (best is None or bright > best[1]):
@@ -418,7 +431,7 @@ def cmd_cover_pick(a):
                          "(mean > 48, or mean >= 8 + range >= 128 + >= 2%% bright pixels; and the frame is not one flat colour: "
                          "at least 0.3%% of its pixels differ clearly from the rest, more than %d levels in red, green or blue from that channel's median)\n" % FG_DELTA)
         return 1
-    sys.stderr.write("cover-pick: planner's cover_at fails the contrast rule; using %s at %.2fs\n" % (best[2], best[0]))
+    sys.stderr.write("cover-pick: the hook and the planner's cover_at fail the contrast rule; using %s at %.2fs\n" % (best[2], best[0]))
     print("%.3f" % best[0])
     return 0
 

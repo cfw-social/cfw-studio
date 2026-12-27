@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """usage (from the step work folder):
   python3 scripts/final_gate.py continuity prior/assembled_video.mp4
+  python3 scripts/final_gate.py cover prior/assembled_video.mp4 prior/edit_plan.json
   python3 scripts/final_gate.py delivery work/final-scorecard.json work/acceptance.run.json VIDEO.mp4
 
 continuity: the voice must be audible (a real mean volume, not -inf) under every takeover window
             of prior/edit_plan.json and every b-roll beat of prior/beat_list.json.
+cover:      prints one time, in seconds, for the cover: the plan's cover_at. When that frame is empty (one flat
+            colour, or too dark: frame_detail.py, the same rule as `b-qa-gate`), it tries the opening hook once it
+            is drawn, then each takeover. Exit 1 when every frame tried is empty.
 delivery:   VIDEO.mp4 is 1080x1920 and 20-65 s, and the final scorecard (written by
             `b-qa-gate/check.py --finalize`) agrees with itself, the spec and the file: finalized, verdict PASS,
             counts fail 0 / look 0 / pass = the number of rows, every row PASS (no FAIL row, no unanswered look),
@@ -17,6 +21,9 @@ import json
 import os
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import frame_detail  # noqa: E402  (the empty-frame rule, the same as b-qa-gate's)
 
 MAX_SECONDS = 65
 
@@ -37,6 +44,45 @@ def continuity(out):
             bad.append((s, e))
     if bad:
         sys.exit("voice silent under takeover windows %s" % (bad,))
+
+
+def cover(video, plan_path):
+    """Print a cover time whose frame is not empty. The plan's cover_at wins when its frame has content."""
+    dur = subprocess.run(["ffprobe", "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration",
+                          "-of", "csv=p=0", video], capture_output=True, text=True)
+    try:
+        length = float(dur.stdout.strip())
+    except ValueError:
+        sys.exit("cover: cannot read the length of the reel")
+    try:
+        with open(plan_path, encoding="utf-8") as fh:
+            plan = json.load(fh)
+    except (OSError, ValueError):
+        sys.exit("cover: the edit plan is not readable")
+    if not isinstance(plan, dict):
+        sys.exit("cover: the edit plan is not an object")
+    try:
+        cover_at = float(plan.get("cover_at", length * 0.4))
+    except (TypeError, ValueError):
+        sys.exit("cover: cover_at is not a number")
+    times = [cover_at, 1.2, 0.4, 0.05]
+    takeovers = plan.get("takeovers")
+    for tk in takeovers if isinstance(takeovers, list) else []:
+        if isinstance(tk, dict):
+            try:
+                times.append(float(tk["start"]) + 1.0)
+            except (KeyError, TypeError, ValueError):
+                continue
+    seen = []
+    for t in times:
+        if not 0 <= t < length or any(abs(t - got) < 0.02 for got in seen):
+            continue
+        seen.append(t)
+        got = frame_detail.measure(video, t)
+        if got and got["ok"] and got["mean"] > 16:
+            print("%.3f" % t)
+            return
+    sys.exit("cover: no finished frame; every frame tried is one flat colour, or too dark")
 
 
 def delivery(scorecard, spec_path, video):
@@ -107,6 +153,8 @@ def scorecard_problems(card, spec, video):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["continuity"] and len(sys.argv) == 3:
         continuity(sys.argv[2])
+    elif sys.argv[1:2] == ["cover"] and len(sys.argv) == 4:
+        cover(sys.argv[2], sys.argv[3])
     elif sys.argv[1:2] == ["delivery"] and len(sys.argv) == 5:
         delivery(sys.argv[2], sys.argv[3], sys.argv[4])
     else:
