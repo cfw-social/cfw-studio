@@ -34,6 +34,8 @@ RS="$RECIPE_DIR/scripts"
 
 ### 1. Write the plan
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. This covers the caption words and any card text.
+
 Write `work/remake_plan.json` with your file-writing tool. Read the beat table, the item pattern and the shot labels in `prior/breakdown.json`. One visual for each reference shot type in each beat, timed to the reference's beats.
 
 ```json
@@ -59,7 +61,7 @@ Rules:
 - `mirrors` is copied from `prior/breakdown.json` (`video.shot_count`, `video.duration_s`) and must match.
 - `duration_s` is within 15 percent of the reference's length. `presenter` is the input's value.
 - The visuals cover 0 to `duration_s` with no gap and no overlap (0.02 s slack). The beat labels of the visuals are exactly the beat labels of the breakdown, in the same order, each beat in one run. For every beat, our length (first visual start to last visual end) is within 25 percent of the reference beat's length (40 percent for `hook` and `close`). When the reference item had 3 or more shots, our item has at least 2 visuals.
-- `shot_type` uses the same labels as the breakdown. `media_source` is one of `own_footage` (only when `presenter` is `yes`), `screen_capture`, `graphic_card`, `effect_sample`, `illustration`, `stock_licensed`, `none`. Choose what the brand can really supply.
+- `shot_type` uses the same labels as the breakdown. With `presenter` `no`, use neither `split_presenter_media` nor `fullframe_presenter`: put a card, a drawing or a screen in their place. `media_source` is one of `own_footage` (only when `presenter` is `yes`), `screen_capture`, `graphic_card`, `effect_sample`, `illustration`, `stock_licensed`, `none`. Choose what the brand can really supply.
 - `effect` is `null` or the id of a folder under `$RECIPE_DIR/../../effects/` (list it with `ls "$RECIPE_DIR/../../effects"`). Each effect folder holds `SKILL.md`, `PREVIEW.md` and `effect.yaml`: read those to see what it does. Use one where a graphic shot calls for it.
 - `label` is `null` or `{"ordinal": "One" to "Ten", "name_words": 1 to 4}`: the number badge and how many words the item's name has. Do not write the item's name.
 - `caption_cues` has up to four cues per visual: `t` inside the visual, 1 to 3 caption `words` drawn from **our own script** (`prior/script.md`), and `pill` (one of those words, or `null`) for the stressed word.

@@ -45,7 +45,7 @@
       "type": "contrast_floor",
       "crop": "1080:1920:0:0",
       "samples": [0],
-      "_note": "Frame 0 has content. A flat field fails whatever its colour."
+      "_note": "Frame 0 is not empty: the cover rule of b-qa-gate, as in the qa_gate row. A frame of one flat colour fails, whatever the colour."
     },
     {
       "id": "captions_legible_not_on_face",
@@ -93,7 +93,7 @@
       "id": "cover_is_moneyshot",
       "kind": "perceptual",
       "type": "perceptual",
-      "desc": "Frame 0 shows a finished frame on a filled brand background — not a flat colour, not a hook-animation blank, not a faded-in opener."
+      "desc": "Frame 0 (cover) shows the money-shot from cover_at, or the frame the cover command picked when that one was empty — not black, not one flat colour, not a hook-animation blank, not a faded-in opener."
     }
   ],
   "steps": {

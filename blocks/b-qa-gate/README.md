@@ -143,9 +143,9 @@ a crop compares the crop's mean luma to `floor`.
 | `luma_floor_windows` | reel | `windows`, `windows_from`, `crop`, `floor`, `samples`, `expected_duration_s`, `duration_tolerance_s` (0.5) | Same, at each sample and at the start, middle and end of every window. Windows come from `windows` (a list of `[start, end]` pairs or `{"start", "end"}` objects), from `windows_from`, or both. See below. |
 | `json_array_nonempty` | reel | `min_items` (1), `item_keys` | The input is a JSON array with at least `min_items` items. With `item_keys`, every item is an object whose named keys hold non-empty text. |
 | `json_words_nonempty` | reel | `path` ("words"), `min_items` (1), `expected_duration_s`, `tail_tolerance_s` | The input is either a bare JSON array of words (what `b-audio` writes) or a JSON object whose `path` list holds them. Both shapes are checked the same way. Each word is an object with non-empty `text` and numeric `start` and `end`. Starts do not go backwards, and no end is before its start. With `expected_duration_s` written into the spec, the last end is within `tail_tolerance_s` before it (and not more than 0.5 s after). `tail_tolerance_s` alone is a FAIL. |
-| `contrast_floor` | reel, image | `crop`, `samples` ([0]), `min_range` (24), `min_variance` (150), `min_edge_pct` (0.05), `strong_variance` (2000) | Cover rule. Frame has content: luma range, variance and edge density together, or a large contrasting block (`strong_variance`). A flat field fails whatever its colour: black, white, cream or any other single colour. Mean luma alone does not pass. |
+| `contrast_floor` | reel, image | `crop`, `samples` ([0]), `bright_mean` (48), `min_mean` (8), `min_range` (128), `min_bright_pct` (2), `min_detail_pct` (0.3) | Cover rule, two parts that must both hold. Bright: a bright frame, or a dark card with a bright element. Detail: the frame shows real picture detail, meaning at least `min_detail_pct` percent of its pixels have a colour channel (red, green or blue) more than 96 levels from that channel's median over the frame, so colour counts, not only brightness (text, a picture or a shape; the same measure as the cover and first-frame checks of `r-reels-faceless`). A frame of one flat colour fails, however bright it is: cream, white, grey and black all fail with "the first frame is nearly one flat colour" (a later sample says "the frame at t=...s"). Large text on a flat background passes, and so does a coloured shape on a background of the same brightness. `min_detail_pct` cannot go below 0.1. |
 | `not_flat` | image | `crop`, `min_range` (32) | The luma range (max minus min) is above `min_range`. A single colour fails. A mostly blank card with real content passes. |
-| `qa_gate` | reel | `format` (reel), `expect_fps` (30), `lufs_target` (-14), `lufs_tol` (1.5) | The reel floor in one check: video stream, audio, size for the format (`reel` 1080x1920, `landscape` 1920x1080, `square` 1080x1080), frame rate, length above 0, loudness, and the frame 0 cover rule (content, not a flat colour). |
+| `qa_gate` | reel | `format` (reel), `expect_fps` (30), `lufs_target` (-14), `lufs_tol` (1.5) | The reel floor in one check: video stream, audio, size for the format (`reel` 1080x1920, `landscape` 1920x1080, `square` 1080x1080), frame rate, length above 0, loudness, and the frame 0 cover rule (bright, and not one flat colour: see `contrast_floor`). `qa_gate` always uses the fixed 0.3 percent for its cover row; it does not take `min_detail_pct`. Use a separate `contrast_floor` row to change it. |
 | `perceptual` | reel, image | `desc` | Never passes or fails here. It becomes a LOOK row with `desc` as the question. |
 
 ### `windows_from`
@@ -166,8 +166,8 @@ Any other `type` is a FAIL that names it, as is a known kind used with the wrong
 ### Check kinds used by the recipe templates
 
 Checked against the `acceptance.json` of `r-carousel`, `r-gfx-image`, `r-ai-image`,
-`r-ai-character`, `r-reels-faceless`, `r-reels-pip` and `r-reels-spotlight`. Those
-templates are published separately.
+`r-ai-character`, `r-reels-faceless`, `r-reels-pip` and `r-reels-spotlight`, and of
+`r-reels-spotlight-heygen` for its script check. Those templates are published separately.
 
 | Kind in the spec | Status in this block | Used by |
 |---|---|---|
@@ -180,9 +180,9 @@ templates are published separately.
 | `contrast_floor` | Owned and implemented | reels-faceless |
 | `loudness` | Owned and implemented | reels-faceless, reels-pip |
 | `mean_volume` | Owned and implemented | reels-faceless, reels-pip |
-| `spoken_duration_window` | Owned and implemented | reels-spotlight |
+| `spoken_duration_window` | Owned and implemented | reels-spotlight-heygen |
 | `luma_floor_windows` | Owned and implemented, including `windows_from`. The recipe writes `expected_duration_s` into a copy of the spec. | reels-spotlight |
-| `json_array_nonempty` | Owned and implemented | reels-spotlight |
+| `json_array_nonempty` | Owned and implemented | none now |
 | `json_words_nonempty` | Owned and implemented. The recipe writes `expected_duration_s` into a copy of the spec to get the tail rule. | reels-spotlight |
 | `spotlight_plan_guard` | Not supported. FAIL, named. Recipe-specific guard, stays in the recipe. | reels-spotlight |
 | `spotlight_beats_guard` | Not supported. FAIL, named. Recipe-specific guard, stays in the recipe. | reels-spotlight |
@@ -212,7 +212,7 @@ A short summary of the limits below. Where this README does not say, it reads "n
 
 | What | Status | Detail |
 |---|---|---|
-| Automated tests | 56 tests, as of 2026-12-02 | `python3 -m unittest discover -s blocks/b-qa-gate/test`, from the repository root. They build small media with `ffmpeg`. |
+| Automated tests | 60 tests, as of 2026-12-01 | `python3 -m unittest discover -s blocks/b-qa-gate/test`, from the repository root. They build small media with `ffmpeg`. |
 | Run on which operating systems | macOS (Apple silicon) only; Linux and Windows not run | Python 3.15.2, Node 25.9.0, ffmpeg 8.1 on one Apple-silicon Mac. |
 | Run with a real provider account | no provider | No network, no key. |
 | Used in a real start-to-finish recipe run | yes, in recipe template runs with stand-in media on macOS, 2026-11-22 | Recipe runs used generated clips and generated speech, not a real reel from a provider. |
@@ -232,7 +232,7 @@ Run from the repository root. Needs `ffmpeg` and `ffprobe` on `PATH`.
 - A spec with an unexpected value never ends in a traceback: a check that cannot run becomes a FAIL row and the scorecard is still written. A spec nested too deeply to read is exit 2.
 - It measures; it does not judge. A reel can pass every check and still look wrong. The LOOK rows exist for that.
 - `loudness` and `mean_volume` read the whole file. A silent reel fails both.
-- `luma_floor` uses the mean luma of a crop at a few moments. A brief black flash between samples is not seen. Use `luma_floor_windows` or more `samples` to look closer. `contrast_floor` reads one frame's range, variance and edges, so a flat frame of any colour fails and a blank flash between samples is still not seen.
+- `luma_floor` and `contrast_floor` use the luma of a crop at a few moments. A brief black flash between samples is not seen. The detail part of `contrast_floor` is a pixel count, not a judgement. It can PASS a frame that has almost nothing on it: a flat frame with only a thin border, a progress bar, a small logo box, letterbox bars or heavy grain. It can FAIL a frame that does show something: very small or very thin text on a flat background, or a very soft, low-contrast picture. A PASS does not mean the frame has good content. The look questions still apply. Use `luma_floor_windows` or more `samples` to look closer.
 - `luma_floor_windows` reads window files only by the `windows_from` rules above.
 - `json_words_nonempty` checks the shape and order of the words, not that they are right. The spotlight recipe's own check on words per second stays in the recipe.
 - There is no green-screen residual check.

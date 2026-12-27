@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-spotlight",
-  "recipeVersion": "2026.11.6",
+  "recipeVersion": "2026.12.5",
   "label": "Spotlight reel",
   "deliverable": {
     "kind": "video",
@@ -22,13 +22,11 @@
       "id": "talking_head",
       "label": "Talking-head video",
       "kinds": ["video"],
-      "required": true,
-      "count": { "min": 1, "max": 1 },
+      "required": false,
+      "count": { "min": 0, "max": 1 },
       "constraints": { "durationSec": { "min": 20, "max": 60 }, "orientation": "any" },
       "neededAt": "start",
-      "alternatives": [
-        { "id": "research_script", "label": "Research and write my script first", "runsSteps": ["research", "script"] }
-      ]
+      "prompt": "A video of you talking to the camera, 20 to 60 seconds. No video yet? Leave this empty: your bot looks the topic up, writes a script for you to film and then asks for the video."
     },
     {
       "id": "broll",
@@ -51,31 +49,21 @@
   ],
   "steps": [
     {
-      "id": "research",
-      "label": "Research the topic",
-      "weight": 0,
-      "runsOn": "server",
-      "when": { "alternative": "research_script" },
+      "id": "write_script",
+      "label": "Write a script to film, if there is no video",
+      "weight": 5,
+      "runsOn": "computer",
+      "uses": { "tools": ["python3"] },
+      "when": "always",
+      "instructions": "steps/00-write-script.md",
       "saves": [
-        { "id": "research_notes", "kind": "text", "preview": false },
-        { "id": "sources", "kind": "json", "preview": false }
+        { "id": "script_note", "kind": "json", "preview": false }
       ],
       "checks": [
-        { "id": "sources_present", "label": "Sources present" }
-      ]
-    },
-    {
-      "id": "script",
-      "label": "Write the script",
-      "weight": 0,
-      "runsOn": "server",
-      "when": { "alternative": "research_script" },
-      "saves": [
-        { "id": "approved_script", "kind": "text", "preview": true }
+        { "id": "video_ready", "label": "The talking-head video is there" },
+        { "id": "facts_have_sources", "label": "Every fact has a source, or the words are the person's own" }
       ],
-      "checks": [
-        { "id": "script_timed_20_60s", "label": "Script is timed to 20–60 s" }
-      ],
+      "maxCheckRetries": 2,
       "canAsk": ["talking_head"]
     },
     {
@@ -83,7 +71,7 @@
       "label": "Prepare footage",
       "weight": 10,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg"] },
+      "uses": { "tools": ["ffmpeg", "ffprobe", "python3"] },
       "when": "always",
       "instructions": "steps/01-prepare-footage.md",
       "saves": [
@@ -93,8 +81,7 @@
         { "id": "bed_dims", "label": "Frame is 1080×1920" },
         { "id": "bed_not_black", "label": "Video is not black" }
       ],
-      "maxCheckRetries": 2,
-      "canAsk": ["talking_head"]
+      "maxCheckRetries": 2
     },
     {
       "id": "transcribe",
@@ -117,7 +104,7 @@
       "label": "Plan the edit",
       "weight": 15,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "python3"] },
+      "uses": { "tools": ["ffmpeg", "ffprobe", "python3"] },
       "when": "always",
       "instructions": "steps/03-plan-edit.md",
       "saves": [
@@ -131,7 +118,7 @@
       "label": "Plan b-roll",
       "weight": 5,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "node>=22", "python3"] },
+      "uses": { "tools": ["ffmpeg", "ffprobe", "node>=22", "python3"] },
       "when": { "inputPresent": "broll" },
       "instructions": "steps/04-plan-broll.md",
       "saves": [
@@ -144,9 +131,9 @@
     {
       "id": "render_scenes",
       "label": "Render scenes",
-      "weight": 35,
+      "weight": 30,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "ffprobe", "node>=22", "npm", "npx", "chromium"] },
+      "uses": { "tools": ["chromium", "ffmpeg", "ffprobe", "node>=22", "npm", "npx", "python3"] },
       "when": "always",
       "instructions": "steps/05-render-scenes.md",
       "saves": [
@@ -162,7 +149,7 @@
       "label": "Assemble",
       "weight": 15,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "ffprobe", "node>=22", "npm", "npx", "chromium"] },
+      "uses": { "tools": ["chromium", "ffmpeg", "ffprobe", "node>=22", "npm", "npx", "python3"] },
       "when": "always",
       "instructions": "steps/06-assemble.md",
       "saves": [
@@ -178,7 +165,7 @@
       "label": "Final checks and captions",
       "weight": 10,
       "runsOn": "computer",
-      "uses": { "tools": ["ffmpeg", "python3"] },
+      "uses": { "tools": ["ffmpeg", "ffprobe", "python3"] },
       "when": "always",
       "instructions": "steps/07-final-checks.md",
       "saves": [
@@ -190,7 +177,7 @@
         { "id": "qa_gate", "label": "Reel passes the QA gate" },
         { "id": "duration_window", "label": "Duration is within the 20–65 s window" },
         { "id": "canvas_1080x1920", "label": "Canvas is 1080×1920" },
-        { "id": "frame_not_black", "label": "Sampled frames are not black" },
+        { "id": "frame_not_black", "label": "Sampled frames, including frame 0, are not black" },
         { "id": "frame0_has_content", "label": "Frame 0 has content, not a flat colour" },
         { "id": "captions_legible_not_on_face", "label": "Captions are legible and not over the face" },
         { "id": "latin_script_only", "label": "Captions use Latin script only" },

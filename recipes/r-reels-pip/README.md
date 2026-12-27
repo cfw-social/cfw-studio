@@ -1,8 +1,9 @@
 # r-reels-pip
 
 A recipe **template** for a talking-head reel with a picture-in-picture speaker. A bot reads it,
-builds its own recipe from it, and tries it. It teaches; it does not run for any brand by itself.
-(A bot can save the result in a brand's recipe library in CFW Social, with a key made with the "Save its own recipes" permission.)
+builds its own recipe from it, saves that as a draft in the brand's recipe library in CFW Social, and
+tries it. Every new brand key with full access can do this. This template teaches; it does not run for
+any brand by itself.
 
 Based on CFW Social's built-in picture-in-picture reel recipe.
 
@@ -129,7 +130,7 @@ stand-in, and the local-only check of `b-hyperframes` is run on every filled pag
 also runs the real `blocks/b-qa-gate/check.py` on a generated reel with this recipe's `acceptance.json`
 and proves that no check kind is "not supported"; it also runs step 6's own gate and finalize commands and checks
 that a "no", a missing answer or a failed gate stops the step with nothing in `saves/`. Results when written: 33 tests in `test_card_and_cta.py`,
-46 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (101 in all, none skipped), and 42 of 42 static
+51 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (106 in all, none skipped), and 42 of 42 static
 checks of `verify-skill.sh` passed.
 
 ## 8. Sample
@@ -156,7 +157,7 @@ You can ignore these outside CFW Social.
 
 ## 10. Limits and known gaps
 
-- Saving a recipe in a brand's library needs a key made with the "Save its own recipes" permission. The tags on posts and a "Your recipes" page in CFW Social are planned, not built.
+- Every new brand key with full access can save a recipe in the brand's library. The tags on posts and a "Your recipes" page in CFW Social are planned, not built.
 - **A scorecard is a record, not proof.** Someone who edits it by hand can make it pass; `check_delivery.py`
   checks the recorded result against the file, not the pictures.
 - The manifest's `needs.os` value says where the steps are expected to work; it is not a record of testing.

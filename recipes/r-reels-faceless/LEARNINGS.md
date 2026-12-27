@@ -11,7 +11,7 @@ or recipe version has been proven.
 - The first frame of a card shows its headline and hero, moving in without an opacity fade (`card_fill.py`
   does this). Ghost glyphs are thematic numbers or letters, never placeholders. Use SVG or CSS icons.
 - A brand's palette and fonts come from that brand's own data. An explicit call to action wins. With no
-  handle, show no handle. Near-black canvases must still pass the brightness check.
+  handle, show no handle. Near-black canvases must still pass the brightness check, and every first frame must show real detail, not one flat colour. Hook and typing cards are exempt from the half-of-finished comparison, never from an empty first frame.
 - Local assets, GSAP and fonts only, and every named font declared with a local `@font-face`; the render
   wrapper refuses a page that is not local. Text goes into a page only through a filler. No raw input in a
   script or a shell.
@@ -24,7 +24,8 @@ or recipe version has been proven.
   colours and the footage colour does not drift. Look at brand colours.
 - Make the picture end at least as late as the audio. Otherwise the caption pass can run past the picture
   and leave black at the end. The outro is lit from its first frame.
-- Put 0.4 seconds of the strongest checked frame first. Keep the total, including cover and outro, between
+- Put 0.4 seconds of the opening hook first, once its lines are drawn. When that frame is empty, use the
+  planned cover frame, then the strongest checked card. Keep the total, including cover and outro, between
   30 and 90 seconds. Check every beat with motion, frame and vision evidence.
 - Use argument lists and path joins, not shell strings or Unix-only commands.
 - Choose the one installed local speech-to-text tool through `b-audio`, with an explicit model path. No

@@ -74,6 +74,8 @@ python3 "$BLOCKS_DIR/b-qa-gate/check.py" --kind reel --spec "$RECIPE_DIR/accepta
 
 b-roll beats are cut from their clip and scaled to cover. A black frame means a beat rendered
 black: find its `work/bg_beats/bg_beat<N>.mp4`, fix its card and rebuild; do not composite over it.
+The first frame must also show something: when `frames` says it is nearly one flat colour, give the opening card
+a longer headline or a text colour that stands out more, and rebuild.
 
 ## If you cannot proceed
 

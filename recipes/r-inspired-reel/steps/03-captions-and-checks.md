@@ -46,6 +46,8 @@ python3 "$BLOCKS_DIR/b-audio/scripts/transcribe.py" "$REEL" --out premium/words.
 
 ### 2. Write the caption plan, then check it
 
+Apply the Facts rule in `steps/_shared.md` to every line written here.
+
 Write `premium/plan.json` yourself from `premium/words.json`, following the plan format in `$BLOCKS_DIR/b-reel-premium/README.md`. No other model, no nested agent. Use `prior/format.json` to set the pace:
 
 - Caption groups of 2 to 4 words (up to 6 to keep a phrase whole), in time order, words as spoken, the caption style shows them in upper case. About one group per `mean_shot_s` seconds of the reference is a good rhythm; use shorter groups when `cuts_per_10s` is high.
@@ -57,6 +59,8 @@ python3 "$BP/check_plan.py" --plan premium/plan.json --reel "$REEL"
 ```
 
 Fix every listed problem and run it again. Do not go on until it exits 0.
+
+Also check by hand: every number, name, result, story or promise in the text can be pointed to in the footage, the brief, the brand's confirmed notes or a source page the brief names; if not, leave it out.
 
 ### 3. Build and render the captions
 

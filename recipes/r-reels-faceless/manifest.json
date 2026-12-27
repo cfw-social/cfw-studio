@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reels-faceless",
-  "recipeVersion": "2026.11.7",
+  "recipeVersion": "2026.12.5",
   "label": "Faceless reel",
   "deliverable": {
     "kind": "video",
@@ -22,17 +22,24 @@
       "id": "script",
       "label": "Voice-over script",
       "kinds": ["text"],
-      "required": true,
-      "count": { "min": 1, "max": 1 },
-      "neededAt": "start",
-      "prompt": "Paste the narration script (roughly 80–230 words for a 30–90 second reel): a hook line first, then one idea per sentence, ending on the call to action.",
-      "alternatives": [
-        {
-          "id": "research_script",
-          "label": "Research and write my script first",
-          "runsSteps": ["research", "script"]
-        }
-      ]
+      "required": false,
+      "count": { "min": 0, "max": 1 },
+      "neededAt": { "step": "write_script" },
+      "prompt": "Paste the narration script (roughly 80–230 words for a 30–90 second reel): a hook line first, then one idea per sentence, ending on the call to action. No script? Leave this empty: your bot looks the topic up, writes the script and shows it to you."
+    },
+    {
+      "id": "script_check",
+      "label": "When your bot writes the script",
+      "kinds": ["choice"],
+      "required": false,
+      "count": { "min": 0, "max": 1 },
+      "neededAt": { "step": "write_script" },
+      "prompt": "Do you want to see the script before your bot makes the voice?",
+      "choices": [
+        { "id": "show_me", "label": "Show me the script first" },
+        { "id": "go_ahead", "label": "Go ahead without asking" }
+      ],
+      "default": "show_me"
     },
     {
       "id": "voice_id",
@@ -75,25 +82,20 @@
   ],
   "steps": [
     {
-      "id": "research",
-      "label": "Research the topic",
-      "weight": 0,
-      "runsOn": "server",
-      "when": { "alternative": "research_script" },
-      "saves": [
-        { "id": "research_notes", "kind": "text", "preview": false },
-        { "id": "sources", "kind": "json", "preview": false }
+      "id": "write_script",
+      "label": "Research and write the script",
+      "weight": 5,
+      "runsOn": "computer",
+      "uses": { "tools": ["python3"] },
+      "when": "always",
+      "instructions": "steps/00-write-script.md",
+      "saves": [{ "id": "script_note", "kind": "json", "preview": false }],
+      "checks": [
+        { "id": "script_length", "label": "The script has a length this reel can hold" },
+        { "id": "facts_have_sources", "label": "Every fact has a source, or the words are the person's own" }
       ],
-      "checks": [{ "id": "sources_present", "label": "Sources present" }]
-    },
-    {
-      "id": "script",
-      "label": "Write the script",
-      "weight": 0,
-      "runsOn": "server",
-      "when": { "alternative": "research_script" },
-      "saves": [{ "id": "approved_script", "kind": "text", "preview": true }],
-      "checks": [{ "id": "script_timed_30_90s", "label": "Script is timed to 30–90 s" }]
+      "maxCheckRetries": 2,
+      "canAsk": ["script"]
     },
     {
       "id": "voice_over",
@@ -142,7 +144,7 @@
     {
       "id": "render_graphics",
       "label": "Render the graphics",
-      "weight": 30,
+      "weight": 25,
       "runsOn": "computer",
       "uses": { "tools": ["ffmpeg", "ffprobe", "node>=22", "npm", "chromium", "python3"] },
       "when": "always",
@@ -189,7 +191,7 @@
         { "id": "duration_window", "label": "Delivered video is 30–90 s including cover and outro" },
         { "id": "canvas_1080x1920", "label": "Canvas is 1080×1920" },
         { "id": "frame_not_black", "label": "Sampled frames are not black" },
-        { "id": "cover_has_contrast", "label": "Cover frame is bright or high-contrast" },
+        { "id": "cover_has_contrast", "label": "Cover frame is bright or high-contrast, and not one flat colour" },
         { "id": "final_loudness", "label": "Loudness is −14 LUFS ± 1.5" },
         { "id": "no_overlapping_text", "label": "Captions never overlap card text" },
         { "id": "text_legible_mobile", "label": "Text is legible on a phone" },

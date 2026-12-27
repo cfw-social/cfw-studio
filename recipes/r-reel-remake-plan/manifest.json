@@ -1,15 +1,13 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reel-remake-plan",
-  "recipeVersion": "2026.11.1",
-  "label": "Reel remake plan",
+  "recipeVersion": "2026.12.3",
+  "label": "Reel remake plan (a plan, not a post)",
   "deliverable": {
-    "kind": "document",
+    "kind": "image",
     "aspect": "9:16",
-    "durationSec": {
-      "min": 10,
-      "max": 120
-    }
+    "width": 1080,
+    "height": 1920
   },
   "needs": {
     "os": [
@@ -21,10 +19,15 @@
     ],
     "tools": [
       "ffmpeg",
+      "ffprobe",
       "python3",
-      "whisper-cpp"
+      "whisper-cpp",
+      "chrome"
     ],
-    "providers": []
+    "providers": [],
+    "features": [
+      "order-brand-v2"
+    ]
   },
   "inputs": [
     {
@@ -99,11 +102,12 @@
     {
       "id": "breakdown_and_script",
       "label": "Break the reference down and write our script",
-      "weight": 60,
+      "weight": 50,
       "runsOn": "computer",
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3",
           "whisper-cpp"
         ]
@@ -177,7 +181,7 @@
     {
       "id": "plan_our_version",
       "label": "Plan our version shot by shot",
-      "weight": 30,
+      "weight": 25,
       "runsOn": "computer",
       "uses": {
         "tools": [
@@ -225,6 +229,104 @@
       "maxCheckRetries": 3
     },
     {
+      "id": "draw_plan",
+      "label": "Draw the plan as pages",
+      "weight": 15,
+      "runsOn": "computer",
+      "uses": {
+        "tools": [
+          "chrome",
+          "ffmpeg",
+          "ffprobe",
+          "python3"
+        ]
+      },
+      "when": "always",
+      "instructions": "steps/03-draw-the-plan.md",
+      "saves": [
+        {
+          "id": "page_1",
+          "kind": "image",
+          "preview": true
+        },
+        {
+          "id": "page_2",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_3",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_4",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_5",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_6",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_7",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_8",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_9",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_10",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_11",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "page_12",
+          "kind": "image",
+          "preview": false
+        },
+        {
+          "id": "pages",
+          "kind": "json",
+          "preview": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "pages_drawn",
+          "label": "Every part and every visual of the plan is on a page"
+        },
+        {
+          "id": "pages_measured",
+          "label": "Every page is 1080x1920, not black and not blank"
+        },
+        {
+          "id": "pages_looked_at",
+          "label": "The bot looked at every page: all words can be read and nothing is cut off"
+        }
+      ],
+      "maxCheckRetries": 2
+    },
+    {
       "id": "final_checks",
       "label": "Verify every save",
       "weight": 10,
@@ -235,7 +337,7 @@
         ]
       },
       "when": "always",
-      "instructions": "steps/03-final-checks.md",
+      "instructions": "steps/04-final-checks.md",
       "saves": [
         {
           "id": "verify",

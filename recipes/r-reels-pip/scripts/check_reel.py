@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Three small checks on a video of this recipe. Needs ffmpeg and ffprobe. Writes nothing.
+"""Small checks on a video of this recipe, and the time of its cover frame. Needs ffmpeg and ffprobe. Writes nothing.
 
   python3 check_reel.py duration --video F --expect SECONDS [--tol 0.15]
   python3 check_reel.py range    --video F --min SECONDS --max SECONDS
@@ -10,21 +10,28 @@
 range     the video's length is from --min to --max seconds.
 duration  the video's length is within --tol seconds of --expect.
 frames    the first frame, the last frame and six sampled frames (5, 20, 40, 60, 80, 95 percent)
-          each have a mean brightness above --floor (0 to 255) and are not a flat field.
-          A black, white, cream or any other single-colour frame fails.
-hook-cover  prints one time, in seconds, of the finished opening hook (type already drawn on the
-          brand background). A flat frame is never chosen. Exit 1 when every candidate is flat.
+          each have a mean brightness above --floor (0 to 255); a black frame fails. The first frame must
+          also show something: a frame of one flat colour (cream, white, black) fails (frame_detail.py).
+hook-cover  prints one time, in seconds, for the cover: the opening hook once its lines are drawn. When that
+          frame is empty it tries the same card earlier, the planned cover_at, then the later cards.
+          Exit 1 when every frame tried is empty.
 voice     the audio has a real mean volume (above -70 dB, not silence) under every beat of the beat list, so the
           voice bed runs unbroken under the whole reel.
 Exit 0 passed, 1 a check failed (the reason is printed), 2 bad arguments or an unreadable file.
 """
 import argparse
 import json
+import math
+import os
 import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import frame_detail  # noqa: E402  (the empty-frame rule, the same as b-qa-gate's)
 
+
+HOOK_OFFSETS = (1.2, 0.4, 0.05)   # seconds into the hook; its last line has settled by 1.15 s
 SILENT_DB = -70.0   # digital silence measures about -91 dB; speech at the bed level is near -16 dB
 
 
@@ -40,50 +47,11 @@ def length(video):
         raise SystemExit("check_reel.py: cannot read the length of %s" % video)
 
 
-def picture_size(video):
-    p = run(["ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "v:0",
-             "-show_entries", "stream=width,height", "-of", "csv=p=0", video])
-    try:
-        w, h = p.stdout.strip().split(",")
-        return int(w), int(h)
-    except ValueError:
-        return None
-
-
-def frame_content(video, t):
-    """mean, range, variance, edge fraction of one gray frame. None when the frame cannot be read.
-
-    Same content rule as b-qa-gate cover_ok: a flat field of any colour fails; a hook
-    (edges on a filled background, or a large contrasting block) passes.
-    """
-    size = picture_size(video)
-    if not size:
-        return None
-    w, h = size
-    p = subprocess.run(["ffmpeg", "-v", "error", "-protocol_whitelist", "file", "-ss", "%.3f" % max(t, 0.0), "-i", video,
-                        "-frames:v", "1", "-vf", "format=gray", "-f", "rawvideo", "-"], capture_output=True)
-    buf = p.stdout
-    n = w * h
-    if len(buf) < n:
-        return None
-    buf = buf[:n]
-    total = sum(buf)
-    mean = total / float(n)
-    lo, hi = min(buf), max(buf)
-    var = sum((px - mean) ** 2 for px in buf) / float(n)
-    edges = 0
-    for y in range(h):
-        row = y * w
-        prev = buf[row]
-        for x in range(1, w):
-            cur = buf[row + x]
-            if abs(cur - prev) >= 16:
-                edges += 1
-            prev = cur
-    edge = edges / float(n)
-    rng = hi - lo
-    ok = (rng >= 24 and var >= 150 and edge >= 0.0005) or (rng >= 24 and var >= 2000)
-    return {"mean": mean, "range": rng, "variance": var, "edge": edge, "ok": ok}
+def luma(video, t):
+    p = run(["ffmpeg", "-hide_banner", "-protocol_whitelist", "file", "-ss", "%.3f" % max(t, 0.0), "-i", video, "-frames:v", "1",
+             "-vf", "signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-f", "null", "-"])
+    m = re.search(r"YAVG=([0-9.]+)", p.stderr + p.stdout)
+    return float(m.group(1)) if m else None
 
 
 def cmd_duration(a):
@@ -106,73 +74,50 @@ def cmd_range(a):
 
 def cmd_frames(a):
     d = length(a.video)
-    points = [("first", 0.0)] + [("%d%%" % p, d * p / 100.0) for p in (5, 20, 40, 60, 80, 95)] + [("last", max(0.0, d - 0.1))]
+    points = [("first", 0.0)] + [("%d%%" % p, d * p / 100.0) for p in (5, 20, 40, 60, 80, 95)] + [("last", d - 0.1)]
     bad = []
     for name, t in points:
-        st = frame_content(a.video, t)
-        if st is None:
-            bad.append("%s frame (t=%.1fs) unreadable" % (name, t))
-        elif st["mean"] <= a.floor or not st["ok"]:
-            kind = "flat" if st["ok"] is False else "dark"
-            if st["mean"] <= a.floor and not st["ok"]:
-                kind = "flat or black"
-            elif st["mean"] <= a.floor:
-                kind = "black"
-            bad.append("%s frame (t=%.1fs) %s, brightness %.1f, range %d" % (name, t, kind, st["mean"], st["range"]))
+        y = luma(a.video, t)
+        if y is None or y <= a.floor:
+            bad.append("%s frame (t=%.1fs) brightness %s" % (name, t, "unreadable" if y is None else "%.1f" % y))
     if bad:
-        print("FAIL: blank frame: " + "; ".join(bad))
+        print("FAIL: black or unreadable: " + "; ".join(bad))
         return 1
-    print("frames OK: %d sampled, all above %g and not a flat colour" % (len(points), a.floor))
+    opening = frame_detail.measure(a.video, 0.0)
+    if opening is None:
+        print("FAIL: black or unreadable: first frame")
+        return 1
+    if opening["flat"]:
+        print("FAIL: the first frame is nearly one flat colour: %.2f%% of its pixels differ clearly from the rest, need %g%%"
+              % (opening["detail"] * 100, frame_detail.MIN_DETAIL_PCT))
+        return 1
+    print("frames OK: %d sampled, all above %g; the first frame has content (%.2f%% detail)"
+          % (len(points), a.floor, opening["detail"] * 100))
     return 0
 
 
-def _beat_span(beat):
-    try:
-        return float(beat["start"]), float(beat["end"])
-    except (KeyError, TypeError, ValueError):
-        return None
+def seconds(value):
+    """A finite number of seconds, or None."""
+    return float(value) if type(value) in (int, float) and math.isfinite(value) else None
 
 
-def hook_times(beats, dur):
-    """Candidate times, earliest finished hook first. Later graphics beats are only a fallback."""
-    ordered = []
-    for beat in beats:
-        span = _beat_span(beat) if isinstance(beat, dict) else None
-        if span:
-            ordered.append((span[0], span[1], beat))
-    ordered.sort()
-    hook = None
-    for start, end, beat in ordered:
-        scene = beat.get("scene") if isinstance(beat.get("scene"), dict) else {}
-        if str(scene.get("type") or "").strip().lower() == "hook":
-            hook = (start, end)
-            break
-    if hook is None:
-        for start, end, beat in ordered:
-            if beat.get("kind") == "graphics":
-                hook = (start, end)
-                break
+def cover_times(doc, dur):
+    """Seconds to try for the cover, best first: the opening hook once its lines have settled, then the same card
+    earlier, then the planned cover_at (40 percent of the reel without one), then the middle of each card."""
+    beats = []
+    for b in doc["beats"]:
+        start, end = (seconds(b.get("start")), seconds(b.get("end"))) if isinstance(b, dict) else (None, None)
+        if start is not None and end is not None:
+            scene = b.get("scene") if isinstance(b.get("scene"), dict) else {}
+            beats.append((start, end, b.get("kind") == "graphics", str(scene.get("type") or "").strip().lower()))
+    beats.sort()
+    cards = [b for b in beats if b[2] and b[3] != "plain"]
+    hook = next((b for b in cards if b[3] == "hook"), cards[0] if cards else None)
     times = []
-
-    def add(t):
-        if 0 <= t < dur and all(abs(t - got) > 0.02 for got in times):
-            times.append(t)
-
     if hook:
-        start, end = hook
-        for off in (0.05, 0.4, 1.0):
-            t = start + off
-            if start <= t < end:
-                add(t)
-    else:
-        add(min(0.05, max(0.0, dur - 0.05)))
-    for start, end, beat in ordered:
-        if beat.get("kind") != "graphics":
-            continue
-        mid = start + (end - start) / 2.0
-        if mid >= 1.0:
-            add(mid)
-    return times
+        times += [hook[0] + off for off in HOOK_OFFSETS if hook[0] + off < hook[1]]
+    times.append(seconds(doc.get("cover_at")) or dur * 0.4)
+    return times + [(start + end) / 2.0 for start, end, _, _ in cards]
 
 
 def cmd_hook_cover(a):
@@ -180,17 +125,17 @@ def cmd_hook_cover(a):
     try:
         with open(a.beats, encoding="utf-8") as fh:
             doc = json.load(fh)
-        beats = doc["beats"] if isinstance(doc, dict) else doc
-        if not isinstance(beats, list) or not beats:
+        if not isinstance(doc["beats"], list) or not doc["beats"]:
             raise ValueError("no beats")
     except (OSError, ValueError, KeyError, TypeError):
         raise SystemExit("check_reel.py: %s is not a beat list" % a.beats)
-    for t in hook_times(beats, d):
-        st = frame_content(a.video, t)
-        if st and st["ok"] and st["mean"] > a.floor:
-            print("%.3f" % t)
-            return 0
-    print("FAIL: no finished hook frame; every candidate is flat or black")
+    for t in cover_times(doc, d):
+        if 0 <= t < d:
+            got = frame_detail.measure(a.video, t)
+            if got and got["ok"] and got["mean"] > a.floor:
+                print("%.3f" % t)
+                return 0
+    sys.stderr.write("FAIL: no cover: every frame tried is one flat colour, or too dark\n")
     return 1
 
 

@@ -11,6 +11,7 @@ reel is NOT delivered.
 - `prior/edit_plan.json` — `cover_at`, `takeovers[]`, `duration`.
 - `prior/beat_list.json` — only when b-roll was planned (b-roll windows for the continuity proof).
 - `prior/transcripts.json` — `.words` (source for the post captions).
+- `prior/script_note.json` — only when step 00 saved one. Its `pages` are the web pages behind a script your bot wrote.
 - `inputs/cta/cta.json` (or the typed `inputs/cta/cta.md`) — CTA text / brand name / handle when supplied; else `brief.json.brand`.
 - `brief.json` — `targets` (platform list), `brand.slug`, intent.
 
@@ -18,7 +19,7 @@ reel is NOT delivered.
 
 - `saves/final_video.mp4` — 1080×1920 30 fps: a 0.4 s money-shot freeze at position 0 followed by
   the assembled reel; AAC 48 kHz stereo throughout; duration = bed + 0.4 s.
-- `saves/cover.png` — the money-shot frame (1080×1920) extracted at `cover_at`.
+- `saves/cover.png` — the money-shot frame (1080×1920) extracted at the time `cover` prints.
 - `saves/captions.json` — per-platform post text:
 
 ```json
@@ -50,9 +51,9 @@ python3 "$RECIPE_DIR/scripts/final_gate.py" continuity "$OUT_RAW" || exit 1
 
 ### 2. First-frame cover (mandatory)
 
-Feeds use frame 1 as the poster. Prepend a 0.4 s freeze of a finished frame on the filled brand
-background. `cover` prints `cover_at` when that frame has content, and otherwise a later moment
-once the opening hook is drawn. A flat frame of any colour is refused.
+Feeds use frame 1 as the poster; the hook animates from black. Prepend a 0.4 s freeze of the
+money shot at `cover_at`. `cover` prints that time. When that frame is empty (one flat colour, or too dark) it
+tries the opening hook once it is drawn, then each takeover. It never prints an empty frame.
 
 ```bash
 COVER_AT=$(python3 "$RECIPE_DIR/scripts/final_gate.py" cover "$OUT_RAW" prior/edit_plan.json) || exit 1
@@ -74,7 +75,7 @@ python3 -c "print('cover OK: %.2fs' % $COVER_DUR)" || exit 1
 (`anullsrc` must be a lavfi input, not an `-af` filter; the concat must re-encode — `-c copy`
 gives non-monotonic DTS.) The video is built in `work/` and copied to `saves/` only after the delivery
 check passes (section 4). Frame 0 of `work/final_video.mp4` must not be black — look at
-`work/cover.png`; it must show the speaker mid-content, not a card, not a fade.
+`work/cover.png`; it must show the speaker mid-content, not a half-drawn card, not a fade.
 
 ### 3. QA gate (`b-qa-gate`)
 
@@ -109,8 +110,9 @@ cover freeze) and look at it, for example
 `ffmpeg -y -ss 8.9 -protocol_whitelist file -i work/final_video.mp4 -frames:v 1 -update 1 work/broll-look-1.png`. The questions are: captions legible in the lower band
 and not on the face; Latin script only; takeover frames show an opaque card or b-roll clip; grade
 subtle, skin natural; no black or empty frame; b-roll beats show the planned clip (only with b-roll);
-the voice is audible under every takeover; frame 0 shows a finished frame on the filled brand
-background, not a flat colour, not a hook-animation blank, not a fade. Answer "no" if you did not really look or are unsure. A failed item means you stop
+the voice is audible under every takeover; frame 0 shows the speaker at `cover_at` (or
+the frame `cover` picked when that one was empty), not black, not one flat colour, not a half-drawn card,
+not a fade. Answer "no" if you did not really look or are unsure. A failed item means you stop
 and report which: do not "fix" the picture here (that is a rerun of an earlier step).
 
 Write `work/answers.json` **after you have looked**, one entry for every `LOOK` row id in the scorecard.
@@ -147,12 +149,16 @@ python3 "$RECIPE_DIR/scripts/final_gate.py" delivery work/final-scorecard.json w
 
 ### 5. Per-platform post captions
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Hook and value lines come from what the speaker said; drop any claim not in the transcript, the brief, the brand's confirmed notes or a source page the brief names.
+
 Write `saves/captions.json` yourself from `prior/transcripts.json` words, the brief's intent and
 the CTA copy (`inputs/cta/` → `brief.json.brand`): a hook line in the speaker's own words,
 one line of value, the CTA; 3–8 relevant hashtags for Instagram/TikTok, a ≤ 100-char title plus
 description for YouTube, no hashtags and a fuller first line for LinkedIn. Include the brand handle
 only if one exists. Latin script only. Validate: `python3 -c "import json;
 c=json.load(open('saves/captions.json')); import sys; sys.exit(0 if 'default' in c else 'captions.json needs a default key')"`.
+
+When `prior/script_note.json` lists `pages`, name them in the message sent with the reel, not in the caption.
 
 ## If you cannot proceed
 
@@ -165,10 +171,10 @@ which timestamp so the right earlier step can be rerun.
 All of them are in section 3 and section 4, on `work/final_video.mp4` (and the delivery check again on the copy in `saves/`):
 
 - `qa_gate` — the `b-qa-gate` reel floor: video and audio streams, 1080×1920, 30 fps, length above 0,
-  loudness about −14 LUFS, and the frame-0 cover rule (content, not a flat colour).
+  loudness about −14 LUFS, and the frame-0 cover rule (a bright frame that also shows real picture detail: not black, and not one flat colour).
 - `duration_window` — duration within 20–65 s. `canvas_1080x1920` — video stream exactly 1080×1920.
 - `frame_not_black` — frame 0 and frames at 5/20/40/60/80/95 % have mean luma above 16/255.
-- `frame0_has_content` — frame 0 is not a flat field of any colour.
+- `frame0_has_content` — frame 0 is not empty: the same cover rule as in `qa_gate`.
 - Looks (your vision pass, section 3): `captions_legible_not_on_face`, `latin_script_only`,
   `takeover_frames_not_blank`, `grade_is_subtle`, `no_black_empty_frames`, `broll_beats_correct`,
   `vo_continuous_bed`, `cover_is_moneyshot`.

@@ -5,12 +5,14 @@
 
 No account, no key, no network. It runs:
 
-  * the bash blocks of the three step files, read from the step files themselves;
+  * the bash blocks of the four step files, read from the step files themselves;
   * the REAL blocks/b-audio/scripts/transcribe.py with a small fake speech tool (no model, no speech);
-  * the REAL blocks/b-broll-sync validate-scene-plan.js when node is installed (skipped by name otherwise).
+  * the REAL blocks/b-broll-sync validate-scene-plan.js when node is installed (skipped by name otherwise);
+  * the REAL blocks/b-qa-gate/check.py on the pages, whose pictures come from a stand-in for b-page-capture.
 
 The bot's eyes are stood in for by answer files written by the test: the frames are real, but nobody looks
-at them. NOT run here: a real whisper.cpp model, a real reference reel, a real bot.
+at them. NOT run here: a real whisper.cpp model, a real reference reel, a real bot, a real Chrome (test_draw_plan.py
+has one test with it).
 """
 import json
 import os
@@ -41,10 +43,11 @@ seg = {{"tokens": [tok("[_BEG_]", 0, 0), tok(" Hello", 200, 600), tok(" wor", 70
 json.dump({{"transcription": [seg]}}, open(prefix + ".json", "w"))
 '''
 
-S1, S2, S3 = "01-breakdown-and-script.md", "02-plan-our-version.md", "03-final-checks.md"
+S1, S2, S3, S4 = "01-breakdown-and-script.md", "02-plan-our-version.md", "03-draw-the-plan.md", "04-final-checks.md"
 PRIOR_FOR = {2: ("breakdown.json", "script.md"),
-             3: ("breakdown.json", "breakdown_report.md", "script.md", "overlap.json", "shape.json", "cleanup.json",
-                 "remake_plan.json", "plan.md", "scene_plan.json", "captures.json")}
+             3: ("breakdown.json", "script.md", "remake_plan.json", "plan.md"),
+             4: ("breakdown.json", "breakdown_report.md", "script.md", "overlap.json", "shape.json", "cleanup.json",
+                 "remake_plan.json", "plan.md", "scene_plan.json", "captures.json", "pages.json")}
 
 
 def bash_block(name, heading, nth=0):
@@ -56,7 +59,7 @@ def bash_block(name, heading, nth=0):
 
 @unittest.skipUnless(FFMPEG and BASH, "ffmpeg, ffprobe and bash are needed")
 class Chain(unittest.TestCase):
-    """Three step folders, as under CFW Social: each starts fresh and gets only the earlier saves as prior/."""
+    """Four step folders, as under CFW Social: each starts fresh and gets only the earlier saves as prior/."""
 
     def setUp(self):
         self.root = os.path.realpath(tempfile.mkdtemp(prefix="remake-e2e-"))
@@ -84,8 +87,11 @@ class Chain(unittest.TestCase):
     def start(self, n):
         """A fresh folder for step n, with the earlier saves moved in as prior/ files (only the ones the step lists)."""
         self.new_step(n)
-        for name in PRIOR_FOR.get(n, ()):
-            src = next(self.p(k, "saves", name) for k in (1, 2) if k in self.dirs and os.path.exists(self.p(k, "saves", name)))
+        names = list(PRIOR_FOR.get(n, ()))
+        if n == 4:
+            names += [x for x in os.listdir(self.p(3, "saves")) if x.endswith(".png")]
+        for name in names:
+            src = next(self.p(k, "saves", name) for k in (1, 2, 3) if k in self.dirs and os.path.exists(self.p(k, "saves", name)))
             os.makedirs(self.p(n, "prior"), exist_ok=True)
             shutil.copy(src, self.p(n, "prior", name))
 
@@ -189,7 +195,13 @@ class Chain(unittest.TestCase):
                 self.assertNotIn(w, text, name)
         self.assertIn("## 6. Word budget", read(self.p(1, "saves", "breakdown_report.md")))
 
-    def test_the_three_steps_end_to_end_in_three_folders(self):
+    def blocks_with_a_stand_in_browser(self):
+        blocks = os.path.join(self.root, "blocks")
+        H.fake_capture_block(blocks)
+        shutil.copytree(os.path.join(BLOCKS, "b-qa-gate"), os.path.join(blocks, "b-qa-gate"))
+        return blocks
+
+    def test_the_four_steps_end_to_end_in_four_folders(self):
         self.step1()
         self.start(2)
         self.assertEqual(sorted(os.listdir(self.p(2, "prior"))), ["breakdown.json", "script.md"])
@@ -208,12 +220,36 @@ class Chain(unittest.TestCase):
         self.assertIn("CAPTURE: none", r.stdout)
         self.assertEqual(sorted(os.listdir(self.p(2, "saves"))), ["captures.json", "plan.md", "remake_plan.json", "scene_plan.json"])
         self.assertEqual(json.loads(read(self.p(2, "saves", "captures.json")))["status"], "none")
+        # step 3: draw the pages, measure them with the real gate, answer the looks
         self.start(3)
         self.assertEqual(sorted(os.listdir(self.p(3, "prior"))), sorted(PRIOR_FOR[3]))
+        blocks = self.blocks_with_a_stand_in_browser()
         setup3 = bash_block(S3, "## How")
-        r = self.ok(3, setup3 + "\n" + bash_block(S3, "### Verify every save"))
+        r = self.ok(3, setup3 + "\n" + bash_block(S3, "### 1. Draw the pages"), blocks=blocks)
+        count = json.loads(read(self.p(3, "saves", "pages.json")))["count"]
+        self.assertIn("PAGES: %d drawn, 1080x1920" % count, r.stdout)
+        self.ok(3, setup3 + "\n" + bash_block(S3, "### 2. Measure every page"), blocks=blocks)
+        looks = setup3 + "\n" + bash_block(S3, "### 3. Look at every page")
+        r = self.bash(3, looks, blocks=blocks)
+        self.assertIn("page 1 did not pass the looks", r.stdout)                 # nobody has looked yet
+        text = read(os.path.join(STEPS, S3))
+        answers = json.loads(re.search(r"```json\n(.*?)```", text, re.S).group(1))
+        for n in range(1, count + 1):
+            write(self.p(3, "work", "qa", "answers_%d.json" % n), json.dumps(answers))
+        self.ok(3, looks, blocks=blocks)
+        for n in range(1, count + 1):
+            self.assertEqual(json.loads(read(self.p(3, "work", "qa", "final_%d.json" % n)))["verdict"], "PASS")
+        write(self.p(3, "work", "qa", "answers_%d.json" % count), json.dumps(dict(answers, nothing_cut_off={"answer": "no", "note": "x"})))
+        r = self.bash(3, looks, blocks=blocks)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("page %d did not pass the looks" % count, r.stdout)
+        # step 4: check everything the earlier steps saved
+        self.start(4)
+        setup4 = bash_block(S4, "## How")
+        r = self.ok(4, setup4 + "\n" + bash_block(S4, "### Verify every save"))
         self.assertIn("VERIFY: PASS", r.stdout)
-        verify = json.loads(read(self.p(3, "saves", "verify.json")))
+        verify = json.loads(read(self.p(4, "saves", "verify.json")))
+        self.assertIn(["pages_drawn", "PASS"], [[c["id"], c["status"]] for c in verify["checks"]])
         self.assertEqual(verify["verdict"], "PASS")
         self.assertEqual(verify["scene_plan_validator"], "ok" if NODE else "skipped")
         if NODE:
@@ -221,9 +257,9 @@ class Chain(unittest.TestCase):
         scene = json.loads(read(self.p(2, "saves", "scene_plan.json")))
         self.assertEqual([s["kind"] for s in scene["scenes"]], ["avatar", "graphic", "graphic", "avatar"])
         self.assertEqual(scene["scenes"][2]["effect"], "e-stamp")
-        for n in (2, 3):
-            for name in os.listdir(self.p(n, "saves")):
-                text = read(self.p(n, "saves", name)).lower()
+        for path in [self.p(n, "saves", x) for n in (2, 3, 4) for x in os.listdir(self.p(n, "saves"))]:
+            if not path.endswith(".png"):
+                name, text = os.path.basename(path), read(path).lower()
                 for w in ("garden", "kink", "nozzle", "washer", "blame"):
                     self.assertNotIn(w, text, name)
 
@@ -265,20 +301,21 @@ class Chain(unittest.TestCase):
         self.assertFalse(os.path.exists(self.p(1, "work", "contact_sheet.jpg")))
 
     def test_steps_stop_with_one_line_when_the_folders_are_not_set(self):
-        for n, name in ((1, S1), (2, S2), (3, S3)):
+        for n, name in ((1, S1), (2, S2), (3, S3), (4, S4)):
             r = self.bash(1, bash_block(name, "## How"), recipe_dir="relative/path")
             self.assertNotEqual(r.returncode, 0, name)
             self.assertIn("RECIPE_DIR and BLOCKS_DIR must be set to absolute paths", r.stdout)
 
-    def test_steps_2_and_3_stop_when_the_prior_saves_are_missing(self):
+    def test_steps_2_to_4_stop_when_the_prior_saves_are_missing(self):
         self.new_step(2)
         r = self.bash(2, bash_block(S2, "## How"))
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("prior/breakdown.json is missing", r.stdout)
-        self.new_step(3)
-        r = self.bash(3, bash_block(S3, "## How"))
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn("prior/breakdown.json is missing or empty", r.stdout)
+        for n, name, first in ((3, S3, "remake_plan.json"), (4, S4, "breakdown.json")):
+            self.new_step(n)
+            r = self.bash(n, bash_block(name, "## How"))
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("prior/%s is missing or empty" % first, r.stdout)
 
 
 if __name__ == "__main__":

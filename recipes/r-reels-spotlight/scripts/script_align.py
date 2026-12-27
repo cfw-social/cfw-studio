@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # Check recognised words against the known script and fix mis-heard ones.
 # usage: python3 scripts/script_align.py words.json   (fix words.json in place)
-# The script is the first of: inputs/script/* (script.json {"text"} or .txt/.md),
-# (nothing else is read). With no script file (an uploaded clip) the
-# order brief's intent (brief.json) is checked instead, more strictly: 80 % must match, and only a
-# look-alike word is swapped one-for-one (never a number); nothing is inserted or dropped.
-# Neither -> the words are left unchanged.
+# The script is the first of these that holds text:
+#   script  inputs/script/* (script.json {"text"} or .txt/.md): the exact words of the voice
+#   note    prior/script_note.json `script`: what the bot wrote for the person to film
+#   brief   brief.json `intent`: the order's own text
+# The person may have said something else than the note or the brief, so those two are checked more
+# strictly: 80 % must match, and only a look-alike word is swapped one-for-one (never a number);
+# nothing is inserted or dropped. None of the three -> the words are left unchanged.
 #        python3 scripts/script_align.py --write-hint FILE   (write a short hint of names and unusual words as a b-audio hint file, or nothing)
 import difflib, glob, json, os, re, sys
 
@@ -24,15 +26,20 @@ def script_text():
             return raw
     return ''
 
-def brief_script():
-    # an uploaded clip's order has no script file; the owner may have pasted the script
-    # as the brief. It is only a candidate: align() leaves the words alone unless 60 % match.
+def json_text(path, key):
+    # '' when the file is missing or broken, or holds no text under this key
     try:
-        brief = json.load(open('brief.json', encoding='utf-8'))
-    except (OSError, ValueError):
+        data = json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError, RecursionError):
         return ''
-    intent = brief.get('intent') if isinstance(brief, dict) else None
-    return intent.strip() if isinstance(intent, str) else ''
+    text = data.get(key) if isinstance(data, dict) else None
+    return text.strip() if isinstance(text, str) else ''
+
+def note_script():
+    return json_text('prior/script_note.json', 'script')
+
+def brief_script():
+    return json_text('brief.json', 'intent')
 
 def norm(t):
     return re.sub(r"[^0-9a-z]", "", t.lower())
@@ -57,7 +64,7 @@ def near_miss(heard, want):
     return difflib.SequenceMatcher(None, heard, want, autojunk=False).ratio() >= 0.6
 
 def align(words, script, max_block=4, min_ratio=0.6, near_only=False):
-    # near_only (, a brief rather than a script file): only swap a heard word for a look-alike
+    # near_only (the note or the brief, not a script file): only swap a heard word for a look-alike
     # script word one-for-one; never insert, drop, merge or split words.
     toks = []  # (entry index, token)
     for i, w in enumerate(words):
@@ -143,8 +150,9 @@ def align(words, script, max_block=4, min_ratio=0.6, near_only=False):
 def hint_text(limit=300):
     # b-audio --hint-file: a short list of the names and unusual words the speech holds, so they are
     # spelled right. NOT the whole script: a long hint made whisper.cpp repeat its last sentence in a
-    # real run. Sources: the brand name in brief.json, and from the script file the words that are
-    # ALL CAPS, hold a digit or an inner capital, or start with a capital in the middle of a sentence.
+    # real run. Sources: the brand name in brief.json, and from the script file, else from the bot's script
+    # in the note, the words that are ALL CAPS, hold a digit or an inner capital, or start with a capital in
+    # the middle of a sentence.
     # Plain text only: letters, digits, spaces, and . , & ' - characters.
     found = []
     try:
@@ -154,7 +162,7 @@ def hint_text(limit=300):
             found.append(name)
     except (OSError, ValueError, AttributeError):
         pass
-    text = script_text()
+    text = script_text() or note_script()
     for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
         toks = re.findall(r"[A-Za-z0-9][A-Za-z0-9'&.-]*", sentence)
         for k, t in enumerate(toks):
@@ -186,19 +194,21 @@ if __name__ == '__main__':
         sys.exit(0)
     path = sys.argv[1]
     text, source = script_text(), "script"
-    if not text:  # no script file -> the brief, when it is the spoken script
+    if not text:  # no script file -> the script the bot wrote for the person to film
+        text, source = note_script(), "note"
+    if not text:  # no such script -> the brief, when it is the spoken script
         text, source = brief_script(), "brief"
     if not text:
         print("[transcribe] no script text: words left as recognised (an uploaded clip has no script)")
         sys.exit(0)
     words = json.load(open(path))
-    if source == "brief":  # a brief is not a script: 80 % must match, look-alike swaps only
-        out, rep = align(words, text, min_ratio=0.8, near_only=True)
-    else:
+    if source == "script":
         out, rep = align(words, text)
+    else:  # the person may have said something else: 80 % must match, look-alike swaps only
+        out, rep = align(words, text, min_ratio=0.8, near_only=True)
     rep["source"] = source
-    if source == "brief" and rep.get("note"):
-        rep["note"] = "the brief is not the spoken script; words left as recognised"
+    if source != "script" and rep.get("note"):
+        rep["note"] = "the %s is not the spoken script; words left as recognised" % source
     if not out:
         sys.exit("script check removed every word")
     json.dump(out, open(path, 'w'))

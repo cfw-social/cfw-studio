@@ -6,6 +6,9 @@
 
 continuity: the voice must be audible (a real mean volume, not -inf) under every takeover window
             of prior/edit_plan.json and every b-roll beat of prior/beat_list.json.
+cover:      prints one time, in seconds, for the cover: the plan's cover_at. When that frame is empty (one flat
+            colour, or too dark: frame_detail.py, the same rule as `b-qa-gate`), it tries the opening hook once it
+            is drawn, then each takeover. Exit 1 when every frame tried is empty.
 delivery:   VIDEO.mp4 is 1080x1920 and 20-65 s, and the final scorecard (written by
             `b-qa-gate/check.py --finalize`) agrees with itself, the spec and the file: finalized, verdict PASS,
             counts fail 0 / look 0 / pass = the number of rows, every row PASS (no FAIL row, no unanswered look),
@@ -18,6 +21,9 @@ import json
 import os
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import frame_detail  # noqa: E402  (the empty-frame rule, the same as b-qa-gate's)
 
 MAX_SECONDS = 65
 
@@ -40,50 +46,8 @@ def continuity(out):
         sys.exit("voice silent under takeover windows %s" % (bad,))
 
 
-def picture_size(video):
-    p = subprocess.run(["ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "v:0",
-                        "-show_entries", "stream=width,height", "-of", "csv=p=0", video], capture_output=True, text=True)
-    try:
-        w, h = p.stdout.strip().split(",")
-        return int(w), int(h)
-    except ValueError:
-        return None
-
-
-def frame_content(video, t):
-    """True when the frame is not a flat field. Same thresholds as b-qa-gate cover_ok."""
-    size = picture_size(video)
-    if not size:
-        return None
-    w, h = size
-    p = subprocess.run(["ffmpeg", "-v", "error", "-protocol_whitelist", "file", "-ss", "%.3f" % max(t, 0.0),
-                        "-i", video, "-frames:v", "1", "-vf", "format=gray", "-f", "rawvideo", "-"],
-                       capture_output=True)
-    buf = p.stdout
-    n = w * h
-    if len(buf) < n:
-        return None
-    buf = buf[:n]
-    mean = sum(buf) / float(n)
-    lo, hi = min(buf), max(buf)
-    var = sum((px - mean) ** 2 for px in buf) / float(n)
-    edges = 0
-    for y in range(h):
-        row = y * w
-        prev = buf[row]
-        for x in range(1, w):
-            cur = buf[row + x]
-            if abs(cur - prev) >= 16:
-                edges += 1
-            prev = cur
-    rng = hi - lo
-    edge = edges / float(n)
-    ok = (rng >= 24 and var >= 150 and edge >= 0.0005) or (rng >= 24 and var >= 2000)
-    return {"mean": mean, "ok": ok}
-
-
 def cover(video, plan_path):
-    """Print a cover time that is not a flat colour. Prefer the plan's cover_at when that frame has content."""
+    """Print a cover time whose frame is not empty. The plan's cover_at wins when its frame has content."""
     dur = subprocess.run(["ffprobe", "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration",
                           "-of", "csv=p=0", video], capture_output=True, text=True)
     try:
@@ -101,7 +65,7 @@ def cover(video, plan_path):
         cover_at = float(plan.get("cover_at", length * 0.4))
     except (TypeError, ValueError):
         sys.exit("cover: cover_at is not a number")
-    times = [cover_at, 0.05, 0.4, 1.0]
+    times = [cover_at, 1.2, 0.4, 0.05]
     for tk in plan.get("takeovers") or []:
         if isinstance(tk, dict):
             try:
@@ -113,11 +77,11 @@ def cover(video, plan_path):
         if not 0 <= t < length or any(abs(t - got) < 0.02 for got in seen):
             continue
         seen.append(t)
-        st = frame_content(video, t)
-        if st and st["ok"] and st["mean"] > 16:
+        got = frame_detail.measure(video, t)
+        if got and got["ok"] and got["mean"] > 16:
             print("%.3f" % t)
             return
-    sys.exit("cover: no finished frame; every candidate is a flat colour")
+    sys.exit("cover: no finished frame; every frame tried is one flat colour, or too dark")
 
 
 def delivery(scorecard, spec_path, video):

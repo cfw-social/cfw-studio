@@ -7,7 +7,7 @@
       "id": "qa_gate",
       "type": "qa_gate",
       "format": "reel",
-      "desc": "Reel floor: video and audio present, 1080x1920, 30 fps, loudness near -14 LUFS, frame 0 is not black."
+      "desc": "Reel floor: video and audio present, 1080x1920, 30 fps, loudness near -14 LUFS, frame 0 is bright and shows real picture detail (not one flat colour)."
     },
     {
       "id": "duration_window",

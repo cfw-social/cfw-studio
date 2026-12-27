@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 import helpers as H
@@ -247,15 +248,27 @@ class BuildComp(WorkDir):
         self.assertTrue(os.path.isfile(self.p("comp", "assets", "presenter.mp4")))
         self.assertTrue(os.path.isfile(self.p("comp", "compositions", "assets", "presenter.mp4")))
 
-    def test_presenter_card_has_the_border_and_no_handles(self):
+    def test_presenter_card_has_the_border_and_no_handles_by_default(self):
         self.assertEqual(self.build().returncode, 0)
         html = self.page("V04")
-        self.assertNotIn('class="handle"', html)
-        self.assertNotIn(".handle", html)
+        self.assertNotIn("handle", html)                                         # no element and no CSS rule
         self.assertRegex(html, r"\.pres \{[^}]*border:2px solid #4C7FEA")
-        self.assertRegex(html, r'<div class="pres" id="v04-pres" style="left:108px;top:1340px;width:864px;height:580px;')
+        self.assertRegex(html, r'<div class="pres" id="v04-pres" style="left:108px;top:1340px;width:864px;height:560px;')
         self.assertEqual(self.build("--accent", "#D9381E").returncode, 0)
         self.assertIn("border:2px solid #D9381E", self.page("V04"))
+        self.assertEqual(self.build("--presenter-handles", "no").returncode, 0)
+        self.assertNotIn("handle", self.page("V04"))
+
+    def test_presenter_handles_come_back_only_when_asked_for(self):
+        self.assertEqual(self.build("--presenter-handles", "yes").returncode, 0)
+        html = self.page("V04")
+        self.assertEqual(html.count('class="handle"'), 8)
+        self.assertRegex(html, r"\.handle \{[^}]*border:2px solid #4C7FEA")
+
+    def test_presenter_handles_option_refuses_other_values(self):
+        r = self.build("--presenter-handles", "maybe")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--presenter-handles is yes or no", r.stdout + r.stderr)
 
     def test_page_card_scroll_and_zoom_follow_the_effect_maths(self):
         self.put_json("in/looks.json", {"V04": {"from_y": 0.10, "to_y": 0.20, "zoom": [1.0, 1.2]}})
@@ -866,6 +879,15 @@ class StaticChecks(unittest.TestCase):
         for tool in ("chrome", "npm", "node>=22"):
             self.assertIn(tool, steps["assemble"])
 
+    def test_needs_tools_lists_the_same_names_as_the_steps_and_the_pages(self):
+        m = json.loads(read(os.path.join(RECIPE, "manifest.json")))
+        # CFW compares the names letter for letter, so "node" and "node>=22" would be two tools
+        self.assertEqual({t for s in m["steps"] for t in s["uses"]["tools"]}, set(m["needs"]["tools"]))
+        for s in m["steps"]:
+            page = read(os.path.join(RECIPE, s["instructions"]))
+            for tool in ("ffmpeg", "ffprobe"):
+                self.assertEqual(tool in s["uses"]["tools"], tool in page, "%s: %s" % (s["id"], tool))
+
     def test_the_steps_pass_no_order_text_colour_or_font_on_a_command_line(self):
         step4 = read(os.path.join(H.STEPS, "04-assemble.md"))
         for flag in ("--accent", "--paper", "--ink", "--font", "$ACCENT", "$PAPER", "$INK", "$FONT"):
@@ -894,6 +916,16 @@ class StaticChecks(unittest.TestCase):
         shape = json.loads(read(os.path.join(sample, "shape.json")))
         self.assertEqual(shape["tolerance"], verify["shape_tolerance"])
         self.assertEqual(json.loads(read(os.path.join(sample, "overlap.json")))["limit"], 6)
+
+    def test_the_sample_inputs_script_takes_the_clip_from_the_caller(self):
+        script = os.path.join(RECIPE, "examples", "sample-run", "make-inputs.sh")
+        self.assertNotIn("/..", read(script))      # a saved recipe holds no folder above its own
+        with tempfile.TemporaryDirectory() as tmp:
+            for clip in ([], ["no-such-clip.mp4"]):
+                r = subprocess.run(["bash", script, "out", "script.md", *clip], cwd=tmp, capture_output=True, text=True)
+                self.assertEqual((r.returncode, r.stdout), (2, ""), r.stderr)
+                self.assertIn("Give the clip file after the script file.", r.stderr)
+                self.assertEqual(os.listdir(tmp), [])
 
     def test_the_recipe_has_the_right_files(self):
         for name in ("manifest.json", "SKILL.md", "README.md", "acceptance.json", "LEARNINGS.md"):

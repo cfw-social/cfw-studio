@@ -11,7 +11,7 @@ duration is the master reel length.
   from a remote URL.
 - `brief.json` — read `options.avatar_layout` (`fill` default, or `letterbox`).
 
-No prior saves: this is the first computer step.
+Step 00 has made sure the video is there. This step reads no prior save.
 
 ## You must produce
 
@@ -118,10 +118,9 @@ From here on `voice_track.mp4` is sealed: no later step may cut, re-time or re-n
 
 ## If you cannot proceed
 
-This step may not ask for inputs: `talking_head` is a required start input and the runner only
-starts the run once it is present. If the file is not a decodable video (ffprobe fails), exit
-non-zero with a one-line owner-readable message — that is a failure, not an ask. Do not write
-`needs_input.json`.
+This step may not ask for inputs: step 00 asks for `talking_head` and ends only when a file is there.
+If the file is not a decodable video (ffprobe fails), exit non-zero with a one-line owner-readable
+message — that is a failure, not an ask. Do not write `needs_input.json`.
 
 ## Checks
 

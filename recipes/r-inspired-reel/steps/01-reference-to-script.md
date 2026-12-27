@@ -58,6 +58,8 @@ Numbers and labels, nothing else: `duration_s`, `width`, `height`, `orientation`
 
 ### 3. Write the new script, then check it
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. The topic gives the subject; a fact may come from the topic only if the person typed it there. Every number, name, result, story or promise in the script must come from the brief, the person's typed topic, the brand's confirmed notes or a source page the brief names.
+
 Write the script yourself, from `format.json`, the topic and the brand voice. Do not open `ref/words.json`.
 
 - One paragraph per beat, in order, blank line between paragraphs: first the hook, then each point, then the call to action. The number of paragraphs equals the number of beats.

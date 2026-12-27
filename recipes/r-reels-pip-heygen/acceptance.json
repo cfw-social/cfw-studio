@@ -45,7 +45,7 @@
       "type": "contrast_floor",
       "crop": "1080:1920:0:0",
       "samples": [0],
-      "_note": "Frame 0 has content. A flat field fails whatever its colour."
+      "_note": "Frame 0 is not empty: the cover rule of b-qa-gate, as in the qa_gate row. A frame of one flat colour fails, whatever the colour."
     },
     {
       "id": "bg_has_content",
@@ -99,7 +99,7 @@
       "id": "cover_is_moneyshot",
       "kind": "perceptual",
       "type": "perceptual",
-      "desc": "(i) Frame 0 shows the finished hook, type already drawn, over a filled brand background: not a flat colour, not a fade, not an empty canvas."
+      "desc": "(i) Frame 0 shows the finished opening hook with its words drawn, or the later frame hook-cover picked, and the speaker card: not a flat colour, not a fade, not an empty card."
     }
   ],
   "steps": {

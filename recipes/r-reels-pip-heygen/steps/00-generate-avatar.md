@@ -15,7 +15,9 @@ This step has not been run against a real account (see the README).
 - `inputs/script/`: the narration as plain text (`script.txt` or `script.md`) or `script.json` with
   `{"text": "..."}`. 50 to 150 words of plain prose: no stage directions, no markdown.
 - `inputs/avatar_id/` and `inputs/voice_id/`: the provider's avatar id and voice id as text. When a
-  folder is absent, `brief.json.brand.heygen.avatarId` / `voiceId` is used. This recipe ships no id and
+  folder is absent, the id saved for the brand is used: `avatarId` / `voiceId` in
+  `brief.json.brand.renderProfile.heygen` (or `brand.heygen`). The brand's ElevenLabs voice id in
+  `inputs/voice_id/` counts as absent: HeyGen does not know it. This recipe ships no id and
   you never invent or reuse one. The avatar and the voice must be the brand's own, of a person who agreed
   to be shown and heard.
 - `brief.json`: `brand` (its `palette.bg` becomes the plain background).

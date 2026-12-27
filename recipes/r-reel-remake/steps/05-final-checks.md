@@ -39,6 +39,8 @@ python3 "$RS/verify_outputs.py" --out saves/verify.json --effects-dir "$RECIPE_D
 
 It checks that every save exists and is not empty, that both schemas pass (the plan against the breakdown and the script, and this recipe's rules), that the script still has the reference's shape (the word window is read from `prior/shape.json`; a window above 15 percent is accepted only when that receipt says the order had a presenter clip), that the overlap and clean-up receipts say PASS and the overlap limit is exactly 6 (the window and the limit it found are written into `verify.json`), that the capture receipt is one this recipe wrote (a failed capture is printed as a warning, never a FAIL), that the narration and the reel have a picture and a sound track at 1080x1920, that the reel is as long as the narration give or take one second, and that nothing of the reference remains. It must print PASS.
 
+Also check by hand: every number, name, result, story or promise in the script, the captions and the cards can be pointed to in the footage, the brief, the brand's confirmed notes or a source page the brief names.
+
 ### 2. Run the quality gate
 
 `make_spec.py` writes a version of `acceptance.json` for this order, with the duration window set to the narration's length, plus or minus one second. The gate then measures the reel.

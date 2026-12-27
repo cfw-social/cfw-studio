@@ -49,6 +49,8 @@ python3 "$RECIPE_DIR/scripts/pip_card.py" --card 364x504 --radius 40 --ring "$RI
 
 ### 2. The end card: one call to action, never invented
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. The card holds only the supplied CTA and handle; no price, trial or offer unless the brief states it.
+
 `cta_takeover.py` decides and says why (`reason`); say that line in your final message.
 
 - `cta_card` is not `on`: no card.

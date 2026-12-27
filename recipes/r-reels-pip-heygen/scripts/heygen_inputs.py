@@ -10,7 +10,8 @@ Inputs, each a folder under inputs/ holding plain text (script.txt, script.md) o
                      characters. Plain prose: no stage directions and no markdown.
   inputs/avatar_id/  the provider's avatar id: 1 to 128 letters, digits, - or _
   inputs/voice_id/   the provider's voice id, same form
-When an id folder is absent the brief's brand.heygen.avatarId / voiceId is used. This recipe ships no id.
+When an id folder is absent, avatarId / voiceId in the brief's brand.renderProfile.heygen (or brand.heygen) is used.
+This recipe ships no id.
 The background is the brand's palette.bg (six hex digits) or 0F172A, written as #RRGGBB.
 
 Order text is data: the narration goes to a file the provider script reads (never a shell string); the ids
@@ -61,6 +62,22 @@ def get(key):
     return 0
 
 
+def brand_id(brand, key, provider="heygen"):
+    """An id saved for the brand. CFW's order holds it in brand.renderProfile."""
+    profile = brand.get("renderProfile")
+    for place in (profile if isinstance(profile, dict) else {}, brand):
+        ids = place.get(provider)
+        value = ids.get(key) if isinstance(ids, dict) else None
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
+def heygen_voice(brand, typed):
+    """CFW can fill voice_id with the brand's ElevenLabs voice. HeyGen does not know that id."""
+    return "" if typed == brand_id(brand, "voiceId", "elevenlabs") else typed
+
+
 def main(argv):
     if argv[:1] == ["--get"] and len(argv) == 2:
         return get(argv[1])
@@ -71,10 +88,9 @@ def main(argv):
         with open("brief.json", encoding="utf-8") as fh:
             brief = json.load(fh)
         brand = brief.get("brand") if isinstance(brief, dict) and isinstance(brief.get("brand"), dict) else {}
-        hg = brand.get("heygen") if isinstance(brand.get("heygen"), dict) else {}
         script = text_input("script")
-        avatar = text_input("avatar_id") or str(hg.get("avatarId") or "").strip()
-        voice = text_input("voice_id") or str(hg.get("voiceId") or "").strip()
+        avatar = text_input("avatar_id") or brand_id(brand, "avatarId")
+        voice = heygen_voice(brand, text_input("voice_id")) or brand_id(brand, "voiceId")
     except (OSError, ValueError, SystemExit) as e:
         sys.stderr.write("heygen_inputs.py: FAILED - %s\n" % (e if isinstance(e, SystemExit) and isinstance(e.code, str) else "brief.json or an input cannot be read"))
         return 1
@@ -84,9 +100,9 @@ def main(argv):
     if not 50 <= words <= 150 or len(script) > 5000:
         return ask("script", "The script is %d words. A 20 to 60 second reel needs about 50 to 150 words." % words)
     if not avatar:
-        return ask("avatar_id", "No avatar is set for this brand. Please provide the avatar id to use.")
+        return ask("avatar_id", "No HeyGen avatar is set for this brand. Please provide the HeyGen avatar id to use.")
     if not voice:
-        return ask("voice_id", "No voice is set for this brand. Please provide the voice id to use.")
+        return ask("voice_id", "No HeyGen voice is set for this brand. Please provide the HeyGen voice id to use. An ElevenLabs voice id does not work here.")
     for name, value in (("avatar_id", avatar), ("voice_id", voice)):
         if not ID.fullmatch(value):
             return ask(name, "The %s is not a valid id (letters, digits, - and _ only, up to 128). Please check it." % name.replace("_", " "))

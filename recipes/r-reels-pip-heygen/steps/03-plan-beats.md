@@ -18,7 +18,7 @@ With no b-roll the result is all cards, which is a valid reel.
   shortfall_note, beats[]}`. Beats run from 0 to the bed length with no gap. A graphics beat has
   `scene` (`title_html`, `eyebrow`, `ghost`, `sub`, `type`, and any other key you put in the scene);
   a b-roll beat has `broll {clip, in, out}` with `clip` a file in `inputs/broll/`. `cover_at` is the
-  second of the money-shot frame the final step freezes.
+  second the final step freezes when the opening hook's own frame is empty.
 
 ## How
 
@@ -40,6 +40,8 @@ PY
 ```
 
 ### 1. Write `work/scene_plan.json`
+
+Apply the Facts rule in `steps/_shared.md` to every line written here. Headlines, eyebrows and card lines on graphics beats restate what is said; no stat or number the speaker did not say.
 
 The full format is `"$BLOCKS_DIR/b-broll-sync/SCENE-PLAN.md"`; read it. You write the plan; the block never
 chooses a clip for you, and no other AI agent is started. A complete minimal plan for a 30 s bed with one
@@ -82,8 +84,8 @@ the card draws no text.
   text) or a b-roll clip, and end every text card before the window opens. `check_scene_plan.py` below
   refuses a plan that puts a text card there. To end on a call to action inside the background instead, make
   the last scene `type: "cta"`; step 5 then draws no second end card.
-- `cover: true` on the scene that is the money shot (a content scene about 40 % in, not the
-  opening and not the end card).
+- `cover: true` on the scene that is the second choice for the cover (a content scene about 40 % in, not the
+  opening and not the end card). The first choice is the opening hook.
 - Content must stay in the top of the frame: short lines. Latin script only.
 
 Check it. Exit 1 lists what to fix; fix and run again:

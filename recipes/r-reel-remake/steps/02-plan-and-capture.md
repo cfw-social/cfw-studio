@@ -35,6 +35,8 @@ Decide which visuals show a web page (a page card). The reel is about our own to
 
 ### 2. Write the plan
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. This covers the caption words and any card text.
+
 Write `work/remake_plan.json` with your file-writing tool. Read the beat table, the item pattern and the shot labels in `prior/breakdown.json`. One visual for each reference shot type in each beat, timed to the reference's beats.
 
 ```json

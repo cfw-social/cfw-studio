@@ -6,9 +6,8 @@ lists (never a shell string). The input audio is kept.
 
   clip is scaled to fill the card (object-fit cover, with a focus point) or fit inside it (contain)
   a 2 px accent border is drawn on the card edge
-  white handles with an accent stroke sit on the corners and edge midpoints only when --handles is 4 or 8.
-  Delivered avatar cards pass --handles 0. The default is 0, so a card does not ship editor chrome
-  unless someone asks for the selected look.
+  white handles with an accent stroke sit on the corners (--handles 4) or the corners and edge midpoints
+  (--handles 8). The default is 0, none: on a finished video they look like an editing mistake.
   the card sits on a paper background (or on transparency with --paper none, for a .mov)
   --enter slide-up:0.35 slides the card up from below and fades it in
 
@@ -112,7 +111,7 @@ def build_args():
     p.add_argument("--box", default="0.10,0.675,0.80,0.325", help="x,y,w,h of the card as fractions of the frame")
     p.add_argument("--paper", default="F3F2EE", help="paper colour (six hex digits) or none for transparent")
     p.add_argument("--accent", default="4C7FEA", help="accent colour, six hex digits")
-    p.add_argument("--handles", type=int, default=0, help="0 (default, no editor chrome), 4 (corners) or 8 (corners and edge midpoints)")
+    p.add_argument("--handles", type=int, default=0, help="0 (default, none), 4 (corners) or 8 (corners and edge midpoints)")
     p.add_argument("--enter", default="none", help="none or slide-up:SECONDS (0.05 to 3)")
     p.add_argument("--fit", default="cover", choices=("cover", "contain"), help="cover (default) or contain")
     p.add_argument("--position", default="50%,50%", help="focus point for cover, like 50%%,20%% (default 50%%,50%%)")

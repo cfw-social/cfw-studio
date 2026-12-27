@@ -84,7 +84,10 @@ class FilesAgree(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(RECIPE, rel)), "%s names %s" % (name, rel))
                 named.add(os.path.basename(rel))
         scripts = {f for f in os.listdir(os.path.join(RECIPE, "scripts")) if f.endswith((".py", ".sh"))}
-        unused = scripts - named - {"cta_copy.py", "verify-skill.sh"}   # cta_copy is imported by cta_takeover
+        # cta_copy is imported by cta_takeover, frame_detail by check_reel
+        unused = scripts - named - {"cta_copy.py", "frame_detail.py", "verify-skill.sh"}
+        with open(os.path.join(RECIPE, "scripts", "check_reel.py"), encoding="utf-8") as fh:
+            self.assertIn("import frame_detail", fh.read())
         self.assertEqual(unused, set())
 
     def test_steps_use_the_block_scripts_the_way_their_readmes_document(self):

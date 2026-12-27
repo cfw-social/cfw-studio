@@ -7,7 +7,7 @@ This folder is both the catalog and the engine:
 - Each `e-*` directory is one catalog entry (`effect.yaml`, `SKILL.md`, `PREVIEW.md`) an agent can open on its own.
 - The shared Python package `fx` implements all of them. `python -m fx` and `pytest` run from this directory.
 
-An effect here is a **template**: it teaches. It does not run for a brand by itself. A brand's own bot reads an effect, builds it into that brand's own recipe, and tries it. See [the design](../docs/DESIGN.md). The CFW-side tools that save those recipes are live, for a key made with the "Save its own recipes" permission. A folder here is checked-in source an agent can run locally.
+An effect here is a **template**: it teaches. It does not run for a brand by itself. A brand's own bot reads an effect, builds it into that brand's own recipe, saves that recipe as a draft in CFW Social, and tries it. See [the design](../docs/DESIGN.md). The CFW-side tools that save those recipes are live, and every new brand key with full access can use them. A folder here is checked-in source an agent can run locally.
 
 Start a brand-new effect that is not part of `fx` from [`_template/`](_template/). To add a look to this engine, register it in `fx/effects/`, export it from `fx/effects/__init__.py`, add an `e-*` folder, and add a row to the table below.
 
@@ -94,7 +94,7 @@ These do not use the `fx` package. Each has its own script, declared in its `eff
 | --- | --- | --- | --- |
 | [e-camera-motion](e-camera-motion/) | full frame | One-command camera moves with ffmpeg: push in, pull out, pans, slow drift, tilt, orbit, sway, or a floating card. | [camera_motion.mp4](examples/samples/camera_motion.mp4) |
 | [e-page-scroll](e-page-scroll/) | full frame | A tall page screenshot scrolls and zooms in a browser-window card on paper, with an optional highlight that wipes in. | [page_scroll.mp4](examples/samples/page_scroll.mp4) |
-| [e-selected-card](e-selected-card/) | full frame | A clip in a square card with an accent border and eight handles, optional slide-up entrance, audio kept. | [selected_card.mp4](examples/samples/selected_card.mp4) |
+| [e-selected-card](e-selected-card/) | full frame | A clip in a square card with an accent border, optional handles (off by default), optional slide-up entrance, audio kept. | [selected_card.mp4](examples/samples/selected_card.mp4) |
 
 Some of the newer effects are made to be chained. `press_front` and `paper_tear` share the same segment: `press_front` builds the newspaper page, and `paper_tear` runs in the last part of the page's window (set its `start`, and give both the same `end`), so the page is complete when the tear opens and tears away to the live clip. When the page effect fades in, set `"sheet": "frame"` on `paper_tear`; with the default `"auto"` it would pick the sheet before the page has fully arrived.
 

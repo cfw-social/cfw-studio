@@ -54,6 +54,22 @@ def get(key):
     return 0
 
 
+def brand_id(brand, key, provider="heygen"):
+    """An id saved for the brand. CFW's order holds it in brand.renderProfile."""
+    profile = brand.get("renderProfile")
+    for place in (profile if isinstance(profile, dict) else {}, brand):
+        ids = place.get(provider)
+        value = ids.get(key) if isinstance(ids, dict) else None
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
+def heygen_voice(brand, typed):
+    """CFW can fill voice_id with the brand's ElevenLabs voice. HeyGen does not know that id."""
+    return "" if typed == brand_id(brand, "voiceId", "elevenlabs") else typed
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["--get"] and len(argv) == 2:
@@ -67,10 +83,9 @@ def main(argv=None):
             with open("brief.json", encoding="utf-8") as fh:
                 brief = json.load(fh)
         brand = brief.get("brand") if isinstance(brief, dict) and isinstance(brief.get("brand"), dict) else {}
-        hg = brand.get("heygen") if isinstance(brand.get("heygen"), dict) else {}
         script = text_input("script")
-        avatar = text_input("avatar_id") or str(hg.get("avatarId") or "").strip()
-        voice = text_input("voice_id") or str(hg.get("voiceId") or "").strip()
+        avatar = text_input("avatar_id") or brand_id(brand, "avatarId")
+        voice = heygen_voice(brand, text_input("voice_id")) or brand_id(brand, "voiceId")
         colours = resolve(brief)
     except (OSError, ValueError) as exc:
         sys.stderr.write("heygen_inputs.py: FAILED - %s\n" % exc)
@@ -81,9 +96,9 @@ def main(argv=None):
     if not 50 <= words <= 150 or len(script) > 5000:
         return ask("script", "The script needs about 50 to 150 words for a 20 to 60 second reel.")
     if not avatar:
-        return ask("avatar_id", "Please provide the avatar id to use.")
+        return ask("avatar_id", "Please provide the HeyGen avatar id to use.")
     if not voice:
-        return ask("voice_id", "Please provide the voice id to use.")
+        return ask("voice_id", "Please provide the HeyGen voice id to use. An ElevenLabs voice id does not work here.")
     for name, value in (("avatar_id", avatar), ("voice_id", voice)):
         if not ID.fullmatch(value):
             return ask(name, "That id may use only letters, digits, hyphens and underscores, up to 128 characters.")

@@ -3,8 +3,9 @@
 A recipe **template** for a talking-head reel with a picture-in-picture speaker who is a **generated
 avatar**. It is [`r-reels-pip`](../r-reels-pip/) with one difference: the person does not supply a video.
 Step 0 generates it from a script, an avatar id and a voice id with the `b-heygen` block, and steps 1 to 6
-are the same. A bot reads it, builds its own recipe from it, and tries it. It teaches; it does not run for
-any brand by itself. (A bot can save the result in a brand's recipe library in CFW Social, with a key made with the "Save its own recipes" permission.)
+are the same. A bot reads it, builds its own recipe from it, saves that as a draft in the brand's recipe
+library in CFW Social, and tries it. Every new brand key with full access can do this. This template teaches;
+it does not run for any brand by itself.
 
 Based on CFW Social's built-in HeyGen picture-in-picture reel recipe.
 
@@ -168,15 +169,15 @@ real footage, no render.
   that a render of the wrong length or without audio fails (it is never an ask), saves no `talking_head`, keeps the
   render record so a rerun resumes without a second charge, and that the key appears in no output and
   no file and is not sent to the file host.
-- `test_shared_files.py` fails if any script, page template or script test shared with `../r-reels-pip`
+- `test_shared_files.py` fails if any script, page template or script test shared with `r-reels-pip`
   differs from the base recipe's copy, so the two cannot drift apart silently.
 - `test_card_and_cta.py` and `test_scripts.py` are the base recipe's tests, unchanged. `test_recipe_files.py`
   is adapted (names, `b-heygen`) and also runs the real `blocks/b-qa-gate/check.py` on a generated reel with
   this recipe's `acceptance.json`, proving that no check kind is "not supported", and runs step 6's gate and
   finalize commands to show that a "no", a missing answer or a failed gate stops the step with nothing in `saves/`.
 
-Results when written: 9 tests in `test_generate_step.py`, 3 in `test_shared_files.py`, 33 in
-`test_card_and_cta.py`, 46 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (113 in all, none
+Results when written: 10 tests in `test_generate_step.py`, 3 in `test_shared_files.py`, 33 in
+`test_card_and_cta.py`, 51 in `test_scripts.py` and 22 in `test_recipe_files.py` passed (119 in all, none
 skipped), and 46 of 46 static checks of `verify-skill.sh` passed.
 
 ## 8. Sample
@@ -200,7 +201,8 @@ You can ignore these outside CFW Social.
   are expected to work; it is not a record of testing. The manifest's tool list does not name the browser,
   because `b-hyperframes` downloads its own pinned one at setup (section 6).
 - **`order-brand-v2`**: how CFW Social hands a brand to a recipe, as `brief.json.brand`. Its optional
-  `heygen.avatarId` and `heygen.voiceId` are what step 0 falls back to when the order has no avatar or voice id.
+  `renderProfile.heygen.avatarId` and `voiceId` are what step 0 falls back to when the order has no HeyGen avatar
+  or voice id. The brand's ElevenLabs voice does not count as one.
 - **`acceptance.json`**: the checks `b-qa-gate` applies.
 
 ## 10. Limits and known gaps
@@ -226,7 +228,7 @@ You can ignore these outside CFW Social.
 - The manifest's `needs.os` value says where the steps are expected to work; it is not a record of testing.
   This edition was run on macOS only, and this variant has not been run start to finish.
 - Steps 1 to 6 are the base recipe's. They were run once end to end on macOS (Apple silicon) with stand-in
-  media and real speech-to-text (see `../r-reels-pip/`); they were not run on a generated avatar video. Not
+  media and real speech-to-text (see `r-reels-pip`); they were not run on a generated avatar video. Not
   exercised there: a real face and recorded speech, `--hint-file`, the outro, ring `0`, captions off, sound
   effects off, a planned `cta` beat, a brand font file, native Windows and Linux. No bot app is recorded as
   having run either recipe.

@@ -115,7 +115,7 @@ def test_handle_count_changes_with_option(work):
     assert counts["8"] > counts["4"] > counts["0"]
 
 
-def test_default_avatar_card_has_no_handles(work):
+def test_no_handles_unless_asked_for(work):
     plain = reds(render_big(work, "def"))
     zero = reds(render_big(work, "zero", "--handles", "0"))
     eight = reds(render_big(work, "eight", "--handles", "8"))

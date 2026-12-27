@@ -15,7 +15,7 @@ requires: python3, ffmpeg, whisper-cpp, node 22 or newer, npm, chrome (for page 
 
 # Reel remake
 
-This is a template. A brand's bot reads it, adapts it into its own recipe and runs that (the CFW tools for saving a brand's own recipe are live, for a key made with the "Save its own recipes" permission).
+This is a template. A brand's bot reads it, adapts it into its own recipe and runs that (the CFW tools for saving a brand's own recipe are live, and every new brand key with full access can use them).
 Read `steps/_shared.md` before any step. It holds the file layout, the key rules and the rules that keep this a "shape, not content" recipe.
 
 The method has one idea: **take the shape, never the content.**
@@ -58,6 +58,7 @@ Five step files. Each runs in a fresh work folder. A save of an earlier step arr
 ## Rules you must keep
 
 - Answer from the frames you opened. If you cannot tell, use `unknown` or `n/a` and a confidence of 0.3. Never type a word you read on a frame; only count the words.
+- Apply the Facts rule in `steps/_shared.md` to every line written here. The script and every caption and card text hold no number, name, result, story or promise that is not in the brief, the brand's confirmed notes or a source page the brief names.
 - Read `ref/words.json` in step 1 only, while you answer the shots. Write the script from the breakdown, the topic and the brand voice.
 - Open every page before the plan names it. Look at every picture after it is captured. Never invent an address.
 - No check may be weakened, lowered or skipped. After three failed rounds on one check, stop and tell the person.

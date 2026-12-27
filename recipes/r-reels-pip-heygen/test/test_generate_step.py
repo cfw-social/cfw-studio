@@ -198,6 +198,15 @@ class GenerateStepTest(unittest.TestCase):
         self.assertEqual((Fake.bodies[0]["avatar_id"], Fake.bodies[0]["voice_id"]), ("brand_av", "brand_vo"))
         self.assertEqual(Fake.bodies[0]["background"]["value"], "#0F172A")             # the default when the brand has none
 
+    def test_the_ids_saved_for_the_brand_in_cfw_are_used(self):
+        # CFW can fill voice_id with the brand's ElevenLabs voice, which HeyGen does not know
+        wd = self.workdir(avatar=None, voice="eleven_vo", brand={
+            "renderProfile": {"heygen": {"avatarId": "saved_av", "voiceId": "saved_vo"}, "elevenlabs": {"voiceId": "eleven_vo"}},
+            "heygen": {"avatarId": "older_av", "voiceId": "older_vo"}})
+        r = self.run_step(wd)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((Fake.bodies[0]["avatar_id"], Fake.bodies[0]["voice_id"]), ("saved_av", "saved_vo"))
+
     def test_a_render_of_the_wrong_length_or_without_audio_fails_but_keeps_the_record(self):
         for name, why in (("short.mp4", "20 to 60"), ("mute.mp4", "no picture or no audio")):
             self.serve(name)

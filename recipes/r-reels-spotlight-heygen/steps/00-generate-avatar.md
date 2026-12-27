@@ -32,8 +32,9 @@ clean, decodable 20–60 s portrait clip with the avatar's voice as its audio.
 
 - `inputs/script/script.txt` (or `script.md`) — the narration, plain prose with no stage directions or
   markdown, 50 to 150 words (150 words a minute is 20 to 60 s).
-- `inputs/avatar_id/avatar_id.txt` and `inputs/voice_id/voice_id.txt` — one line each; or `brief.json`
-  `brand.heygen.avatarId` and `brand.heygen.voiceId`. Supplied by the person.
+- `inputs/avatar_id/avatar_id.txt` and `inputs/voice_id/voice_id.txt` (or `.md`) — one line each; or
+  `avatarId` and `voiceId` in `brief.json` `brand.renderProfile.heygen` (or `brand.heygen`). Supplied by
+  the person.
 - The HeyGen key, as a private input (see above).
 - `saves/avatar_render.json` — only on a rerun: the render record of an earlier run.
 - `brief.json` — `brand` and the usual options.

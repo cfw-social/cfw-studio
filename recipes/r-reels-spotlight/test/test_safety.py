@@ -121,11 +121,20 @@ def logical_commands(block):
     return out
 
 
+def step_pages():
+    return ["steps/" + n for n in sorted(os.listdir(os.path.join(RECIPE_DIR, "steps"))) if n.endswith(".md") and n != "_shared.md"]
+
+
 class StepDisciplineTest(unittest.TestCase):
-    STEPS = ["steps/0%d-%s.md" % (i, n) for i, n in enumerate(
+    # step 00 has its own name in each spotlight recipe, so it is read from the folder
+    STEPS = [p for p in step_pages() if p.startswith("steps/00-")] + ["steps/0%d-%s.md" % (i, n) for i, n in enumerate(
         ["", "prepare-footage", "transcribe", "plan-edit", "plan-broll", "render-scenes", "assemble", "final-checks"]) if n]
     # commands that may fail on purpose or whose exit code is read by the next line
     ALLOWED = ("b-qa-gate/check.py\" --kind reel --spec work/acceptance.run.json --input work/final_video.mp4",)
+
+    def test_these_tests_read_every_step_page_from_00_to_07(self):
+        self.assertEqual(self.STEPS, step_pages())
+        self.assertEqual([p[:len("steps/00-")] for p in self.STEPS], ["steps/0%d-" % i for i in range(8)])
 
     def test_every_command_stops_the_step_when_it_fails(self):
         risky = re.compile(r"(python3|node|ffmpeg|ffprobe|cp|mkdir|printf|read|rm)\b")
@@ -253,15 +262,25 @@ class ConsistencyTest(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(RECIPE_DIR, step["instructions"])), step["id"])
         self.assertTrue(os.path.isfile(os.path.join(RECIPE_DIR, "steps", "_shared.md")))
 
+    def test_no_step_runs_on_the_cfw_server(self):
+        # CFW refuses a brand's own recipe that has a server step
+        manifest = load_json(os.path.join(RECIPE_DIR, "manifest.json"))
+        for step in manifest["steps"]:
+            self.assertEqual(step["runsOn"], "computer", step["id"])
+            self.assertTrue(step.get("instructions"), step["id"])
+        for item in manifest["inputs"]:
+            self.assertNotIn("alternatives", item, item["id"])
+
     def test_every_manifest_check_has_an_acceptance_entry(self):
         manifest = load_json(os.path.join(RECIPE_DIR, "manifest.json"))
         acc = load_json(os.path.join(RECIPE_DIR, "acceptance.json"))
         ids = {c["id"] for c in acc["checks"]}
         for s in acc["steps"].values():
             ids |= {c["id"] for c in s["checks"]}
-        for step in manifest["steps"]:
-            for c in step.get("checks", []):
-                self.assertIn(c["id"], ids, c["id"])
+        missing = {(step["id"], c["id"]) for step in manifest["steps"] for c in step.get("checks", []) if c["id"] not in ids}
+        # the exit code of script_note.py proves these two, not the gate; a recipe without that step has no exception
+        by_exit_code = {("write_script", "video_ready"), ("write_script", "facts_have_sources")}
+        self.assertEqual(missing, by_exit_code if "write_script" in [step["id"] for step in manifest["steps"]] else set())
 
     def test_the_sfx_names_agree_between_the_guard_and_the_block(self):
         pick = lambda t, pat: set(re.findall(r"\"([a-z]+-[a-z]+|riser|click|pop|swipe)\"", re.search(pat, t).group(0)))

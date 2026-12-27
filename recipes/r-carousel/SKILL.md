@@ -12,9 +12,9 @@ dependsOn: []
 requires: node, chromium, ffmpeg, python3
 ---
 
-# Carousel — 2026.11.2
+# Carousel — 2026.12.1
 
-This is a template. A brand's bot reads it, adapts it into its own recipe and runs that (the CFW tools for saving a brand's own recipe are live, for a key made with the "Save its own recipes" permission).
+This is a template. A brand's bot reads it, adapts it into its own recipe and runs that (the CFW tools for saving a brand's own recipe are live, and every new brand key with full access can use them).
 Read `steps/_shared.md` before any step. It holds the tool pins, the brief format,
 the file layout and the safety rules. Missing tools are blockers, not reasons to
 guess.

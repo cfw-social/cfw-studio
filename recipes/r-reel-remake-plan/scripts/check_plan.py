@@ -24,7 +24,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from breakdown_schema import validate_breakdown  # noqa: E402
-from plan_schema import plan_problems  # noqa: E402
+from plan_schema import plan_problems, shoot_list  # noqa: E402
 from rp_common import Stop, main, read_bytes, read_json, read_text, rel, resolve, work_root, write_atomic, write_json  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -110,10 +110,9 @@ def plan_md(plan):
         lab = "%s (%d words)" % (v["label"]["ordinal"], v["label"]["name_words"]) if v["label"] else "none"
         out.append("| %s | %.2f-%.2f | %s | %s | %s | %s | %s | %s |" % (v["id"], v["start_s"], v["end_s"], v["mirrors_beat"], v["shot_type"],
                                                                        v["media_source"], v["effect"] or "none", cues, lab))
-    shoot = {k: [v for v in vis if v["media_source"] == k] for k in ("own_footage", "screen_capture", "stock_licensed")}
     out += ["", "## Shoot list", ""]
-    for k, rows in shoot.items():
-        out.append("- %s: %s" % (k, ", ".join("%s (%.1f s)" % (v["id"], v["end_s"] - v["start_s"]) for v in rows) or "none"))
+    for name, rows in shoot_list(vis):
+        out.append("- %s: %s" % (name, ", ".join("%s (%.1f s)" % (v["id"], v["end_s"] - v["start_s"]) for v in rows) or "none"))
     build = {k: [v for v in vis if v["media_source"] == k] for k in ("graphic_card", "illustration", "effect_sample", "none")}
     out += ["", "## Build list", ""]
     for k, rows in build.items():

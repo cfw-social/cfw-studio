@@ -100,6 +100,8 @@ Notes on what the block does:
 
 ### 3. CTA end card — tail takeover, per-brand copy
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. The card holds only the supplied CTA and handle; no price, trial or offer unless the brief states it.
+
 **No CTA text at all → no end card.** The copy is `inputs/cta/cta.json` `text`, else the typed
 answer in `inputs/cta/cta.md` (or `cta.txt`), else `brief.json` `brand.cta`. With none, the step
 logs the skip and never writes generic copy such as "Follow <brand> for more". **No handle → no

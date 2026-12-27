@@ -17,8 +17,8 @@ Published recipes are stored in Postgres as immutable, content-hashed bundles (`
 
 - Built-in recipes stay as they are.
 - Each brand gets its own recipe library. A recipe there is private to the brand.
-- A brand's bot reads a template here, builds, tries, edits, and saves through CFW tools. The user says "I like it" and the bot locks the version in. The other drafts go.
-- Posts are tagged with the brand recipe and the template it came from.
+- A brand's bot reads a template here, builds its own recipe, and saves, tries and edits it through CFW tools. The user says "I like it" and the bot locks the version in. The other versions go, even an earlier locked one, unless an automation or an open order uses one.
+- Planned: posts are tagged with the brand recipe and the template it came from.
 - No sync from this repo into CFW. No "merge goes live".
 
 ## Planned steps

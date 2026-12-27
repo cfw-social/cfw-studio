@@ -1,12 +1,12 @@
 ---
 name: r-reels-spotlight-heygen
 description: Turn a script into a full-frame 9:16 reel. First the talking-head video is generated with HeyGen (`b-heygen`) from the script text, an avatar id and a voice id; then, exactly as in r-reels-spotlight, the avatar's voice is ONE unbroken bed, word-synced kinetic captions, sound effects and a colour grade ride over the whole reel, motion-graphics takeovers (and optional b-roll you place) cover the picture, a money-shot cover frame sits at frame 0 and a branded end card closes the reel.
-when-to-use: Use when you have a script (about 50 to 150 words) and a HeyGen avatar and voice that belong to the brand and to a person who agreed, and want an avatar reel with premium captions and cutaways. Needs a paid HeyGen render, so not for a clip you already have: use r-reels-spotlight for that.
+when-to-use: "Use when you have a script (about 50 to 150 words) and a HeyGen avatar and voice that belong to the brand and to a person who agreed, and want an avatar reel with premium captions and cutaways. Needs a paid HeyGen render, so not for a clip you already have: use r-reels-spotlight for that."
 kind: pipeline
 inputs:
   - script (required: the narration, 50 to 150 words, uploaded to HeyGen)
-  - avatar_id (required: the brand's own HeyGen avatar id)
-  - voice_id (required: the brand's own HeyGen voice id)
+  - avatar_id (the brand's own HeyGen avatar id; empty means the one saved for the brand)
+  - voice_id (the brand's own HeyGen voice id; empty means the one saved for the brand)
   - HeyGen key (required: the brand's own, a private input of the order, for step 00 only)
   - broll (optional: any number of clips)
   - cta (optional: end-card text)

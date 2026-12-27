@@ -82,8 +82,8 @@
   var g = window.__gsap || window.gsap;
   if (!g) { return; }
   var tl = g.timeline({ paused: true });
-  /* The title is on screen at frame 0, on the filled brand background. It may rise into
-     place. It does not fade in from opacity 0, or the poster is an empty canvas. */
+  /* The eyebrow and the title are on screen at full opacity from frame 1 and only settle into place
+     (no fade from nothing), so a video that opens on this card never opens on an empty frame. */
   tl.to(".mc-glow", { opacity: 0.8, duration: 0.6, ease: "power1.out" }, 0)
     .fromTo("#mc-eyebrow", { y: 12 }, { y: 0, duration: 0.45, ease: "power2.out" }, 0.1)
     .fromTo("#mc-title", { y: 24 }, { y: 0, duration: 0.55, ease: "power3.out" }, 0.25)

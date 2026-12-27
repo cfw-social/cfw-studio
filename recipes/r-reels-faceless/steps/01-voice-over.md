@@ -5,15 +5,25 @@ and no captions. Before spending anything, check every requested option, the
 required tools, that a local speech-to-text tool exists (step 2 needs it), the
 brand data in `brief.json` and that the person has allowed a paid voice call.
 
-Receive `inputs/script/` (`script.json` with `text`, or one `.md`/`.txt`) or the
-explicit research path's `prior/approved_script.md`, optional `inputs/voice_id/`,
-and `brief.json`. Read each with native UTF-8/JSON tools. Use the approved
-script verbatim for meaning. For TTS-clean `work/vo-script.txt`, remove headings,
+Receive `prior/script_note.json` (the script from step 0), optional `inputs/script/` (what the person typed about
+the script), optional `inputs/voice_id/`, and `brief.json`. Read each with native UTF-8/JSON tools. Did this step
+already ask about the script? Then start with the answer, in the last part of this page. If not, get the words:
+
+```text
+python3 "$BLOCKS_DIR/b-script/scripts/script_note.py" text --typed inputs/script --out work/script.txt
+```
+
+It writes the script in the note, or a newer one when the person typed it after step 0 (60 words or more). Read
+`work/script.txt` before you go on: it must be words to be spoken.
+
+Use that script verbatim for meaning. For TTS-clean `work/vo-script.txt`, remove headings,
 markup and stage directions and spell tricky tokens for speech without adding
 claims; keep hook first and CTA last. Word count is a guide, about 80 to 230 words; the real limit is the
-measured bed length below (30 seconds or more, up to 87.1 seconds), and a script that gives a shorter or longer
-bed is revised, not delivered. Never fewer than 60 words. A missing/unsuitable script asks only for `script`; a missing or malformed
-voice asks only for `voice_id`. Write `needs_input.json` and stop, without saves.
+measured bed length below (30 seconds or more, up to 87.1 seconds). Never fewer than 60 words. More than 290 words
+is over 87 seconds even at 200 words a minute: ask before you pay. A script that gives a shorter or longer
+bed is revised, not delivered. The last part of this page says how to ask.
+
+A missing or malformed voice asks only for `voice_id`. Write `needs_input.json` and stop, without saves.
 
 A typed voice wins; otherwise use `brand.elevenlabs.voiceId` from the brief. The template ships no voice
 id. Accept only `[A-Za-z0-9_-]{8,64}`. The brief's ElevenLabs model and settings win when supplied;
@@ -21,6 +31,8 @@ otherwise the script's defaults apply (model `eleven_multilingual_v2`, format `m
 provider's own voice settings). Use MP3 output for this version; another format is a named blocker. The
 script text must be at most 10,000 characters (the script refuses more). A missing provider key is a
 failure, never a question about the voice.
+
+Apply the Facts rule in `steps/_shared.md` to every line written here. The person's own script is spoken as written. A script you wrote was checked against the rule in step 0. Making the text clean for speech never adds a fact.
 
 ## Make the voice with voiceover.py
 
@@ -80,8 +92,8 @@ args = ['-y', '-f', 'lavfi', '-protocol_whitelist', 'file', '-i', 'color=c=' + b
 Save `saves/voice_bed.mp4`: 1080×1920/30fps H.264 yuv420p, AAC 48kHz stereo,
 leading/trailing silence <=0.3s, integrated -14 LUFS ±1.5. Keep room inside the
 30–90s final budget for a 0.4s cover and supplied outro duration or 2.5s generated
-outro; a bed outside 30s through `90 - 0.4 - outro_seconds` asks for a revised script
-and is not delivered (the spec's `vo_duration_window` enforces 30 to 87.1 s for the 2.5 s card; tighten the
+outro; a bed outside 30s through `90 - 0.4 - outro_seconds` is not delivered: ask, as in the last part
+of this page (the spec's `vo_duration_window` enforces 30 to 87.1 s for the 2.5 s card; tighten the
 maximum if a supplied outro is longer). Do not stretch speech or cut the voice to fit.
 
 Record actual `bed_has_audio` and `bed_duration_window` checks. Probe dimensions, frame rate,
@@ -93,4 +105,32 @@ python3 "$BLOCKS_DIR/b-qa-gate/check.py" --kind reel --spec "$RECIPE_DIR/accepta
 ```
 
 Exit 0 means the length (30 to 87.1 s), the loudness (-14 LUFS, 1.5 tolerance) and the speech level passed. Exit 1 means the
-voice failed: report which row, and do not proceed.
+voice failed: report which row, and do not proceed. When that row is the length, ask as below.
+
+## When the voice is too short or too long
+
+A new voice is a second paid call, so ask first and write no saves. About how many words fit: the words in
+`work/vo-script.txt`, times the limit in seconds, divided by the measured seconds. With no voice yet, count 2.5
+words a second.
+
+- **The person's own script** (`from` in the note is `person` or `order`, or they typed a newer one). Write
+  `needs_input.json` for `script`. The reason names the measured seconds, the limit and about how many words fit, and
+  says that a new voice is a second paid call.
+- **A script you wrote** (`from` is `written`). Put the changed script and the note's `facts` into
+  `work/script_draft.json`. Run `check` and `ask --kind approve --input script` as in step 0. Then put one line in
+  front of the `reason` it wrote: the measured seconds, the limit, and that a yes pays for a second voice. `reason`
+  holds 1,000 characters in all. When it is longer, make the script shorter, `check` and `ask` again.
+
+Stop there and keep `work/`. Fetch the order's inputs again only after the person has answered. The yes from step 0 is
+not a yes to this. `save` refuses it, but the same old yes looks new when it is fetched again.
+
+| The answer in `inputs/script/` | What to do |
+| --- | --- |
+| A script of 60 words or more | Get the words with the first command on this page, then make `work/vo-script.txt` and the new voice |
+| Yes to the script you changed | Run the two commands below, then make `work/vo-script.txt` and the new voice |
+| Anything else, or a yes when `work/` is gone | Write the changed script and show it as in the second point above. Never pay for the old words again |
+
+```text
+python3 "$BLOCKS_DIR/b-script/scripts/script_note.py" save --as written --yes inputs/script --out work/script_note.json
+python3 "$BLOCKS_DIR/b-script/scripts/script_note.py" text --typed inputs/script --out work/script.txt --note work/script_note.json
+```

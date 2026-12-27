@@ -64,6 +64,25 @@ class OrderAndFiles(unittest.TestCase):
         self.assertEqual([beats.EFFECTS[i] in numbered[i] for i in range(len(beats.EFFECTS))],
                          [True] * len(beats.EFFECTS))
 
+    def test_manifest_says_what_the_pages_and_the_gate_do(self):
+        manifest = json.loads(read(os.path.join(RECIPE, "manifest.json")))
+        steps = {step["id"]: step for step in manifest["steps"]}
+        inputs = {item["id"]: item for item in manifest["inputs"]}
+        self.assertEqual(sum(step["weight"] for step in steps.values()), 100)
+        self.assertLessEqual({kind for item in inputs.values() for kind in item["kinds"]}, {"text", "video"})
+        for step in steps.values():
+            page = read(os.path.join(RECIPE, step["instructions"]))
+            written = set(re.findall(r"^- `saves/([a-z_]+)\.[a-z0-9]+`", page, re.M))
+            self.assertEqual({save["id"] for save in step["saves"]}, written, step["id"])
+            self.assertEqual(sorted(set(step["uses"]["tools"]) - set(manifest["needs"]["tools"])), [], step["id"])
+        for item in inputs.values():
+            step = "generate_avatar" if item["neededAt"] == "start" else item["neededAt"]["step"]
+            self.assertIn("`%s`" % item["id"] if step == "plan_beats" else "inputs/%s/" % item["id"],
+                          read(os.path.join(RECIPE, steps[step]["instructions"])))
+        gate = json.loads(read(os.path.join(RECIPE, "acceptance.json")))
+        self.assertEqual([check["id"] for check in steps["final_checks"]["checks"]],
+                         [check["id"] for check in gate["checks"]])
+
     def test_block_paths_exist(self):
         text = tree_text()
         named = set(re.findall(r"\.\./\.\./blocks/(b-[A-Za-z0-9_-]+)", text))
@@ -143,6 +162,49 @@ class Plan(unittest.TestCase):
         self.assertTrue(by["clone_wall"]["needs_matte"])
         self.assertEqual(by["follow_button"]["end"], 30.0)
 
+    def _input(self, name, text, ending=".md"):
+        os.makedirs("inputs/" + name, exist_ok=True)
+        with open("inputs/%s/%s%s" % (name, name, ending), "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+    def test_typed_text_inputs_are_read_line_by_line_and_stay_text(self):
+        self._narration("later")
+        self._input("checklist", "Plan it\n\n  Record it  \r\n$(touch pwned) `id`\n")
+        self._input("app", "my-team\nlaunch-plan\na third line\n")
+        self._input("word", "focus")
+        self._input("comment", "Nice and clear")
+        copy = plan_beats.load_copy()
+        self.assertEqual(copy["items"], ["Plan it", "Record it", "$(touch pwned) `id`"])
+        self.assertEqual((copy["owner"], copy["name"]), ("my-team", "launch-plan"))
+        self.assertEqual((copy["word"], copy["comment"]), ("FOCUS", "Nice and clear"))
+        self.assertFalse(os.path.exists("pwned"))
+
+    def test_json_inputs_still_work_and_win_over_text(self):
+        self._narration("plain")
+        self._input("checklist", "from the text file\n")
+        self._input("checklist", '{"items": ["One", " ", "Two"]}', ".json")
+        self._input("app", '{"owner": "my-team"}', ".json")
+        copy = plan_beats.load_copy()
+        self.assertEqual(copy["items"], ["One", "Two"])
+        self.assertEqual((copy["owner"], copy["name"]), ("my-team", ""))
+
+    def test_the_call_to_action_saved_for_the_brand_is_used(self):
+        self._narration("plain")
+        for body, want in (('{"text": " Follow along ", "handle": "@brand"}', "Follow along"), ('{"text": null}', ""), ('{"text": true}', ""), ("[]", "")):
+            self._input("cta", body, ".json")
+            self.assertEqual(plan_beats.load_copy()["cta"], want, body)
+
+    def test_blank_or_linked_text_inputs_keep_the_defaults(self):
+        self._narration("plain")
+        with open("private.txt", "w", encoding="utf-8") as fh:
+            fh.write("not for the screen\n")
+        self._input("checklist", " \n\n")
+        os.makedirs("inputs/app")
+        os.symlink(os.path.abspath("private.txt"), "inputs/app/app.md")
+        copy = plan_beats.load_copy()
+        self.assertEqual(copy["items"], plan_beats.GENERIC_ITEMS)
+        self.assertEqual((copy["owner"], copy["name"]), ("", ""))
+
     def test_missing_copy_does_not_invent_a_brand_line(self):
         self._narration("plain")
         body = plan_beats.plan(24.0, plan_beats.load_copy())
@@ -163,6 +225,20 @@ class Plan(unittest.TestCase):
         self.assertEqual(recipe["audio"]["voice"], "work/voice.wav")
         with_matte = build_fx_recipe.build(body, "a.mp4", "v.wav", pal, "work/matte.mp4")
         self.assertEqual(with_matte["segments"][0]["matte"], "work/matte.mp4")
+
+    def test_fx_finds_every_file_from_the_step_folder(self):
+        self._narration("plain")
+        self.assertEqual(plan_beats.main(["--duration", "20", "--out", "beat_list.json"]), 0)
+        self.assertEqual(palette_resolve.main(["--out", "work/palette.json"]), 0)
+        self.assertEqual(build_fx_recipe.main([
+            "--src", "prior/talking_head.mp4", "--voice", "prior/voice_track.wav", "--beats", "beat_list.json",
+            "--matte", "work/matte.mp4"]), 0)
+        with open("work/fx_recipe.json", encoding="utf-8") as fh:
+            got = json.load(fh)
+        # fx reads a relative path from work/, the folder this file is in
+        self.assertEqual([got["out"], got["audio"]["voice"], got["segments"][0]["src"], got["segments"][0]["matte"]],
+                         [os.path.abspath(p) for p in ("work/effects.mp4", "prior/voice_track.wav",
+                                                       "prior/talking_head.mp4", "work/matte.mp4")])
 
 
 class HeygenInputs(unittest.TestCase):
@@ -203,6 +279,38 @@ class HeygenInputs(unittest.TestCase):
         self.assertEqual(heygen_inputs.main([]), 0)
         with open("work/heygen.json", encoding="utf-8") as fh:
             self.assertEqual(json.load(fh)["background"], "#102030")
+
+    def test_the_ids_saved_for_the_brand_in_cfw_are_used(self):
+        self._script()
+        with open("brief.json", "w", encoding="utf-8") as fh:
+            json.dump({"brand": {"renderProfile": {"heygen": {"avatarId": "saved-av", "voiceId": "saved-vo"}}}}, fh)
+        self.assertEqual(heygen_inputs.main([]), 0)
+        with open("work/heygen.json", encoding="utf-8") as fh:
+            got = json.load(fh)
+        self.assertEqual((got["avatar_id"], got["voice_id"]), ("saved-av", "saved-vo"))
+
+    def test_the_elevenlabs_voice_of_the_brand_is_never_sent_to_heygen(self):
+        brand = {"renderProfile": {"elevenlabs": {"voiceId": "eleven"}, "heygen": {"avatarId": "av", "voiceId": "hey"}}}
+        self.assertEqual([heygen_inputs.heygen_voice(brand, typed) for typed in ("eleven", "typed", "")], ["", "typed", ""])
+        self._script()
+        os.makedirs("inputs/voice_id")
+        with open("inputs/voice_id/voice_id.md", "w", encoding="utf-8") as fh:
+            fh.write("eleven\n")
+        for saved, code in ((brand, 0), ({"renderProfile": {"elevenlabs": {"voiceId": "eleven"}, "heygen": {"avatarId": "av"}}}, 3)):
+            with open("brief.json", "w", encoding="utf-8") as fh:
+                json.dump({"brand": saved}, fh)
+            self.assertEqual(heygen_inputs.main([]), code)
+        with open("work/heygen.json", encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["voice_id"], "hey")
+        with open("needs_input.json", encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["inputId"], "voice_id")
+
+    def test_only_a_real_id_text_counts_as_saved(self):
+        for brand in ({"heygen": {"avatarId": True}}, {"renderProfile": [], "heygen": ["x"]}, {"renderProfile": {"heygen": None}},
+                      {"renderProfile": {"heygen": {"avatarId": "  "}}}):
+            self.assertEqual(heygen_inputs.brand_id(brand, "avatarId"), "", brand)
+        both = {"renderProfile": {"heygen": {"avatarId": " saved "}}, "heygen": {"avatarId": "typed-by-hand"}}
+        self.assertEqual(heygen_inputs.brand_id(both, "avatarId"), "saved")
 
     def test_missing_avatar_asks_and_does_not_invent_one(self):
         self._script()

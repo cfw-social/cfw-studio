@@ -19,9 +19,9 @@ captions: ▁▂▃ word-synced captions over everything ▃▂▁
 frame 0:  money-shot cover (0.4 s freeze), then the full reel
 ```
 
-**Your video stays on your machine.** The talking-head clip is read from disk and processed with
-`ffmpeg`, a local speech-to-text tool and a local render. No step uploads it, and no step sends it,
-its audio or its words to any service (see section 6 for the downloads that do happen).
+**No step uploads your video.** The talking-head clip is read from disk and processed with
+`ffmpeg`, a local speech-to-text tool and a local render. No step sends it, its audio or its words to
+any service (section 6 says what does use the network). In a CFW order the video comes to your bot from CFW.
 
 ## 2. What you need
 
@@ -36,10 +36,13 @@ its audio or its words to any service (see section 6 for the downloads that do h
 | whisper.cpp (`whisper-cli`) | your own setup (`STT_VERSION`); run with 1.8.4 | speech to text, through `b-audio` |
 | A ggml model file | for example `ggml-base.en.bin`, your own setup (`STT_MODEL`); an order never supplies it | speech to text |
 | Fonts Oswald, Inter, JetBrains Mono | installed on the machine that renders (SIL Open Font Licence); none is bundled | the card pages. Each is declared with a local `@font-face`; a missing one falls back to a generic family and the letter shapes differ |
+| Your bot's own web search | optional | step 00, to look the topic up when it writes a script |
 
 **Provider accounts: none.** This recipe uses no paid voice, video or model provider and reads no
-key. The talking-head clip is supplied by the order. (In CFW Social's order format an alternative
-input can have a server write the script first; those server steps are not part of this template.)
+key. A real person films the talking-head clip.
+
+**No video yet?** Leave it empty and give the topic. In step 00 your bot looks the topic up, writes a
+script for you to film, and then asks for the video.
 
 ## 3. Blocks it uses
 
@@ -47,6 +50,7 @@ Blocks live in `../../blocks/`. This recipe reaches them only by that relative p
 
 | Block | Why | Path |
 |---|---|---|
+| `b-script` | Checks the script the bot wrote, puts it in the question to the person and saves the words (step 00) | `../../blocks/b-script/` |
 | `b-audio` | Speech to text with word timings (step 02), also for b-roll cues | `../../blocks/b-audio/` |
 | `b-hyperframes` | The one place that installs, checks and renders: pinned renderer, pinned GSAP, the local-only check, the render wrapper | `../../blocks/b-hyperframes/` |
 | `b-reel-premium` | Plan check, kinetic caption page, grade and sound effects under the voice, QA frames; holds the eight sound effects | `../../blocks/b-reel-premium/` |
@@ -59,6 +63,10 @@ The recipe carries no copy of the sound effects, no transcription script and no 
 ## 4. The steps
 
 ```text
+ topic ─> 00 script to film ─> the person films ─┐         only when there is no video yet
+          b-script                               │
+   ┌─────────────────────────────────────────────┘
+   v
  talking_head ─> 01 prepare ─> 02 transcribe ─> 03 plan edit ──┬─> 05 render ─> 06 assemble ─> 07 final
    (1 video)     voice_track     b-audio         edit_plan     │   b-hyperframes  b-reel-premium   cover, b-qa-gate,
                  b-qa-gate       b-qa-gate       plan_guard +  │   b-typing-ui    b-hyperframes    delivery gate,
@@ -76,14 +84,15 @@ steps run; they are not checks in `acceptance.json`, because the gate does not o
 
 | Input | Required | Notes |
 |---|---|---|
-| `talking_head` | yes | one video, 20 to 60 seconds, real face and voice; its audio is the voice bed |
+| `talking_head` | no | one video, 20 to 60 seconds, real face and voice; its audio is the voice bed. When it is empty, step 00 writes a script to film and asks for the video |
 | `broll` | no | any number of clips; when none, step 04 is skipped and the reel has graphics takeovers only |
 | `cta` | no | end-card copy as `{"text","brandName","handle"}` or typed text; with no text there is no end card and no silent tail |
-| `brief.json` | yes | intent, target platforms, brand (name, palette, optional `cta` and `handle`) and `options` |
+| `brief.json` | yes | intent (the topic, when there is no video yet), target platforms, brand (name, palette, optional `cta` and `handle`) and `options` |
 | a whisper.cpp model file | yes | part of the bot's own setup, not of the order; a download only if the person says yes (section 6) |
 
 Outputs: `final_video.mp4` (cover freeze + reel), `cover.png`, `captions.json` (post text per
-platform). The options and their defaults are in `steps/_shared.md`.
+platform). Step 00 also saves `script_note.json` for steps 02 and 07: the script your bot wrote, if it wrote
+one, with its facts and the pages they came from. The options and their defaults are in `steps/_shared.md`.
 
 ## 6. Network use
 
@@ -93,9 +102,10 @@ platform). The options and their defaults are in `steps/_shared.md`.
 | Setup, `hf_install.py` | `storage.googleapis.com` (`chrome-for-testing-public`) | the pinned Chrome headless shell 131.0.6778.85, an 88 MB zip (about 172 MB unpacked), into the work folder's cache |
 | Setup, `fetch_gsap.py` | `registry.npmjs.org` | the `gsap@3.14.2` version record and tarball (about 1.7 MB), checked against pinned hashes |
 | Setup, only if the person says yes | `huggingface.co` | the whisper model, through `b-audio --allow-download`, checked against a checksum the person gives. Otherwise no download |
-| Run time | none | the recipe's scripts and the blocks' scripts open no connection. `b-hyperframes` refuses a page that would load anything from the network and renders in its own pinned browser; its README says what was observed and what was not |
+| Step 00, only when your bot writes a script | your bot's own web search, and the public pages it opens | it searches for the subject, and sends no order text, brand facts or keys. This recipe's scripts contact no search site |
+| Run time, every script | none | the recipe's scripts and the blocks' scripts open no connection. `b-hyperframes` refuses a page that would load anything from the network and renders in its own pinned browser; its README says what was observed and what was not |
 
-These are the hosts the blocks state; this recipe adds none. Nothing sends your video, its audio or
+These are the hosts the blocks state; this recipe's scripts add none. No step sends your video, its audio or
 its words anywhere. No script reads a key, an env file or another brand's folder, and none writes
 outside the work folder.
 
@@ -106,17 +116,18 @@ cd recipes/r-reels-spotlight
 for t in test/test_*.py; do python3 -I "$t" || break; done
 ```
 
-They need `ffmpeg` and `ffprobe` and, for the page and gate tests, the blocks beside the recipe (the
-repository layout). No network, no provider, no private file, no real footage (media is generated with
-ffmpeg test sources). They check the helper scripts, the escaping of text into pages, that every
-filled page passes `b-hyperframes`' local-only check (including hostile text), that every check in
-`acceptance.json` runs in the real `b-qa-gate` and none comes back unsupported, the safety rules (no
-`eval`, no shell string built from order text, no direct renderer call), and that the files agree with
-each other. They do not render a reel.
+They need `ffmpeg` and `ffprobe` and, for the step 00, page and gate tests, the blocks beside the
+recipe (the repository layout). No network, no provider, no private file, no real footage (media is
+generated with ffmpeg test sources). They check the helper scripts, that each command in step 00 does
+what its page says, the escaping of text into pages, that every filled page passes `b-hyperframes`'
+local-only check (including hostile text), that every check in `acceptance.json` runs in the real
+`b-qa-gate` and none comes back unsupported, the safety rules (no `eval`, no shell string built from
+order text, no direct renderer call), and that the files agree with each other. They do not render a
+reel.
 
 ## 8. Sample
 
-No rendered reel is attached. The recipe was run end to end once in a scratch folder on stand-in media
+No rendered reel is attached. Steps 01 to 07 were run once, in order, in a scratch folder on stand-in media
 (see section 10), and the 9.4 MB result is not stored here. A real sample needs a talking-head clip
 with real speech, a whisper.cpp model, and the tools in section 2. It needs no paid provider.
 
@@ -129,14 +140,14 @@ You can ignore these outside CFW Social.
 - **Saves / prior**: what a step writes (`saves/`) and what the next step reads (`prior/`).
 - **Runner**: whatever runs the steps and their checks (the step files call it the runner).
 - **`canAsk`**: an input a step may ask the owner for by writing `needs_input.json`.
-- **`manifest.json`, `acceptance.json`**: CFW Social's order format: the inputs, steps and checks. Kept as it is. The `research` and `script` steps in the manifest run on a server there and are not part of this template.
+- **`manifest.json`, `acceptance.json`**: CFW Social's order format: the inputs, steps and checks. Kept as it is.
 - **`order-brand-v2`** (a manifest feature name): a flag in CFW Social's order format for how the brand reaches the recipe.
 - **Reviews**: where a finished reel lands for the owner to look at.
 
 ## 10. Limits and known gaps
 
 **What was run for real.** Once, on one Mac (Apple silicon, macOS), with Python 3.15.2, Node 25.9.0,
-ffmpeg 8.1 and whisper.cpp 1.8.4 with `ggml-base.en.bin`: all seven steps in order, in one fresh scratch
+ffmpeg 8.1 and whisper.cpp 1.8.4 with `ggml-base.en.bin`: steps 01 to 07 in order, in one fresh scratch
 folder with a fresh `hf_install.py`, following the step files. The talking head was a colour-bar picture
 with a voice made by the Mac's built-in text-to-speech (so `b-audio` recognised real speech, 91 words,
 with a short hint file and the script checked against it), and the b-roll was three generated clips. Four
@@ -148,6 +159,9 @@ speech, the `letterbox` layout, `captions: off`, `sfx: off`, a music file, a bra
 no b-roll and the b-roll `even` order. Other claims in this folder rest on the blocks' own statements and
 on the tests.
 
+- **Step 00 is new.** Looking the topic up and writing the script are your bot's own work. `script_note.py`
+  finds a digit with no source, but not a made-up name. This step has been tested with the checks only, not
+  yet in a real order.
 - **Look answers are the bot's word.** The gate records the answers; it cannot prove a bot looked. The
   scorecard is not signed. A scorecard is a record, not proof; someone who edits it by hand can make it pass.
   The delivery check refuses a card whose verdict alone was changed (it checks the counts, every row, the spec and the file's hash and size), and the video reaches `saves/` only after that check passes.
@@ -169,6 +183,6 @@ on the tests.
   testing. This edition was run on macOS only. The blocks say Linux and native Windows are not proven.
 - **Language.** Captions and cards are Latin script only (non-Latin words are transliterated, never
   translated). The brand-name guard in `scripts/takeover_brand.py` uses an English word list.
-- **Saving needs a permission:** the CFW Social tools that let a brand's bot save, try and lock in its own
-  version of this recipe work only for a key made with the "Save its own recipes" permission. Post tags and a
+- **Saving is live:** the CFW Social tools let a brand's bot save, try and lock in its own version of this
+  recipe, and every new brand key with full access can use them. Post tags and a
   "Your recipes" page are planned, not built.

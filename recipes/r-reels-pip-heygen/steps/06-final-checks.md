@@ -14,7 +14,7 @@ NOT delivered. Everything is local.
 
 - `saves/final_video.mp4`: 1080×1920, 30 fps, copied only after the delivery check passes: a 0.4 s freeze of the finished opening hook at position 0, then
   the assembled reel; AAC 48 kHz stereo throughout; length = assembled + 0.4 s.
-- `saves/cover.png`: that hook frame (1080×1920). The type is already drawn on the filled brand background.
+- `saves/cover.png`: that hook frame (1080×1920), with its words already drawn.
 - `saves/captions.json`: post text per platform, one key per platform in `brief.json.targets` plus
   `default`:
 
@@ -42,9 +42,9 @@ python3 "$RECIPE_DIR/scripts/check_reel.py" voice --video "$IN" --beats prior/be
 
 ### 1. The cover freeze (mandatory)
 
-Feeds use frame 1 as the poster. Prepend a 0.4 s freeze of the finished opening hook: the hook
-type already drawn, on the filled brand background. Do not freeze whatever `cover_at` happens to
-hit. A flat frame of any colour (cream, white, black, navy) is refused. The join re-encodes;
+Feeds use frame 1 as the poster. Prepend a 0.4 s freeze of the finished opening hook, with its
+words already drawn. `hook-cover` prints the time. When that frame is empty it tries `cover_at`, then the later
+cards. It never picks a frame of one flat colour (cream, white, black, navy). The join re-encodes;
 a stream copy gives non-monotonic timestamps. The silent audio for the freeze is an `anullsrc`
 input, not a filter.
 
@@ -61,15 +61,14 @@ python3 "$RECIPE_DIR/scripts/check_reel.py" duration --video work/final_video.mp
 python3 "$RECIPE_DIR/scripts/check_reel.py" frames --video work/final_video.mp4 || exit 1
 ```
 
-Look at `saves/cover.png`: the finished hook, type already drawn, over the filled brand background,
-with the speaker card. Not a flat colour and not a fade. If it is not, fix the opening card (rerun
-the background step) rather than shipping it.
+Look at `saves/cover.png`: the finished hook with its words drawn, and the speaker card. Not a flat colour
+and not a fade. If it is not, fix the opening card (rerun step 4) rather than shipping it.
 
 ### 2. The checks: `b-qa-gate`, and the delivery check that stops the step
 
 `acceptance.json` lists the measured checks (reel floor: size, frame rate, length, loudness near
--14 LUFS, audio, frame 0 has content; duration 20 to 62 s; canvas 1080×1920; no black sample, including
-frame 0) and the questions
+-14 LUFS, audio, frame 0 bright and not one flat colour; duration 20 to 62 s; canvas 1080×1920; no black sample,
+frame 0 included) and the questions
 that need a look. A check kind the block does not know is a FAIL, never a skip. The gate runs on
 `work/final_video.mp4`; nothing is in `saves/` as the final video yet.
 
@@ -122,9 +121,11 @@ and report which look and which earlier step to rerun; do not touch the picture 
 | `captions_legible_not_over_pip` | Captions are legible, the emphasis words are in the brand accent, and no caption overlaps the speaker card. |
 | `latin_script_only` | All captions and card text use Latin script only. |
 | `broll_beats_correct` | Where the plan placed a b-roll clip, that clip is on screen; where it did not, a card is. |
-| `cover_is_moneyshot` | Frame 0 shows the finished hook, type already drawn, over a filled brand background: not a flat colour, not a fade, not an empty canvas. |
+| `cover_is_moneyshot` | Frame 0 shows the finished opening hook with its words drawn, or the later frame `hook-cover` picked, and the speaker card: not a flat colour, not a fade, not an empty card. |
 
 ### 3. Post captions
+
+Apply the Facts rule in `steps/_shared.md` to every line written here. Hook and value lines come from what the speaker said; drop any claim not in the transcript, the brief, the brand's confirmed notes or a source page the brief names.
 
 Write `saves/captions.json` yourself from the words, the brief's `intent` and the CTA copy: a hook
 line in the speaker's own words, one line of value, the call to action; 3 to 8 hashtags for

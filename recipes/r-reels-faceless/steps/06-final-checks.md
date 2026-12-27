@@ -1,7 +1,7 @@
 # Final checks and captions
 
 Read `_shared.md` first. Receive checked `prior/assembled_video.mp4`, `prior/beat_list.json`,
-`prior/transcripts.json`, the optional CTA and `brief.json`. Produce `saves/final_video.mp4`,
+`prior/transcripts.json`, `prior/script_note.json`, the optional CTA and `brief.json`. Produce `saves/final_video.mp4`,
 `saves/cover.png`, `saves/captions.json` and `saves/qa_report.json`. The report records actual commands,
 measurements and the answers to the looks, the recipe version, OS, architecture and tool versions. No
 keys, provider ids or raw provider responses. No check is inferred from a stamp.
@@ -21,8 +21,9 @@ list; if absent use 35% into the bed, past the hook.
 python3 "$RECIPE_DIR/scripts/frame_qa.py" cover-pick prior/assembled_video.mp4 prior/beat_list.json --cover-at <T>
 ```
 
-It prefers the finished opening hook when that frame has content, then the planned time. A flat
-frame of any colour fails. A failure stops: do not use a blank cover. Validate its numeric time inside the bed. Extract one 1080x1920 PNG at that time to
+It takes the opening hook card once its lines are drawn. When there is no hook card, or that frame fails the
+frame-0 rule, it takes the planned time, then the brightest graphics frame. A failure stops: do not use a blank
+cover. Validate its numeric time inside the bed. Extract one 1080x1920 PNG at that time to
 `saves/cover.png`. Make a 0.4 second freeze:
 
 ```python
@@ -64,8 +65,8 @@ python3 "$BLOCKS_DIR/b-qa-gate/check.py" --kind reel --spec "$RECIPE_DIR/accepta
 | 2 | Your command was wrong. Nothing was checked. |
 
 The spec's mechanical rows are: `qa_gate` (video stream, audio, 1080x1920, 30 fps, length, loudness, the
-frame-0 cover rule, one row each), the 30 to 90 s window, the canvas size, the not-black samples at
-0.05/0.20/0.40/0.60/0.80/0.95, the cover contrast at frame 0 and the -14 LUFS (1.5) loudness. A check kind
+frame-0 cover rule: bright and not one flat colour, one row each), the 30 to 90 s window, the canvas size, the not-black samples at
+0.05/0.20/0.40/0.60/0.80/0.95, the cover contrast and detail at frame 0 (a bright but flat frame fails; colour counts as detail, not only brightness) and the -14 LUFS (1.5) loudness. A check kind
 the block does not know is a FAIL, never a skip. Never lower a threshold to pass.
 
 Also measure true peak (at most -1 dBTP, no clipping) with FFmpeg, and run the recipe's guards on the final
@@ -78,6 +79,10 @@ python3 "$RECIPE_DIR/scripts/frame_qa.py" first-frames work/final-candidate.mp4 
 python3 "$RECIPE_DIR/scripts/frame_qa.py" band-scan work/final-candidate.mp4 --beats saves/beat_list.json --offset 0.4 --skip-broll
 python3 "$RECIPE_DIR/scripts/frame_qa.py" av-span work/final-candidate.mp4 --after-captions
 ```
+
+`first-frames` exempts the hook and typing cards only from "at least half of the finished card on frame 1"; any
+card whose first frame is empty fails as "too little on screen at the first frame" (under 0.1 percent of the card's pixels
+are foreground).
 
 `av-span` here allows the one AAC frame (21.3 ms) of padding that the cover join's re-encode adds, and nothing more.
 
@@ -129,6 +134,8 @@ proof: never edit it by hand, and rerun the check if the file changes.
 
 ## Per-platform captions and delivery
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Drop any caption line whose fact is not in the script, the brief, the brand's confirmed notes or a source page the brief names.
+
 Write `saves/captions.json` with one key for each `brief.targets` platform plus `default`. Each has
 caption and hashtags as applicable; YouTube has a title of at most 100 characters and a description. Use
 the script hook, one value line, the exact CTA and only a supplied handle. Instagram and TikTok: 3 to 8
@@ -141,6 +148,8 @@ checks: [{id, status, measurement}], vision: [{id, status, evidence}]}`. Include
 every recipe guard result and every explicitly permitted off-option skip. Any missing, failed or unresolved
 required result means the gate fails. Keep the raw logs in `work/`; the report holds only the measurements
 and answers.
+
+When `prior/script_note.json` lists `pages`, name them in the message sent with the reel, not in the caption.
 
 Delivery: the four files in `saves/` are the result. Inside CFW Social, the coordinating bot uploads them to
 the order's Reviews page through its active claim and checks the acknowledgement; use the reference it

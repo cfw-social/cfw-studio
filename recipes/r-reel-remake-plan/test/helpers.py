@@ -1,12 +1,15 @@
 """Shared helpers for the r-reel-remake-plan tests: small ffmpeg-made media, hand-made fixtures, a work folder."""
 import copy
+import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECIPE = os.path.dirname(HERE)
@@ -81,6 +84,62 @@ def read(path):
 def read_bytes(path):
     with open(path, "rb") as fh:
         return fh.read()
+
+
+def png(width=1080, height=1920, shade=60):
+    """A real grey picture: the left half in `shade`, the right half light."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    row = b"\0" + bytes([shade]) * (width // 2) + bytes([210]) * (width - width // 2)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(row * height, 1)) + chunk(b"IEND", b""))
+
+
+# Stands in for b-page-capture: it reads each page like a browser would, keeps the HTML in seen/ beside itself, and
+# writes a picture. mode.txt beside it says what goes wrong.
+FAKE_CAPTURE = '''
+import json, os, sys, urllib.request
+sys.path.insert(0, %r)
+from helpers import png, write
+here = os.path.dirname(os.path.abspath(__file__))
+a = dict(zip(sys.argv[1::2], sys.argv[2::2]))
+mode = open(os.path.join(here, "mode.txt")).read() if os.path.exists(os.path.join(here, "mode.txt")) else "ok"
+if mode == "no chrome":
+    print("error: Chrome or Chromium was not found", file=sys.stderr)
+    sys.exit(3)
+pages = json.load(open(a["--pages"]))
+write(os.path.join(here, "seen", "calls.json"), json.dumps({"args": sys.argv[1:], "pages": pages}))
+for n, page in enumerate(pages, 1):
+    if mode == "fails" and n == len(pages):
+        print("error: page %%s failed\\x1b[31m" %% page["id"], file=sys.stderr)
+        sys.exit(1)
+    body = urllib.request.build_opener(urllib.request.ProxyHandler({})).open(page["url"], timeout=20).read()
+    write(os.path.join(here, "seen", page["id"] + ".html"), body, "wb")
+    size = (540, 960) if mode == "small" else (int(a["--width"]), int(a["--height"]))
+    write(os.path.join(a["--outdir"], page["id"] + ".png"), png(*size, shade=60 if mode == "same" else 40 + n), "wb")
+''' % HERE
+
+
+def fake_capture_block(folder, mode="ok"):
+    """A blocks folder whose b-page-capture is the stand-in. Returns its scripts folder."""
+    scripts = os.path.join(folder, "b-page-capture", "scripts")
+    write(os.path.join(scripts, "capture.py"), FAKE_CAPTURE)
+    write(os.path.join(scripts, "mode.txt"), mode)
+    return scripts
+
+
+def drawn_pages(folder, plan, script=SCRIPT):
+    """page_1.png, page_2.png and pages.json as step 3 saves them: the overview, then every part and visual."""
+    from draw_plan import drawn_from
+    rows = []
+    for n, vis in enumerate(([], plan["visuals"]), 1):
+        data = png(shade=40 + n)
+        write(os.path.join(folder, "page_%d.png" % n), data, "wb")
+        rows.append({"n": n, "file": "page_%d.png" % n, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+                     "beats": list(dict.fromkeys(v["mirrors_beat"] for v in vis)), "visuals": [v["id"] for v in vis]})
+    doc = {"pages_version": 1, "count": len(rows), "width": 1080, "height": 1920, "drawn_from": drawn_from(plan, script), "pages": rows}
+    write(os.path.join(folder, "pages.json"), json.dumps(doc))
+    return doc
 
 
 def script_cmd(name, *args):

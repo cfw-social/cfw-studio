@@ -69,6 +69,8 @@ fi
 
 ### 3. Look at the pictures, then write the looks
 
+Apply the Facts rule in `steps/_shared.md` to every line written here. Label and name text uses only words the narration says.
+
 Open each page picture (look at slices of the tall picture, as in step 2) and decide, for every page card, which part of the page the viewer should see. Write `work/looks.json` with your file-writing tool: one entry for each page-card visual, all optional:
 
 ```json
@@ -95,6 +97,8 @@ When the plan has an `illustration_only` visual, write `work/names.json`: `{"V05
 
 The narration's sound is taken from the narration video.
 
+The presenter card has a 2 px accent border and no selection handles. On a finished video the eight small squares look like an editing mistake, so they are off. Set `PRES_HANDLES=yes` only when the person asks for them. Leave it unset for none; any value that is set goes straight to `--presenter-handles`, which accepts only `yes` or `no` and refuses anything else.
+
 ```bash
 DUR="$(ffprobe -v error -protocol_whitelist file -show_entries format=duration -of csv=p=0 prior/narration.mp4)"
 DUR="$(printf '%.2f' "$DUR")"
@@ -106,6 +110,7 @@ if [ "$PRESENTER" = yes ]; then ARGS+=(--video prior/narration.mp4); fi
 if [ -s work/looks.json ]; then ARGS+=(--looks work/looks.json); fi
 if [ -n "${PRES_FOCUS_Y:-}" ]; then ARGS+=(--presenter-focus-y "$PRES_FOCUS_Y"); fi
 if [ -n "${FULL_ZOOM:-}" ]; then ARGS+=(--fullframe-zoom "$FULL_ZOOM"); fi
+if [ -n "${PRES_HANDLES:-}" ]; then ARGS+=(--presenter-handles "$PRES_HANDLES"); fi
 if [ -s work/names.json ]; then ARGS+=(--names work/names.json); fi
 if [ -s work/beat_starts.json ]; then ARGS+=(--beat-starts work/beat_starts.json); fi
 [ ! -s prior/script.md ] || ARGS+=(--script prior/script.md)

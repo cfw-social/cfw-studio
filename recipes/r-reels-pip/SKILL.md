@@ -1,6 +1,6 @@
 ---
 name: r-reels-pip
-description: Turn a talking-head video the person already has into a 9:16 reel where the speaker sits as a rounded, ringed card at the bottom centre over a full-frame background that follows the words (b-roll where a clip fits, text cards elsewhere). The clip's own voice is the single audio bed, never cut and never replaced. A recipe template: a bot reads it and builds its own recipe from it.
+description: "Turn a talking-head video the person already has into a 9:16 reel where the speaker sits as a rounded, ringed card at the bottom centre over a full-frame background that follows the words (b-roll where a clip fits, text cards elsewhere). The clip's own voice is the single audio bed, never cut and never replaced. A recipe template: a bot reads it and builds its own recipe from it."
 when-to-use: Use when the person supplies their own talking-head clip (real face, real voice, 20 to 60 s) and wants it as a bottom card over a background that follows the words. Use a full-frame speaker layout when the speaker should fill the frame, and a faceless layout when there is no talking head.
 kind: pipeline
 produces:

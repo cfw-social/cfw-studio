@@ -32,6 +32,12 @@ import sys
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_LOOKS = 0, 1, 2, 4
 TIMEOUT_S = 300
 MAX_PIXELS = 100_000_000
+# "Picture detail" (the cover rule's second part): a pixel is detail when ANY colour channel (red, green or
+# blue) differs by more than DETAIL_DELTA from that channel's median over the frame. Colour counts, not only
+# brightness, so a magenta figure on light blue is detail. The same measure and numbers as the cover-pick and
+# first-frame emptiness test of r-reels-faceless (frame_qa.py: FG_DELTA 96, MIN_FG 0.3 percent of pixels).
+DETAIL_DELTA = 96
+MIN_DETAIL_PCT = 0.3
 CROP_RE = re.compile(r"^(\d{1,5}):(\d{1,5}):(\d{1,5}):(\d{1,5})$")
 FORMATS = {
     "reel": (1080, 1920), "portrait": (1080, 1920),
@@ -147,15 +153,8 @@ class Tools:
         except ValueError:
             raise CheckFail("ffprobe gave unreadable output")
 
-    def luma(self, path, crop, t, content=False):
-        """Full-range 0-255 luma of one frame.
-
-        Without content: (mean, min, max, bright_fraction).
-        With content=True, also (variance, edge_fraction). Edge fraction is the share of
-        horizontal neighbour pairs that differ by 16 or more. A flat field of any colour
-        has variance 0 and edge fraction 0.
-        """
-        vf = ((crop + ",") if crop else "") + "format=gray"
+    def _frame_bytes(self, path, crop, t, pix):
+        vf = ((crop + ",") if crop else "") + "format=" + pix
         args = ["-v", "error"]
         if t:
             args += ["-ss", f"{t:.3f}"]
@@ -163,33 +162,48 @@ class Tools:
         rc, out, err = self.run("ffmpeg", args)
         if rc != 0 or not out:
             raise CheckFail(f"no frame at t={t:.2f}" + (f" ({err.strip().splitlines()[-1]})" if err.strip() else ""))
-        if len(out) > MAX_PIXELS:
+        if len(out) > MAX_PIXELS * (3 if pix == "rgb24" else 1):
             raise CheckFail("frame is too large to measure")
+        return out
+
+    @staticmethod
+    def _median(hist, n):
+        seen = 0
+        for k in sorted(hist):
+            seen += hist[k]
+            if seen * 2 >= n:
+                return k
+        return 0
+
+    def detail(self, path, crop, t):
+        """Share of pixels (0 to 1) that differ clearly from the rest of the frame: a pixel counts when ANY of its
+        red, green or blue values is more than DETAIL_DELTA from that channel's median over the frame.
+        0 for any one flat colour; a few percent for large text on a flat background."""
+        out = self._frame_bytes(path, crop, t, "rgb24")
+        n = len(out) // 3
+        if n == 0:
+            raise CheckFail(f"no frame at t={t:.2f}")
+        planes = [out[c::3] for c in range(3)]
+        medians = [self._median(collections.Counter(pl), n) for pl in planes]
+        # a pixel is detail when any channel is far from its median: build one lookup per channel
+        far = [bytes(1 if abs(v - m) > DETAIL_DELTA else 0 for v in range(256)) for m in medians]
+        masks = [pl.translate(f) for pl, f in zip(planes, far)]
+        either = int.from_bytes(masks[0], "big") | int.from_bytes(masks[1], "big") | int.from_bytes(masks[2], "big")
+        count = bin(either).count("1")                  # every mask byte is 0 or 1
+        return count / n
+
+    def luma(self, path, crop, t, with_detail=False):
+        """Full-range 0-255 luma stats of one frame: (mean, min, max, bright_fraction, detail_fraction).
+
+        mean, min, max and bright_fraction come from the grey frame (the brightness rule). detail_fraction is
+        the colour measure of detail() above; it costs a second frame decode, so it is measured only when
+        with_detail is true (the cover row) and is None otherwise."""
+        out = self._frame_bytes(path, crop, t, "gray")
         hist = collections.Counter(out)
         n = len(out)
         mean = sum(k * v for k, v in hist.items()) / n
         bright = sum(v for k, v in hist.items() if k >= 128) / n
-        lo, hi = min(hist), max(hist)
-        if not content:
-            return mean, lo, hi, bright
-        w, h = self.frame_wh(path, crop, n)
-        var = sum(v * (k - mean) ** 2 for k, v in hist.items()) / n
-        return mean, lo, hi, bright, var, edge_fraction(out, w, h)
-
-    def frame_wh(self, path, crop, n):
-        """Width and height of the gray frame `luma` just decoded."""
-        if crop:
-            w, h = (int(x) for x in crop.split("=", 1)[1].split(":")[:2])
-            if w * h == n:
-                return w, h
-        info = self.probe(path)
-        video = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), None)
-        if not video:
-            raise CheckFail("no picture to measure")
-        w, h = int(video["width"]), int(video["height"])
-        if w * h != n:
-            raise CheckFail("the measured frame is not the picture size")
-        return w, h
+        return mean, min(hist), max(hist), bright, self.detail(path, crop, t) if with_detail else None
 
     def loudness(self, path):
         rc, _, err = self.run("ffmpeg", ["-hide_banner", "-nostats", "-i", path,
@@ -506,62 +520,52 @@ def windows_from(ctx, refs):
     return out
 
 
-def edge_fraction(buf, w, h, delta=16):
-    """Share of horizontal neighbour pairs whose luma differs by at least `delta`."""
-    edges = 0
-    for y in range(h):
-        row = y * w
-        prev = buf[row]
-        for x in range(1, w):
-            cur = buf[row + x]
-            if abs(cur - prev) >= delta:
-                edges += 1
-            prev = cur
-    return edges / float(w * h)
+def cover_ok(mean, rng, bright, c):
+    bright_mean = num(c, "bright_mean", 48, lo=0, hi=255)
+    min_mean = num(c, "min_mean", 8, lo=0, hi=255)
+    min_range = num(c, "min_range", 128, lo=0, hi=255)
+    min_bright = num(c, "min_bright_pct", 2.0, lo=0, hi=100) / 100
+    return mean > bright_mean or (mean >= min_mean and rng >= min_range and bright >= min_bright), \
+        f"need mean>{bright_mean:g}, or mean>={min_mean:g} with range>={min_range:g} and >={min_bright * 100:g}% bright pixels"
 
 
-def cover_ok(mean, rng, bright, c, variance=0.0, edge=0.0):
-    """A frame has content, or it is a flat field.
-
-    Mean luma is not content. A cream, white, gray or black canvas can be bright or dark
-    and still be empty. A finished hook has edges (type on a filled background) or a large
-    contrasting block (a headline bar). A speck on a flat field does not pass.
-    """
-    min_range = num(c, "min_range", 24, lo=0, hi=255)
-    min_var = num(c, "min_variance", 150, lo=0, hi=65025)
-    min_edge = num(c, "min_edge_pct", 0.05, lo=0, hi=100) / 100.0
-    strong_var = num(c, "strong_variance", 2000, lo=0, hi=65025)
-    structured = rng >= min_range and variance >= min_var and edge >= min_edge
-    block = rng >= min_range and variance >= strong_var
-    rule = (
-        f"a flat field fails at any brightness (this frame mean {mean:.0f}, "
-        f"{bright * 100:.1f}% of pixels at luma>=128); need range>={min_range:g} with "
-        f"variance>={min_var:g} and edges>={min_edge * 100:g}%, or range>={min_range:g} "
-        f"with variance>={strong_var:g}"
-    )
-    return structured or block, rule
+def detail_ok(detail, c):
+    """Brightness is not enough: the frame must also show real picture detail (not one flat colour).
+    Returns (passed, the sentence about the frame, to be put after "the first frame" or "the frame at t=...")."""
+    min_pct = num(c, "min_detail_pct", MIN_DETAIL_PCT, lo=0.1, hi=100)
+    return detail * 100 >= min_pct, \
+        (f"is nearly one flat colour: fewer than {min_pct:g}% of its pixels differ clearly from the rest "
+         f"(more than {DETAIL_DELTA} levels in red, green or blue from that channel's main level)")
 
 
 def c_contrast_floor(ctx, c):
     crop = crop_of(c)
-    bad, vals = [], []
+    bad, flat, vals = [], [], []
     times = times_for(ctx, samples_of({"samples": c.get("samples", [0.0])}))
+    rule = detail_rule = ""
     for t in times:
-        mean, lo, hi, bright, variance, edge = ctx.tools.luma(ctx.input, crop, t, content=True)
-        ok, rule = cover_ok(mean, hi - lo, bright, c, variance, edge)
-        vals.append(
-            f"t={t:g}: mean {mean:.0f}, range {hi - lo}, variance {variance:.0f}, edge {edge * 100:.2f}%"
-        )
+        mean, lo, hi, bright, detail = ctx.tools.luma(ctx.input, crop, t, with_detail=True)
+        ok, rule = cover_ok(mean, hi - lo, bright, c)
+        d_ok, detail_rule = detail_ok(detail, c)
+        vals.append(f"t={t:g}: mean {mean:.0f}, range {hi - lo}, bright {bright * 100:.1f}%, detail {detail * 100:.2f}%")
         if not ok:
             bad.append(t)
-    if bad:
-        raise CheckFail("flat or blank at t=" + str(bad) + "; " + rule + " (" + "; ".join(vals) + ")")
+        if not d_ok:
+            flat.append(t)
+    if bad or flat:
+        parts = []
+        if flat:
+            for t in flat:
+                parts.append(f"{'the first frame' if t == 0 else f'the frame at t={t:g}s'} {detail_rule}")
+        if bad:
+            parts.append(f"flat, dark or blank at t={bad}: {rule}")
+        raise CheckFail("; ".join(parts) + " (" + "; ".join(vals) + ")")
     return "; ".join(vals)
 
 
 def c_not_flat(ctx, c):
     min_range = num(c, "min_range", 32, lo=0, hi=255)
-    mean, lo, hi, _ = ctx.tools.luma(ctx.input, crop_of(c), 0.0)
+    mean, lo, hi = ctx.tools.luma(ctx.input, crop_of(c), 0.0)[:3]
     if hi - lo <= min_range:
         raise CheckFail(f"flat or blank: luma range {hi - lo}, needs more than {min_range:g}")
     return f"luma range {hi - lo}"

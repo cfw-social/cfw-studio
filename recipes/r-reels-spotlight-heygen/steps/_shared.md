@@ -59,7 +59,7 @@ The runner starts you in a fresh **step work folder**, the current directory. Us
 
 | Where | What |
 |---|---|
-| `inputs/<inputId>/` | The order inputs by manifest input id: `inputs/script/` (the narration as one `script.txt` or `script.md`), `inputs/avatar_id/avatar_id.txt` and `inputs/voice_id/voice_id.txt` (one line each; or `brief.json` `brand.heygen.avatarId` and `voiceId`), `inputs/broll/` (zero or more clips), `inputs/cta/cta.json` (`{"text","brandName","handle"}`; any key may be absent) or, for a typed answer, plain text in `inputs/cta/cta.md`. An input dir that does not exist means the input was not supplied. |
+| `inputs/<inputId>/` | The order inputs by manifest input id: `inputs/script/` (the narration as one `script.txt` or `script.md`), `inputs/avatar_id/avatar_id.txt` and `inputs/voice_id/voice_id.txt` (or `.md`; one line each; or `avatarId` and `voiceId` in `brief.json` `brand.renderProfile.heygen` or `brand.heygen`), `inputs/broll/` (zero or more clips), `inputs/cta/cta.json` (`{"text","brandName","handle"}`; any key may be absent) or, for a typed answer, plain text in `inputs/cta/cta.md`. An input dir that does not exist means the input was not supplied. |
 | `brief.json` | The order brief: `intent`, `targets` (platform list), `brand` (slug, name, palette/typography when known, `brief` text, optional `cta` and `handle`) and any `options` the owner set (listed per step; every option has a default). |
 | `prior/<saveId>.<ext>` | Earlier steps' saved outputs, named by their manifest save id (`.mp4` video, `.png`/`.jpg` image, `.json` json, `.md` text). Only the files your step file lists are present. |
 | `saves/<saveId>.<ext>` | **Where you write THIS step's saves.** The path is always `saves/<id>.<ext>`. |
@@ -141,3 +141,13 @@ write `needs_input.json` for anything that is not an input (a tool error is a fa
   `overlapping_gsap_tweens` notes and the `composition_file_too_large` note about the caption page. An error
   (a line that says `error`, a non-zero exit, `LOCAL_ONLY: FAIL`) is never ignored.
 - Never print or write a secret anywhere, including logs and `reason` texts.
+
+## Facts rule
+
+Facts rule: caption, on-screen and voiceover text may state only what is seen or heard in the footage, or what is written in the brand's confirmed notes (brand DNA and confirmed knowledge), this order's brief and the person's own inputs (typed script, topic, call to action), or a public source page named in the brief, with the source cited. Do not add numbers, prices, names, places, dates, results, reviews, personal stories, "I tested it" claims, claims about who made or owns something ("I built", "I just dropped", "our tool"), or promises (a series, a free offer, a price) that are not there. A voice note such as "use real numbers" means the real numbers you were given, not new ones. If a line needs a missing fact, leave the line out. If the piece cannot work without it, ask the person instead of guessing.
+
+Where a step cannot ask the person, leave the line out; if the piece cannot work without the fact, stop and name the missing fact.
+
+How to cite: name a source page in the note sent with the piece, not as a long URL in a reel caption.
+
+This rule covers every step that writes text: scripts, voice-over, captions, on-screen cards, headlines, quotes, calls to action and post captions. A brand recipe built from this template must keep it in those steps.
