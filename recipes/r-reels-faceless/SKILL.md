@@ -2,7 +2,7 @@
 name: r-reels-faceless
 description: Make a 9:16 faceless reel from a script, using a brand narration voice, animated illustrative graphics, optional supplied b-roll, kinetic captions, sound effects and a branded closing card.
 when-to-use: Use for a narrated short with full-frame motion graphics and optional supplied b-roll. No talking head and no avatar.
-version: 2026.12.2
+version: 2026.12.3
 kind: pipeline
 visibility: catalog
 providers: elevenlabs
@@ -20,6 +20,9 @@ This is a template. A brand's bot reads it, adapts it into its own recipe and ru
 tools for saving a brand's own recipes are live, and every new brand key with full access can use them.
 You can also follow the steps by hand or with your own agent. Read `README.md` for the tools, hosts and limits. Then read `steps/_shared.md` and the
 step file for the step you are on.
+
+**No script yet?** First write one with the person (about 80 to 230 words), and keep the Facts rule in
+`steps/_shared.md`. Then give it as the `script` input.
 
 ```text
 script -> brand voice bed -> local word timings -> scene and beat plan

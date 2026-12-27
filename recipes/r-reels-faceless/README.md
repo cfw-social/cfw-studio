@@ -60,6 +60,8 @@ Each step has its own file in `steps/`. `steps/_shared.md` holds the setup and t
 
 Inputs: `script` (required, about 80 to 230 words, hook first, call to action last); `voice_id` (an ElevenLabs voice id; empty means the brand's voice); `broll` (video clips, optional, inside `inputs/`); `cta` (the closing line and handle, optional); `outro` (one portrait clip of 1 to 8 seconds, optional); and `brief.json`, which holds the brand details and options (`target_seconds`, `captions`, `sfx`, `grade`, b-roll settings). A brand font file for the captions is optional.
 
+**No script yet?** Your bot first writes one with you (about 80 to 230 words), and keeps the Facts rule in `steps/_shared.md`. Then it gives that text as the `script` input.
+
 Outputs, in `saves/`: `final_video.mp4`, `cover.png`, `captions.json` and `qa_report.json`. The earlier steps save `voice_bed.mp4`, `transcripts.json`, `scene_plan.json`, `beat_list.json`, `body_video.mp4` and `assembled_video.mp4`.
 
 ## Network use
@@ -110,7 +112,7 @@ python3 -I recipes/r-reels-faceless/test/test_scripts.py -v
 python3 -I recipes/r-reels-faceless/test/test_voiceover.py -v
 ```
 
-`test_portable.py` checks the contract helpers in `scripts/contracts.py`, the words and beats checks, the loudness master, the instruction files (every block and recipe path in them exists, no retired names), and the planner with a guard that fails if it starts another process. `test_voiceover.py` runs `voiceover.py` against a local fake server (success, 401, 402, 429, 404, a redirect, an oversized body, a slow body, a forged last line, a planted symlink, the key in no output). `test_scripts.py` checks the picture guards (including the PSNR proof on files with sound, and `av-span` on the real output of the loudness master and of the cover join), the caption-group rule (`check_captions.py`), the palette and call-to-action helpers, `card_fill.py` (every card type, hostile text, the local-only check from `b-hyperframes`), the block fillers as the steps call them, and runs the real `b-qa-gate` on `acceptance.json` to prove no check kind is unknown. The tests use the blocks beside this folder.
+`test_portable.py` checks the contract helpers in `scripts/contracts.py`, the words and beats checks, the loudness master, the instruction files (every block and recipe path in them exists, every file they read from `prior/` is saved by a step, the blocks folder is found here and in a packed copy, no retired names), and the planner with a guard that fails if it starts another process. `test_voiceover.py` runs `voiceover.py` against a local fake server (success, 401, 402, 429, 404, a redirect, an oversized body, a slow body, a forged last line, a planted symlink, the key in no output). `test_scripts.py` checks the picture guards (including the PSNR proof on files with sound, and `av-span` on the real output of the loudness master and of the cover join), the caption-group rule (`check_captions.py`), the palette and call-to-action helpers, `card_fill.py` (every card type, hostile text, the local-only check from `b-hyperframes`), the block fillers as the steps call them, and runs the real `b-qa-gate` on `acceptance.json` to prove no check kind is unknown. The tests use the blocks beside this folder and this repository's `tools/pack_recipe.py`.
 
 ## Sample
 
@@ -124,7 +126,6 @@ A few names in this folder belong to CFW Social's order format. If you use this 
 - **Claim and Reviews**: inside CFW Social a bot claims an order, reports each step and uploads the final files to the order's Reviews page. This recipe never approves, schedules or publishes.
 - **`order-brand-v2`**: a feature name in `manifest.json` (`needs.features`) for how the brand details reach the steps.
 - **`needs.engines`**: an order-format field naming the agent apps an order may be routed to. It is not a claim that this recipe was proven on them.
-- **The `research` and `script` steps**: `runsOn: "server"` steps in `manifest.json` that run only when the person chose "research and write my script first". CFW Social runs them itself; they have no instruction files here. Outside CFW Social, supply `inputs/script/` yourself (or write `prior/approved_script.md`) and skip them.
 - **`runsOn`, `saves`, `checks`, `canAsk`, `weight`, `neededAt`**: fields in `manifest.json`. Each step declares what it saves, which checks it must pass, whether it may ask for an input, and when an input is needed.
 - **Check ids** such as `bed_has_audio`, `words_found`, `beats_cover_bed`, `body_dims`, `qa_gate` and `final_loudness`: the names under which `manifest.json` declares each check. The step file says what to measure. The id is a label.
 

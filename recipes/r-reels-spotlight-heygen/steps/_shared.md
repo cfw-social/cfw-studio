@@ -59,7 +59,7 @@ The runner starts you in a fresh **step work folder**, the current directory. Us
 
 | Where | What |
 |---|---|
-| `inputs/<inputId>/` | The order inputs by manifest input id: `inputs/script/` (the narration as one `script.txt` or `script.md`), `inputs/avatar_id/avatar_id.txt` and `inputs/voice_id/voice_id.txt` (one line each; or `brief.json` `brand.heygen.avatarId` and `voiceId`), `inputs/broll/` (zero or more clips), `inputs/cta/cta.json` (`{"text","brandName","handle"}`; any key may be absent) or, for a typed answer, plain text in `inputs/cta/cta.md`. An input dir that does not exist means the input was not supplied. |
+| `inputs/<inputId>/` | The order inputs by manifest input id: `inputs/script/` (the narration as one `script.txt` or `script.md`), `inputs/avatar_id/avatar_id.txt` and `inputs/voice_id/voice_id.txt` (or `.md`; one line each; or `avatarId` and `voiceId` in `brief.json` `brand.renderProfile.heygen` or `brand.heygen`), `inputs/broll/` (zero or more clips), `inputs/cta/cta.json` (`{"text","brandName","handle"}`; any key may be absent) or, for a typed answer, plain text in `inputs/cta/cta.md`. An input dir that does not exist means the input was not supplied. |
 | `brief.json` | The order brief: `intent`, `targets` (platform list), `brand` (slug, name, palette/typography when known, `brief` text, optional `cta` and `handle`) and any `options` the owner set (listed per step; every option has a default). |
 | `prior/<saveId>.<ext>` | Earlier steps' saved outputs, named by their manifest save id (`.mp4` video, `.png`/`.jpg` image, `.json` json, `.md` text). Only the files your step file lists are present. |
 | `saves/<saveId>.<ext>` | **Where you write THIS step's saves.** The path is always `saves/<id>.<ext>`. |

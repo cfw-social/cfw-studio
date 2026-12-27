@@ -11,7 +11,7 @@ duration is the master reel length.
   from a remote URL.
 - `brief.json` — read `options.avatar_layout` (`fill` default, or `letterbox`).
 
-No prior saves: this is the first computer step.
+No prior saves: this is the first step.
 
 ## You must produce
 

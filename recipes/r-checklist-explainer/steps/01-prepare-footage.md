@@ -10,6 +10,7 @@ Check the avatar video and lift its voice out as a wav the effects step can lay 
 
 - `saves/talking_head.mp4`: the same picture and voice, 9:16, about 20 to 60 seconds, audio present.
 - `saves/voice_track.wav`: the voice only, for the effects recipe.
+- `saves/duration.json`: `{"duration": N}` in seconds, for the plan step.
 
 ## How
 

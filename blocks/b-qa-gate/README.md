@@ -166,8 +166,8 @@ Any other `type` is a FAIL that names it, as is a known kind used with the wrong
 ### Check kinds used by the recipe templates
 
 Checked against the `acceptance.json` of `r-carousel`, `r-gfx-image`, `r-ai-image`,
-`r-ai-character`, `r-reels-faceless`, `r-reels-pip` and `r-reels-spotlight`. Those
-templates are published separately.
+`r-ai-character`, `r-reels-faceless`, `r-reels-pip` and `r-reels-spotlight`, and of
+`r-reels-spotlight-heygen` for its script check. Those templates are published separately.
 
 | Kind in the spec | Status in this block | Used by |
 |---|---|---|
@@ -180,9 +180,9 @@ templates are published separately.
 | `contrast_floor` | Owned and implemented | reels-faceless |
 | `loudness` | Owned and implemented | reels-faceless, reels-pip |
 | `mean_volume` | Owned and implemented | reels-faceless, reels-pip |
-| `spoken_duration_window` | Owned and implemented | reels-spotlight |
+| `spoken_duration_window` | Owned and implemented | reels-spotlight-heygen |
 | `luma_floor_windows` | Owned and implemented, including `windows_from`. The recipe writes `expected_duration_s` into a copy of the spec. | reels-spotlight |
-| `json_array_nonempty` | Owned and implemented | reels-spotlight |
+| `json_array_nonempty` | Owned and implemented | none now |
 | `json_words_nonempty` | Owned and implemented. The recipe writes `expected_duration_s` into a copy of the spec to get the tail rule. | reels-spotlight |
 | `spotlight_plan_guard` | Not supported. FAIL, named. Recipe-specific guard, stays in the recipe. | reels-spotlight |
 | `spotlight_beats_guard` | Not supported. FAIL, named. Recipe-specific guard, stays in the recipe. | reels-spotlight |

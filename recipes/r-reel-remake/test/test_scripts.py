@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 import helpers as H
@@ -878,6 +879,15 @@ class StaticChecks(unittest.TestCase):
         for tool in ("chrome", "npm", "node>=22"):
             self.assertIn(tool, steps["assemble"])
 
+    def test_needs_tools_lists_the_same_names_as_the_steps_and_the_pages(self):
+        m = json.loads(read(os.path.join(RECIPE, "manifest.json")))
+        # CFW compares the names letter for letter, so "node" and "node>=22" would be two tools
+        self.assertEqual({t for s in m["steps"] for t in s["uses"]["tools"]}, set(m["needs"]["tools"]))
+        for s in m["steps"]:
+            page = read(os.path.join(RECIPE, s["instructions"]))
+            for tool in ("ffmpeg", "ffprobe"):
+                self.assertEqual(tool in s["uses"]["tools"], tool in page, "%s: %s" % (s["id"], tool))
+
     def test_the_steps_pass_no_order_text_colour_or_font_on_a_command_line(self):
         step4 = read(os.path.join(H.STEPS, "04-assemble.md"))
         for flag in ("--accent", "--paper", "--ink", "--font", "$ACCENT", "$PAPER", "$INK", "$FONT"):
@@ -906,6 +916,16 @@ class StaticChecks(unittest.TestCase):
         shape = json.loads(read(os.path.join(sample, "shape.json")))
         self.assertEqual(shape["tolerance"], verify["shape_tolerance"])
         self.assertEqual(json.loads(read(os.path.join(sample, "overlap.json")))["limit"], 6)
+
+    def test_the_sample_inputs_script_takes_the_clip_from_the_caller(self):
+        script = os.path.join(RECIPE, "examples", "sample-run", "make-inputs.sh")
+        self.assertNotIn("/..", read(script))      # a saved recipe holds no folder above its own
+        with tempfile.TemporaryDirectory() as tmp:
+            for clip in ([], ["no-such-clip.mp4"]):
+                r = subprocess.run(["bash", script, "out", "script.md", *clip], cwd=tmp, capture_output=True, text=True)
+                self.assertEqual((r.returncode, r.stdout), (2, ""), r.stderr)
+                self.assertIn("Give the clip file after the script file.", r.stderr)
+                self.assertEqual(os.listdir(tmp), [])
 
     def test_the_recipe_has_the_right_files(self):
         for name in ("manifest.json", "SKILL.md", "README.md", "acceptance.json", "LEARNINGS.md"):

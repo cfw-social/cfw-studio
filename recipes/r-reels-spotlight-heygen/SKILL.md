@@ -5,8 +5,8 @@ when-to-use: "Use when you have a script (about 50 to 150 words) and a HeyGen av
 kind: pipeline
 inputs:
   - script (required: the narration, 50 to 150 words, uploaded to HeyGen)
-  - avatar_id (required: the brand's own HeyGen avatar id)
-  - voice_id (required: the brand's own HeyGen voice id)
+  - avatar_id (the brand's own HeyGen avatar id; empty means the one saved for the brand)
+  - voice_id (the brand's own HeyGen voice id; empty means the one saved for the brand)
   - HeyGen key (required: the brand's own, a private input of the order, for step 00 only)
   - broll (optional: any number of clips)
   - cta (optional: end-card text)

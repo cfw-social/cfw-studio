@@ -15,7 +15,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _common import BLOCKS, FFMPEG, NEEDS_FFMPEG, RECIPE_DIR, Tmp, load_json, py, read, write_json, write_text
+from _common import BLOCKS, FFMPEG, NEEDS_FFMPEG, RECIPE_DIR, Tmp, load_json, py, read, write_json
 
 CHECK = os.path.join(BLOCKS, "b-qa-gate", "check.py")
 SPEC = os.path.join(RECIPE_DIR, "acceptance.json")
@@ -136,13 +136,8 @@ class RealGateRunTest(Tmp):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         rows = self.scorecard("c3.json")["checks"]
         self.assertEqual(rows[0]["status"], "PASS")
-        # research and script: the server steps' checks
-        write_json(os.path.join(w, "saves", "sources.json"), [{"title": "t", "url": "u"}])
-        r = gate("--kind", "reel", "--spec", "work/run.json", "--step", "research", "--input", "saves/sources.json", "--out", "work/c4.json", cwd=w)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        write_text(os.path.join(w, "saves", "approved_script.md"), " ".join(["word"] * 100))
-        r = gate("--kind", "reel", "--spec", "work/run.json", "--step", "script", "--input", "saves/approved_script.md", "--out", "work/c5.json", cwd=w)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # these three are all the steps the spec has: a new one needs its own run here
+        self.assertEqual(set(load_json(SPEC)["steps"]), {"speakerbed", "transcribe", "render_scenes"})
 
     def test_without_the_no_broll_flag_a_missing_beat_list_fails_loudly(self):
         write_json(os.path.join(self.wd, "prior", "edit_plan.json"), {"takeovers": []})

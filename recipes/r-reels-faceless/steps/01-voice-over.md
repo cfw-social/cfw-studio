@@ -5,9 +5,8 @@ and no captions. Before spending anything, check every requested option, the
 required tools, that a local speech-to-text tool exists (step 2 needs it), the
 brand data in `brief.json` and that the person has allowed a paid voice call.
 
-Receive `inputs/script/` (`script.json` with `text`, or one `.md`/`.txt`) or the
-explicit research path's `prior/approved_script.md`, optional `inputs/voice_id/`,
-and `brief.json`. Read each with native UTF-8/JSON tools. Use the approved
+Receive `inputs/script/` (`script.json` with `text`, or one `.md`/`.txt`), optional
+`inputs/voice_id/`, and `brief.json`. Read each with native UTF-8/JSON tools. Use the
 script verbatim for meaning. For TTS-clean `work/vo-script.txt`, remove headings,
 markup and stage directions and spell tricky tokens for speech without adding
 claims; keep hook first and CTA last. Word count is a guide, about 80 to 230 words; the real limit is the
@@ -22,7 +21,7 @@ provider's own voice settings). Use MP3 output for this version; another format 
 script text must be at most 10,000 characters (the script refuses more). A missing provider key is a
 failure, never a question about the voice.
 
-Apply the Facts rule in `steps/_shared.md` to every line written here. An approved script is spoken as written and a research-path script is checked against the rule first; making the text clean for speech never adds a fact.
+Apply the Facts rule in `steps/_shared.md` to every line written here. The person's own script is spoken as written, and a script the bot wrote with them is checked against the rule first; making the text clean for speech never adds a fact.
 
 ## Make the voice with voiceover.py
 

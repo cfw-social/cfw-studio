@@ -23,6 +23,15 @@ presenter clip  (say voice reads OUR script over the synthetic mannequin clip)
 | `pages` | Three small pages, written for this test with made-up names ("foldwise", "tagnest", "Plumbline Labs"), served on this computer with `python3 -m http.server 8765 --bind 127.0.0.1` | The files are in [`pages/`](pages/). Each page says on it that it is made up |
 | `topic`, `cta` | "How a small team keeps a project folder tidy with two free command line tools." and "Follow along for one more tip." | Written for this test |
 
+The mannequin clip is in the CFW Studio repository, not in this recipe folder, so a saved copy of the recipe does not hold it. To make the reference reel and the presenter clip again, run this on a Mac from the top of that repository (`WORKDIR` is a new folder of yours):
+
+```bash
+bash recipes/r-reel-remake/examples/sample-run/make-inputs.sh WORKDIR \
+  recipes/r-reel-remake/examples/sample-run/script.md effects/examples/assets/synthetic_mannequin.mp4
+```
+
+With only `WORKDIR` it makes the reference reel and copies the pages. With a script file it needs the clip too, and stops with a plain message when the clip is missing.
+
 The reference is not a real reel. It only has the shape a reel has: a hook, three items, a close, with a card above a figure in the item shots. The rest of this recipe's checks were run on it exactly as on a real one.
 
 ## Versions

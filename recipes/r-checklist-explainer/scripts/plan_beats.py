@@ -3,14 +3,15 @@
 
   python3 plan_beats.py --duration 36 --out work/beat_list.json
 
-Optional files (absent means the effect default, never a brand line):
-  inputs/checklist/checklist.json   {"items": ["...", ...]}
-  inputs/word/word.txt              the limelight word; else the first long word of work/narration.txt
-  inputs/end_card/end_card.txt      button label on the end card
-  inputs/cta/cta.txt                call to action; 24 characters or fewer also sets the button's done label
-  inputs/comment/comment.txt        the typed comment
-  inputs/app/app.json               {"owner", "name"} for the app card
-  work/options.json                 {"ui_scale": 1.4} optional
+Optional files (absent means the effect default, never a brand line). A typed answer is
+inputs/<name>/<name>.txt or .md:
+  checklist           one item per line; or checklist.json {"items": ["...", ...]}
+  word                the limelight word; else the first long word of work/narration.txt
+  end_card            button label on the end card
+  cta                 call to action; 24 characters or fewer also sets the button's done label; or cta.json {"text"}
+  comment             the typed comment
+  app                 the owner on line 1, the project name on line 2; or app.json {"owner", "name"}
+  work/options.json   {"ui_scale": 1.4} optional
 """
 import argparse
 import json
@@ -29,6 +30,16 @@ def _read(path):
         return fh.read().strip()
 
 
+def _typed(name):
+    """One typed answer. CFW saves it as a .md file."""
+    base = os.path.join("inputs", name, name)
+    return _read(base + ".txt") or _read(base + ".md")
+
+
+def _lines(name):
+    return [line.strip() for line in _typed(name).splitlines() if line.strip()]
+
+
 def _json(path):
     if not os.path.isfile(path) or os.path.islink(path):
         return None
@@ -45,20 +56,23 @@ def word_from_narration(path="work/narration.txt"):
 
 
 def load_copy():
-    items = GENERIC_ITEMS
+    items = _lines("checklist")
     data = _json("inputs/checklist/checklist.json")
     if isinstance(data, dict) and isinstance(data.get("items"), list) and data["items"]:
         items = [str(x) for x in data["items"] if str(x).strip()]
-    end_card = _read("inputs/end_card/end_card.txt") or _read("inputs/end_card/end_card.md")
-    cta = _read("inputs/cta/cta.txt") or _read("inputs/cta/cta.md")
-    comment = _read("inputs/comment/comment.txt")
+    end_card = _typed("end_card")
+    cta = _typed("cta")
+    saved = _json("inputs/cta/cta.json")
+    if isinstance(saved, dict) and isinstance(saved.get("text"), str) and saved["text"].strip():
+        cta = saved["text"].strip()
+    comment = _typed("comment")
     app = _json("inputs/app/app.json")
     if not isinstance(app, dict):
-        app = {}
+        app = dict(zip(("owner", "name"), _lines("app")))
     options = _json("work/options.json")
     if not isinstance(options, dict):
         options = {}
-    supplied = _read("inputs/word/word.txt").split()
+    supplied = _typed("word").split()
     word = "".join(ch for ch in supplied[0] if ch.isalpha()).upper() if supplied else word_from_narration()
     try:
         ui_scale = float(options.get("ui_scale", 1.0))
@@ -113,7 +127,7 @@ def effect_params(effect, copy):
 
 def plan(duration, copy):
     if not copy.get("word"):
-        raise ValueError("limelight needs a word: inputs/word/word.txt or work/narration.txt")
+        raise ValueError("limelight needs a word: inputs/word/ or work/narration.txt")
     rows = []
     for (effect, folder, needs_matte), (start, end) in zip(BEATS, windows(duration)):
         rows.append({

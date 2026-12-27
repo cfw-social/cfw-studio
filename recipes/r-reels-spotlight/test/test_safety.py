@@ -253,6 +253,15 @@ class ConsistencyTest(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(RECIPE_DIR, step["instructions"])), step["id"])
         self.assertTrue(os.path.isfile(os.path.join(RECIPE_DIR, "steps", "_shared.md")))
 
+    def test_no_step_runs_on_the_cfw_server(self):
+        # CFW refuses a brand's own recipe that has a server step
+        manifest = load_json(os.path.join(RECIPE_DIR, "manifest.json"))
+        for step in manifest["steps"]:
+            self.assertEqual(step["runsOn"], "computer", step["id"])
+            self.assertTrue(step.get("instructions"), step["id"])
+        for item in manifest["inputs"]:
+            self.assertNotIn("alternatives", item, item["id"])
+
     def test_every_manifest_check_has_an_acceptance_entry(self):
         manifest = load_json(os.path.join(RECIPE_DIR, "manifest.json"))
         acc = load_json(os.path.join(RECIPE_DIR, "acceptance.json"))

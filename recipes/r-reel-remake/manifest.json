@@ -1,7 +1,7 @@
 {
   "manifestFormat": 1,
   "recipe": "r-reel-remake",
-  "recipeVersion": "2026.12.2",
+  "recipeVersion": "2026.12.3",
   "label": "Reel remake",
   "deliverable": {
     "kind": "video",
@@ -26,7 +26,9 @@
       "ffprobe",
       "python3",
       "node>=22",
-      "whisper-cpp"
+      "whisper-cpp",
+      "chrome",
+      "npm"
     ],
     "providers": []
   },
@@ -170,6 +172,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3",
           "whisper-cpp"
         ]
@@ -247,6 +250,7 @@
       "runsOn": "computer",
       "uses": {
         "tools": [
+          "ffmpeg",
           "python3",
           "chrome"
         ]
@@ -294,6 +298,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3",
           "whisper-cpp"
         ],
@@ -349,6 +354,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3",
           "node>=22",
           "npm",
@@ -393,6 +399,7 @@
       "uses": {
         "tools": [
           "ffmpeg",
+          "ffprobe",
           "python3"
         ]
       },
