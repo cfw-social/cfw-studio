@@ -4,7 +4,7 @@
   python3 verify_outputs.py [--out saves/verify.json] [--prior prior] [--blocks-dir DIR] [--effects-dir DIR]
 
 It reads the earlier steps' saves from prior/ (named by save id, so prior/breakdown.json) and checks:
-  every save exists and is not empty (the ten files listed in SAVES);
+  every save exists and is not empty (the eleven files listed in SAVES);
   breakdown.json and remake_plan.json pass their schemas, the plan against the breakdown and the script;
   the script has the reference's shape (check_script_shape.py), with the word window read from shape.json:
   this recipe never widens it, so a window above 15 percent is a FAIL;
@@ -12,6 +12,8 @@ It reads the earlier steps' saves from prior/ (named by save id, so prior/breakd
   the capture receipt (captures.json) is a receipt this recipe wrote: a failed or partial capture is a warning, not a FAIL;
   the overlap and cleanup receipts say PASS, and the ref folder, the frames, the storyboard, the looks
   list and any image under work/ are gone;
+  pages.json lists 2 to 12 pages drawn from this plan and this script, each picture is there with the size and hash it had
+  when it was drawn, and every beat and every visual of the plan is on the pages, each visual once and in order;
   scene_plan.json passes b-broll-sync's validate-scene-plan.js. The script's words are rebuilt from
   prior/script.md for that check, so it needs nothing left over from step 2. A validator FAIL is a FAIL.
   When node is not installed the check is skipped, with a printed note and "skipped" in verify.json:
@@ -20,6 +22,7 @@ It writes the result to --out (numbers and ids only), including the word window 
 and the overlap limit (overlap_limit). Exit 0 pass, 1 fail, 2 bad input.
 """
 import argparse
+import hashlib
 import os
 import sys
 
@@ -28,14 +31,40 @@ import check_script_shape  # noqa: E402
 from breakdown_schema import validate_breakdown  # noqa: E402
 from check_plan import DEFAULT_BLOCKS, DEFAULT_EFFECTS, validate_scene_plan, words_for  # noqa: E402
 from cleanup_reference import GONE, REF_NAME, left_behind, work_images  # noqa: E402
+from draw_plan import MAX_PAGES, MIN_PAGES, drawn_from, png_size  # noqa: E402
+from plan_pages import H, W  # noqa: E402
 from plan_schema import validate_plan  # noqa: E402
-from rp_common import Stop, main, read_json, read_text, rel, resolve, work_root, write_json  # noqa: E402
+from rp_common import Stop, main, read_bytes, read_json, read_text, rel, resolve, work_root, write_json  # noqa: E402
 
 SAVES = ("breakdown.json", "breakdown_report.md", "remake_plan.json", "plan.md", "script.md", "scene_plan.json",
-         "overlap.json", "shape.json", "cleanup.json", "captures.json")
+         "overlap.json", "shape.json", "cleanup.json", "captures.json", "pages.json")
 OVERLAP_LIMIT = 6   # the run of shared words check_overlap.py refuses; no other limit is accepted
 CAPTURE_STATUS = ("none", "done", "partial", "failed")
 STAGE_WORDS = "work/script_words.json"
+
+
+def page_problem(root, prior, plan):
+    """What is wrong with the drawn pages, or an empty text."""
+    doc = read_json(root, os.path.join(prior, "pages.json"))
+    rows = doc.get("pages") if isinstance(doc, dict) else None
+    if not isinstance(rows, list) or not MIN_PAGES <= len(rows) <= MAX_PAGES or doc.get("count") != len(rows):
+        return "pages.json does not list %d to %d pages" % (MIN_PAGES, MAX_PAGES)
+    if doc.get("drawn_from") != drawn_from(plan, read_text(root, os.path.join(prior, "script.md"), 200_000)):
+        return "the pages show an older plan or script: run step 3 again"
+    beats, visuals = [], []
+    for n, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or row.get("file") != "page_%d.png" % n:
+            return "pages.json has no plain row for page %d" % n
+        data = read_bytes(resolve(root, os.path.join(prior, row["file"]), must_exist=True, kind="file"), 20_000_000)
+        if png_size(data) != (W, H) or hashlib.sha256(data).hexdigest() != row.get("sha256"):
+            return "page %d is not the picture that was drawn" % n
+        beats += row.get("beats") or []
+        visuals += row.get("visuals") or []
+    if visuals != [v["id"] for v in plan["visuals"]]:
+        return "the pages do not show every visual of the plan once, in order"
+    if list(dict.fromkeys(beats)) != list(dict.fromkeys(v["mirrors_beat"] for v in plan["visuals"])):
+        return "the pages do not show every beat of the plan"
+    return ""
 
 
 def run(argv):
@@ -116,6 +145,14 @@ def run(argv):
         except (Stop, AttributeError):
             ok = False
         record("captures_receipt", ok, "captures.json is not a capture receipt")
+    if present and plan is not None:
+        try:
+            why = page_problem(root, a.prior, plan)
+        except Stop as e:
+            why = e.msg
+        except (KeyError, TypeError):
+            why = "pages.json or the plan is not in the right shape"
+        record("pages_drawn", not why, why)
     gone = [rel(root, p) for path in [resolve(root, REF_NAME)] + [resolve(root, n) for n in GONE] for p in left_behind(path)]
     gone += [rel(root, p) for p in work_images(root)]
     record("reference_gone", not gone, "still there: %s" % ", ".join(gone[:5]))

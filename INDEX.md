@@ -5,7 +5,7 @@ Every recipe, block and effect in this repository, in one place.
 This file is built from the folders by `python3 tools/build_index.py`. Do not edit it by hand.
 To check that it still matches the folders, run `python3 tools/build_index.py --check`.
 
-Counts: 13 recipes, 11 blocks, 63 effects.
+Counts: 13 recipes, 12 blocks, 63 effects.
 
 ```text
 pick a recipe --> read its SKILL.md, manifest.json and steps/ --> read its blocks and effects
@@ -128,26 +128,26 @@ Tools and paid providers are the ones the manifest lists, for the recipe or for 
 
 ### r-reel-remake-plan
 
-- Makes: Break a reference reel down into shots and labels (numbers and fixed labels only), then plan our own version of it shot by shot, with a fresh script, a remake plan, a readable plan and a scene plan.
-- Output: document, 9:16, 1080x1920, 10 to 120 seconds. Label: Reel remake plan. A brand's own recipe must make an image or a video.
+- Makes: Break a reference reel down into shots and labels (numbers and fixed labels only), then plan our own version of it shot by shot, with a fresh script, and draw the plan as 2 to 12 picture pages.
+- Output: image, 9:16, 1080x1920. Label: Reel remake plan (a plan, not a post).
 - Inputs: `reference_reel` (required), `topic` (required), `cta`, `presenter`
-- Blocks: `b-audio`, `b-broll-sync`, `b-page-capture`, `b-reel-breakdown`
+- Blocks: `b-audio`, `b-broll-sync`, `b-page-capture`, `b-qa-gate`, `b-reel-breakdown`
 - Effects: `e-stamp`
-- Tools: `ffmpeg`, `python3`, `whisper-cpp`
+- Tools: `ffmpeg`, `ffprobe`, `python3`, `whisper-cpp`, `chrome`
 - Paid providers: none
-- Steps: 3
+- Steps: 4
 - Read first: `recipes/r-reel-remake-plan/SKILL.md`, then `recipes/r-reel-remake-plan/manifest.json`
 
 ### r-reels-faceless
 
-- Makes: Make a 9:16 faceless reel from a script, using a brand narration voice, animated illustrative graphics, optional supplied b-roll, kinetic captions, sound effects and a branded closing card.
+- Makes: Make a 9:16 faceless reel from a topic or a script, using a brand narration voice, animated illustrative graphics, optional supplied b-roll, kinetic captions, sound effects and a branded closing card.
 - Output: video, 9:16, 1080x1920, 30 to 90 seconds. Label: Faceless reel.
-- Inputs: `script` (required), `voice_id`, `broll`, `cta`, `outro`
-- Blocks: `b-audio`, `b-broll-sync`, `b-hyperframes`, `b-qa-gate`, `b-reel-premium`, `b-typing-ui`
+- Inputs: `script`, `script_check`, `voice_id`, `broll`, `cta`, `outro`
+- Blocks: `b-audio`, `b-broll-sync`, `b-hyperframes`, `b-qa-gate`, `b-reel-premium`, `b-script`, `b-typing-ui`
 - Effects: none
 - Tools: `ffmpeg`, `ffprobe`, `node>=22`, `npm`, `chromium`, `python3`, `whisper-cpp`
 - Paid providers: `elevenlabs`
-- Steps: 6
+- Steps: 7
 - Read first: `recipes/r-reels-faceless/SKILL.md`, then `recipes/r-reels-faceless/manifest.json`
 
 ### r-reels-pip
@@ -178,12 +178,12 @@ Tools and paid providers are the ones the manifest lists, for the recipe or for 
 
 - Makes: Turn one talking-head clip into a full-frame 9:16 reel.
 - Output: video, 9:16, 1080x1920, 20 to 60 seconds. Label: Spotlight reel.
-- Inputs: `talking_head` (required), `broll`, `cta`
-- Blocks: `b-audio`, `b-broll-sync`, `b-hyperframes`, `b-qa-gate`, `b-reel-premium`, `b-typing-ui`
+- Inputs: `talking_head`, `broll`, `cta`
+- Blocks: `b-audio`, `b-broll-sync`, `b-hyperframes`, `b-qa-gate`, `b-reel-premium`, `b-script`, `b-typing-ui`
 - Effects: none
 - Tools: `ffmpeg`, `ffprobe`, `node>=22`, `npm`, `npx`, `chromium`, `python3`, `whisper-cli`
 - Paid providers: none
-- Steps: 7
+- Steps: 8
 - Read first: `recipes/r-reels-spotlight/SKILL.md`, then `recipes/r-reels-spotlight/manifest.json`
 
 ### r-reels-spotlight-heygen
@@ -208,9 +208,10 @@ Tools and paid providers are the ones the manifest lists, for the recipe or for 
 | `b-hyperframes` | The one place that says how to install HyperFrames, how to write a composition for it, how to render safely, and how to fetch the animation library. | `r-checklist-explainer`, `r-inspired-reel`, `r-reel-remake`, `r-reels-faceless`, `r-reels-pip`, `r-reels-pip-heygen`, `r-reels-spotlight`, `r-reels-spotlight-heygen` | `blocks/b-hyperframes/SKILL.md` |
 | `b-kie-ai` | Makes one AI still image by calling the Kie API directly (\`https\://api.kie.ai\`) and saves it as a PNG in the work folder. | `r-ai-character`, `r-ai-image` | `blocks/b-kie-ai/SKILL.md` |
 | `b-page-capture` | Full-page screenshots of public web pages, taken with headless Chrome. | `r-reel-remake`, `r-reel-remake-plan` | `blocks/b-page-capture/SKILL.md` |
-| `b-qa-gate` | The mechanical quality floor for a finished reel or a finished image. | `r-ai-character`, `r-ai-image`, `r-carousel`, `r-checklist-explainer`, `r-gfx-image`, `r-inspired-reel`, `r-reel-remake`, `r-reels-faceless`, `r-reels-pip`, `r-reels-pip-heygen`, `r-reels-spotlight`, `r-reels-spotlight-heygen` | `blocks/b-qa-gate/SKILL.md` |
+| `b-qa-gate` | The mechanical quality floor for a finished reel or a finished image. | `r-ai-character`, `r-ai-image`, `r-carousel`, `r-checklist-explainer`, `r-gfx-image`, `r-inspired-reel`, `r-reel-remake`, `r-reel-remake-plan`, `r-reels-faceless`, `r-reels-pip`, `r-reels-pip-heygen`, `r-reels-spotlight`, `r-reels-spotlight-heygen` | `blocks/b-qa-gate/SKILL.md` |
 | `b-reel-breakdown` | Takes the shape of a reference reel, as numbers and fixed labels, and writes it down in layers. | `r-reel-remake`, `r-reel-remake-plan` | `blocks/b-reel-breakdown/SKILL.md` |
 | `b-reel-premium` | The polish pass for a finished 9:16 reel: word-timed kinetic captions, a light colour grade, and sound effects (and optional music) mixed under the reel's own audio. | `r-checklist-explainer`, `r-inspired-reel`, `r-reels-faceless`, `r-reels-pip`, `r-reels-pip-heygen`, `r-reels-spotlight`, `r-reels-spotlight-heygen` | `blocks/b-reel-premium/SKILL.md` |
+| `b-script` | Helps a bot that writes a reel's script itself. | `r-reels-faceless`, `r-reels-spotlight` | `blocks/b-script/SKILL.md` |
 | `b-svg-diagram` | A general-purpose SVG maker for any subject: flowcharts, structural cut-aways, illustrative sketches, icons, infographics and bar charts. | none | `blocks/b-svg-diagram/SKILL.md` |
 | `b-typing-ui` | Two page templates for vertical (1080 by 1920) reel beats, and one safe filler script for each. | `r-reels-faceless`, `r-reels-pip`, `r-reels-pip-heygen`, `r-reels-spotlight`, `r-reels-spotlight-heygen` | `blocks/b-typing-ui/SKILL.md` |
 

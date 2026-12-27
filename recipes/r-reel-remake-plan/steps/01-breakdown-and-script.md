@@ -16,8 +16,8 @@ This step runs in one work folder from start to finish. The transcript must exis
 - `saves/breakdown.json`: numbers and fixed labels only, one row per shot, with the beat table and the pattern.
 - `saves/breakdown_report.md`: the layered report made from that JSON: card, overview, timeline, shots, layers and the script's word budget.
 - `saves/script.md`: our new script, plain spoken text, one paragraph per beat.
-- `saves/overlap.json`: `{check, limit, script_words, reference_words, longest_shared_run, verdict, runs}`. Numbers only. The limit must be 6: step 3 refuses any other.
-- `saves/shape.json`: `{check, tolerance, words, allowed_min, allowed_max, verdict}`. Numbers only. This recipe never widens the word window: the tolerance is 0.15, and step 3 refuses a larger one.
+- `saves/overlap.json`: `{check, limit, script_words, reference_words, longest_shared_run, verdict, runs}`. Numbers only. The limit must be 6: step 4 refuses any other.
+- `saves/shape.json`: `{check, tolerance, words, allowed_min, allowed_max, verdict}`. Numbers only. This recipe never widens the word window: the tolerance is 0.15, and step 4 refuses a larger one.
 - `saves/cleanup.json`: `{check, verdict, items_removed}`.
 
 ## How

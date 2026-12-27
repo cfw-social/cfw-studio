@@ -4,8 +4,9 @@
   python3 -I recipes/r-reels-spotlight-heygen/test/test_variant.py -v
 
 Every script and template the two recipes share must be byte for byte the same. Steps 02 to 07 are the
-same files too; only step 00 (new), step 01 (reads prior/talking_head.mp4), the shared-rules file, the
-manifest, the acceptance spec, SKILL.md and README differ.
+same files too. What differs: step 00 (here it makes the avatar video, there it asks for a video and can write
+the script to film), step 01 (reads prior/talking_head.mp4), the shared-rules file, the manifest, the acceptance
+spec, SKILL.md and README.
 """
 import filecmp
 import os
@@ -50,7 +51,7 @@ class NoDriftTest(unittest.TestCase):
     def test_the_steps_that_differ_are_exactly_the_expected_ones(self):
         here, base = set(listing(RECIPE_DIR, "steps")), set(listing(BASE, "steps"))
         self.assertEqual(here - base, {"00-generate-avatar.md"})
-        self.assertEqual(base - here, set())
+        self.assertEqual(base - here, {"00-write-script.md"})
         for n in ("01-prepare-footage.md", "_shared.md"):
             self.assertFalse(filecmp.cmp(os.path.join(RECIPE_DIR, "steps", n), os.path.join(BASE, "steps", n), shallow=False), n)
 

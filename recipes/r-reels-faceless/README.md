@@ -4,7 +4,7 @@ Based on CFW Social's built-in faceless reel recipe.
 
 ## What it makes
 
-A template for a narrated faceless reel. It makes one 9:16 video, 1080x1920 at 30 fps (H.264 with AAC 48 kHz stereo), 30 to 90 seconds long. The video has one brand voice, animated illustrative graphics for each beat, optional b-roll you supply, kinetic captions, sound effects and a branded closing card. It also makes a cover image, per-platform captions and a QA report.
+A template for a narrated faceless reel. It starts from a topic or from the person's own script. It makes one 9:16 video, 1080x1920 at 30 fps (H.264 with AAC 48 kHz stereo), 30 to 90 seconds long. The video has one brand voice, animated illustrative graphics for each beat, optional b-roll you supply, kinetic captions, sound effects and a branded closing card. It also makes a cover image, per-platform captions and a QA report.
 
 This is a template to learn from and adapt. A brand's bot reads it, builds its own recipe, and saves that recipe in the brand's recipe library in CFW Social. The bot then runs its saved recipe. The CFW tools for saving a recipe are live, and every new brand key with full access can use them (see [../../docs/DESIGN.md](../../docs/DESIGN.md)). You can also read the steps and follow them by hand or with your own agent.
 
@@ -21,6 +21,7 @@ This is a template to learn from and adapt. A brand's bot reads it, builds its o
 | whisper.cpp (`whisper-cli`) | You name the version. `b-audio` ran it once with 1.8.4. Its model file (for example `ggml-base.en.bin`) must already be on the machine |
 | Fonts | The templates name Oswald, Inter and JetBrains Mono (or the brand's own display and body fonts) and use them only if they are installed on the machine. Nothing is shipped here; check each font's own licence |
 | A vision-capable model | to look at the frames; there is no mechanical-only pass |
+| Web search and a page reader | Your bot's own, only when it writes the script. With none, it writes from the brief and the brand's notes only |
 
 Provider account: ElevenLabs, for the narration only. The bot uses the brand's own key and hands it to `scripts/voiceover.py` as the `ELEVENLABS_API_KEY` environment variable of that one command, or on standard input with `--key-stdin`. Nothing here reads a key from a file. A voice is paid per use, so a person must allow that step. The template ships no voice id.
 
@@ -30,6 +31,7 @@ Blocks live in `../../blocks/`. The steps call them by the relative path `../../
 
 | Block | Why | Path |
 | --- | --- | --- |
+| `b-script` | Checks the script the bot wrote, puts it in the question to the person and saves the words (steps 0 and 1) | `../../blocks/b-script/` |
 | `b-audio` | Speech to text with word timings, one named local tool, no download unless the person allows it (step 2) | `../../blocks/b-audio/` |
 | `b-broll-sync` | Checks the bot's scene plan and turns it into a gapless beat list; never picks clips itself (step 3) | `../../blocks/b-broll-sync/` |
 | `b-typing-ui` | Safe fillers for the hook card and the typing card (step 4) | `../../blocks/b-typing-ui/` |
@@ -40,29 +42,26 @@ Blocks live in `../../blocks/`. The steps call them by the relative path `../../
 ## The steps
 
 ```text
-script
-  |
-  v
-01 voice-over -> 02 transcribe -> 03 plan beats -> 04 render graphics
- (ElevenLabs)     (b-audio)       (b-broll-sync)    (card_fill, b-typing-ui,
- voice_bed        transcripts     scene_plan,        b-hyperframes)
-                                  beat_list              |  body_video
-                                                         v
-                  06 final checks  <-  05 assemble (outro, b-reel-premium captions,
-                  (b-qa-gate, looks)   sound effects, grade, loudness master)
-                  final_video, cover,
-                  captions, qa_report
+topic or script -> 00 write the script -> 01 voice-over -> 02 transcribe -> 03 plan beats
+                    (b-script)             (ElevenLabs)     (b-audio)        (b-broll-sync)
+                    script_note            voice_bed        transcripts      scene_plan, beat_list
+                                                                                  |
+                                                                                  v
+   06 final checks     <-   05 assemble (outro, b-reel-premium captions,  <-  04 render graphics
+   (b-qa-gate, looks)       sound effects, grade, loudness master)            (card_fill, b-typing-ui,
+   final_video, cover,      assembled_video                                    b-hyperframes)
+   captions, qa_report                                                        body_video
 ```
 
 Each step has its own file in `steps/`. `steps/_shared.md` holds the setup and the rules every step shares, including how the brand data in `brief.json` looks.
 
 ## Inputs and outputs
 
-Inputs: `script` (required, about 80 to 230 words, hook first, call to action last); `voice_id` (an ElevenLabs voice id; empty means the brand's voice); `broll` (video clips, optional, inside `inputs/`); `cta` (the closing line and handle, optional); `outro` (one portrait clip of 1 to 8 seconds, optional); and `brief.json`, which holds the brand details and options (`target_seconds`, `captions`, `sfx`, `grade`, b-roll settings). A brand font file for the captions is optional.
+Inputs, all optional: `script` (the person's own words, about 80 to 230 of them, hook first, call to action last); `script_check` (`show_me`, the default, or `go_ahead`: whether the person sees a script the bot wrote before the voice is made; with `go_ahead` the bot still asks when a fact comes from a page the brief does not name); `voice_id` (an ElevenLabs voice id; empty means the brand's voice); `broll` (video clips, inside `inputs/`); `cta` (the closing line and handle); and `outro` (one portrait clip of 1 to 8 seconds). `brief.json` holds the request, the brand details and options (`target_seconds`, `captions`, `sfx`, `grade`, b-roll settings). A brand font file for the captions is optional.
 
-**No script yet?** Your bot first writes one with you (about 80 to 230 words), and keeps the Facts rule in `steps/_shared.md`. Then it gives that text as the `script` input.
+**No script yet?** Leave `script` empty and name a topic. In step 0 your bot looks it up, writes the script and shows it to you.
 
-Outputs, in `saves/`: `final_video.mp4`, `cover.png`, `captions.json` and `qa_report.json`. The earlier steps save `voice_bed.mp4`, `transcripts.json`, `scene_plan.json`, `beat_list.json`, `body_video.mp4` and `assembled_video.mp4`.
+Outputs, in `saves/`: `final_video.mp4`, `cover.png`, `captions.json` and `qa_report.json`. The earlier steps save `script_note.json` (the words, their facts and the pages they came from), `voice_bed.mp4`, `transcripts.json`, `scene_plan.json`, `beat_list.json`, `body_video.mp4` and `assembled_video.mp4`.
 
 ## Network use
 
@@ -75,6 +74,7 @@ At setup, once per run folder (declared by `b-hyperframes`, as that block's READ
 
 At run time:
 
+- In step 0, only when your bot writes the script, it may use its own web search and open public pages. It searches for the subject and sends no order text, brand facts or keys. This recipe's scripts contact no search site.
 - `api.elevenlabs.io`, in step 1 only, over https, to make the voice. Redirects are not followed.
 - Nothing else is intended. `b-hyperframes` refuses any page that loads from the network and switches off the renderer's telemetry and update checks. The block sampled the pinned browser's sockets during renders and saw no connection; the page's own requests are blocked only by its text check, not by a sandbox or firewall, so for untrusted text render on a machine with no network. Speech to text is local.
 
@@ -107,12 +107,13 @@ only against a local fake server.
 From the repository root. They need no network, no paid account, no browser and no speech model. Tests that make media need `ffmpeg` and `ffprobe`; without them they are skipped, by name.
 
 ```text
+python3 -I recipes/r-reels-faceless/test/test_write_script.py -v
 python3 -I recipes/r-reels-faceless/test/test_portable.py -v
 python3 -I recipes/r-reels-faceless/test/test_scripts.py -v
 python3 -I recipes/r-reels-faceless/test/test_voiceover.py -v
 ```
 
-`test_portable.py` checks the contract helpers in `scripts/contracts.py`, the words and beats checks, the loudness master, the instruction files (every block and recipe path in them exists, every file they read from `prior/` is saved by a step, the blocks folder is found here and in a packed copy, no retired names), and the planner with a guard that fails if it starts another process. `test_voiceover.py` runs `voiceover.py` against a local fake server (success, 401, 402, 429, 404, a redirect, an oversized body, a slow body, a forged last line, a planted symlink, the key in no output). `test_scripts.py` checks the picture guards (including the PSNR proof on files with sound, and `av-span` on the real output of the loudness master and of the cover join), the caption-group rule (`check_captions.py`), the palette and call-to-action helpers, `card_fill.py` (every card type, hostile text, the local-only check from `b-hyperframes`), the block fillers as the steps call them, and runs the real `b-qa-gate` on `acceptance.json` to prove no check kind is unknown. The tests use the blocks beside this folder and this repository's `tools/pack_recipe.py`.
+`test_write_script.py` checks the first step: its place in `manifest.json`, every script command in steps 0 and 1 (their own script, a topic, a yes, a change, going ahead, a newer script, a second voice), and that no page still says the person must bring a script. `test_portable.py` checks the contract helpers in `scripts/contracts.py`, the words and beats checks, the loudness master, the instruction files (every block and recipe path in them exists, every file they read from `prior/` is saved by a step, the blocks folder is found here and in a packed copy, no retired names), and the planner with a guard that fails if it starts another process. `test_voiceover.py` runs `voiceover.py` against a local fake server (success, 401, 402, 429, 404, a redirect, an oversized body, a slow body, a forged last line, a planted symlink, the key in no output). `test_scripts.py` checks the picture guards (including the PSNR proof on files with sound, and `av-span` on the real output of the loudness master and of the cover join), the caption-group rule (`check_captions.py`), the palette and call-to-action helpers, `card_fill.py` (every card type, hostile text, the local-only check from `b-hyperframes`), the block fillers as the steps call them, and runs the real `b-qa-gate` on `acceptance.json` to prove no check kind is unknown. The tests use the blocks beside this folder and this repository's `tools/pack_recipe.py`.
 
 ## Sample
 
@@ -131,7 +132,8 @@ A few names in this folder belong to CFW Social's order format. If you use this 
 
 ## Limits and known gaps
 
-- **One end-to-end run, on stand-in media, on one machine.** macOS on Apple silicon, Node 25.9.0, FFmpeg 8.1, a fresh `hf_install.py` with the pinned browser. It followed the steps in order: a generated tone as the voice (the `voiceover.py` call to ElevenLabs was not made), a hand-written `words.json` (speech to text was not run), one generated colour-pattern clip as one b-roll scene, six graphics beats, a generated closing card, captions and sound effects through `b-reel-premium`, the loudness master, and `b-qa-gate`. The output was 1080x1920, 30 fps, H.264 and AAC 48 kHz stereo, 33.0 s, 8.1 MB, at -14.0 LUFS. All mechanical checks passed, the 11 looks were answered "yes" from the frames, and the final verdict was PASS. Nothing else was proven: no real voice, no real speech-to-text run, no real footage, no Windows or Linux run. A later run by a separate agent, from the published files, found two of the recipe's own checks failing as written: the PSNR proof (it stopped the encoder early, so ffmpeg often printed no value) and the audio-length check after the loudness master and the cover join (the sound ended 15 to 24 ms after the picture). Both are fixed at the cause and covered by tests; the steps and the "Limits" below describe the fixed behaviour. The run's stand-in voice was macOS `say`.
+- **The research and the writing in step 0 are the bot's own work.** `script_note.py` finds a digit with no source. It does not find a made-up name, so the bot must read each line itself. Step 0 has been tested with the checks only, not yet in a real order.
+- **One end-to-end run, on stand-in media, on one machine, before step 0 existed.** macOS on Apple silicon, Node 25.9.0, FFmpeg 8.1, a fresh `hf_install.py` with the pinned browser. It followed the steps in order: a generated tone as the voice (the `voiceover.py` call to ElevenLabs was not made), a hand-written `words.json` (speech to text was not run), one generated colour-pattern clip as one b-roll scene, six graphics beats, a generated closing card, captions and sound effects through `b-reel-premium`, the loudness master, and `b-qa-gate`. The output was 1080x1920, 30 fps, H.264 and AAC 48 kHz stereo, 33.0 s, 8.1 MB, at -14.0 LUFS. All mechanical checks passed, the 11 looks were answered "yes" from the frames, and the final verdict was PASS. Nothing else was proven: no real voice, no real speech-to-text run, no real footage, no Windows or Linux run. A later run by a separate agent, from the published files, found two of the recipe's own checks failing as written: the PSNR proof (it stopped the encoder early, so ffmpeg often printed no value) and the audio-length check after the loudness master and the cover join (the sound ended 15 to 24 ms after the picture). Both are fixed at the cause and covered by tests; the steps and the "Limits" below describe the fixed behaviour. The run's stand-in voice was macOS `say`.
 - `manifest.json` `needs.os` lists Windows, macOS and Linux: it says where the steps are expected to work (they use no shell-specific commands, and a test checks that). It is not a record of testing. This edition was run on macOS only, and not by a stranger's bot.
 - Not proven on Windows, macOS or Linux by any recorded run of a stranger's bot. The scripts use no shell and no OS-specific call, and that is all this repository can say.
 - Speech to text is `b-audio` with whisper.cpp only. Word times are good to about 0.1 to 0.2 seconds, not frame accurate. The tool's version is whatever the bot records.

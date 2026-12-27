@@ -2,11 +2,13 @@
 
 Break a reference reel down shot by shot, then plan **our own** version of it.
 
-This recipe is a guide to follow by hand or with your own agent. CFW cannot save it, because it makes a plan and not a post. A bot that wants a recipe to save starts from [`r-reel-remake`](../r-reel-remake/), which goes on to make the finished reel.
+This recipe makes a plan you can look at, as pictures. CFW saves it like any other picture recipe, with `postKind` `carousel`, because there are always two or more pages. **A plan is never a post:** always order it as a test order (`place_render_order` with `testMode: true`), because CFW never publishes the result of a test order. Never put this recipe in an automation: an automation places ordinary orders, and a brand that posts without a review would post the plan. For a finished reel use [`r-reel-remake`](../r-reel-remake/).
 
 ## 1. What it makes
 
-A plan, not a video. For the reference reel it makes `breakdown.json`: one row per shot, with numbers (when, how long, how much it moves, how many words are spoken) and fixed labels (what is on screen, how it was made, what job the shot does), plus the beat table and the pattern that makes the reel work. For us it makes a fresh script (written in step 1, from the breakdown, so it can be checked against the transcript before the transcript is deleted), `remake_plan.json` (one planned visual for each reference shot type, in the reference's beats), a readable `plan.md` with a shoot list and a build list, and `scene_plan.json`, a scene plan in the format `b-broll-sync` reads. It renders nothing and makes no paid call.
+A plan, not a video: 2 to 12 pictures, 1080x1920, to read on a phone. Page 1 is the overview (the length, the parts, what you film, what your bot makes). The next pages show each part: the words we say, and one row for each visual with its time, a small drawing of the frame and the words on screen.
+
+The pages are drawn from files the recipe also saves. For the reference reel it makes `breakdown.json`: one row per shot, with numbers (when, how long, how much it moves, how many words are spoken) and fixed labels (what is on screen, how it was made, what job the shot does), plus the beat table and the pattern that makes the reel work. For us it makes a fresh script (written in step 1, from the breakdown, so it can be checked against the transcript before the transcript is deleted), `remake_plan.json` (one planned visual for each reference shot type, in the reference's beats), a readable `plan.md` with a shoot list and a build list, and `scene_plan.json`, a scene plan in the format `b-broll-sync` reads. It makes no video and no paid call.
 
 The method has one idea: **take the shape, never the content.** The reference's audio, transcript, frames and storyboard are used inside the steps, then deleted and checked gone. Nothing of the reference is kept except numbers and labels, and no run of six or more words in a row comes from the reference.
 
@@ -15,7 +17,8 @@ step 1: reference file --> shots + frames + words --> bot fills one row per shot
         topic + cta + brand voice --> our script, checked against the transcript --> script.md
         then the reference transcript, audio, frames, storyboard and images are deleted and checked gone
 step 2: prior/breakdown.json + prior/script.md --> remake_plan.json + plan.md + scene_plan.json (for b-broll-sync, later)
-step 3: prior/* --> verify.json
+step 3: prior/remake_plan.json + prior/script.md + the brand's colours --> page_1.png ... page_N.png + pages.json
+step 4: prior/* --> verify.json
 ```
 
 ## 2. What you need
@@ -26,9 +29,11 @@ step 3: prior/* --> verify.json
 | ffmpeg and ffprobe | 6 or newer (run with 8.1; the storyboard labels need ffmpeg's `drawtext`, and the scripts print a note and go on without labels when it is missing) |
 | whisper.cpp (`whisper-cli`) and a model file | You name the version and the model; `b-audio` records both. Run for real once, with 1.8.4 and `ggml-base.en.bin` (see section 10) |
 | Node.js | Optional. Only for the scene plan check (`b-broll-sync`'s `validate-scene-plan.js`). Observed: 25.9.0. Without it the check is skipped and a note is printed |
+| Google Chrome or Chromium | 112 or newer. Draws the pages in step 3 (and takes the optional page captures in step 2). Run with Google Chrome 158 |
+| A bot that can look at pictures | to look at the reference's frames and at every finished page |
 | bash | the steps use bash; zsh also works |
 
-No provider account, no key and no paid call. The template ships no key, no brand fact and no reference media. The brand's name, voice and topic come from the order.
+No provider account, no key and no paid call. The template ships no key, no brand fact and no reference media. The brand's name, colours, voice and topic come from the order.
 
 **Using a reference.** Use a reference you have the right to study. The recipe keeps only numbers and fixed labels, writes every word fresh, and refuses a script that shares six or more words in a row with the reference's transcript. The person supplies the reference as a file; the template has no downloader. This is a plain safety note, not legal advice.
 
@@ -38,10 +43,10 @@ No provider account, no key and no paid call. The template ships no key, no bran
 | --- | --- | --- |
 | `b-audio` | Speech to text with word timings for the reference: the word counts per shot, the pace, and the overlap check | `../../blocks/b-audio/` |
 | `b-reel-breakdown` | Step 1. Measures the reference's shots, makes the bot's work list, and joins the numbers with the bot's labels into `breakdown.json` and the layered `breakdown_report.md` (`measure_shots.py`, `make_looks.py`, `finalize_breakdown.py`) | `../../blocks/b-reel-breakdown/` |
-| `b-page-capture` | Step 2, optional. Takes full-page pictures of the public pages the plan names, with headless Chrome (`capture.py`). A failed capture is a warning, not a failure | `../../blocks/b-page-capture/` |
+| `b-page-capture` | Step 3: takes the picture of each plan page, with headless Chrome (`capture.py`). Step 2, optional: takes pictures of the public pages the plan names; there a failed capture is a warning, not a failure | `../../blocks/b-page-capture/` |
 | `b-broll-sync` | Only as the consumer of `scene_plan.json`: the recipe writes a scene plan in the block's format and, when node is installed, runs the block's `validate-scene-plan.js` on it. Later recipes can feed that plan to the block's `plan.js` | `../../blocks/b-broll-sync/` |
+| `b-qa-gate` | Step 3. Checks the size of each page and that it is not black or blank, and records what the bot saw when it looked (`check.py`, with `acceptance.json`) | `../../blocks/b-qa-gate/` |
 
-There is no `b-qa-gate` step. The outputs are documents, not a video, so the measured video checks do not apply. The checks here are the fixed-keys schemas, the script checks and `verify_outputs.py`.
 
 The bot sets two environment variables before a step: `RECIPE_DIR` (this folder) and `BLOCKS_DIR` (`../../blocks` from here). Steps stop with one plain line if either is missing.
 
@@ -52,9 +57,10 @@ The recipe's own scripts, in `scripts/`, do the work no block owns. Each writes 
 | `prepare_reference.py` | Check the supplied reference file (10 to 120 s, picture and sound) and extract its audio to `ref/audio.wav` |
 | `check_plan.py` | Step 2. Check the plan against `prior/breakdown.json` and every caption word against `prior/script.md`, build the readable plan and the scene plan in `work/`, run `b-broll-sync`'s validator when node is installed, and only then write `saves/remake_plan.json`, `plan.md` and `scene_plan.json` |
 | `capture_pages.py` | Step 2. Runs the block `b-page-capture` by path on the optional `pages` list of the plan and writes the receipt `saves/captures.json` (status `none`, `done`, `partial` or `failed`). A failed capture is a warning in the receipt, not a failure of the step |
-| `check_script_shape.py`, `check_overlap.py` | Step 1. One paragraph per beat and the word count within 15 percent (never wider here; `--receipt` writes `saves/shape.json` with the window used); no run of six words shared with the reference (`overlap.json` records the limit, and step 3 refuses any limit but 6) |
+| `check_script_shape.py`, `check_overlap.py` | Step 1. One paragraph per beat and the word count within 15 percent (never wider here; `--receipt` writes `saves/shape.json` with the window used); no run of six words shared with the reference (`overlap.json` records the limit, and step 4 refuses any limit but 6) |
 | `cleanup_reference.py` | Step 1. Scan for reference words, delete `ref/`, the frames, the storyboard, the looks list and every image under `work/`, then check they are gone. A failed run is remembered |
-| `verify_outputs.py` | Step 3. The final check on `prior/*`: every save exists and passes, the word window in `shape.json` is at most 15 percent, the overlap limit is 6 (both recorded in `verify.json`), and the scene plan passes the block's validator |
+| `draw_plan.py`, `plan_pages.py`, `plan_look.py` | Step 3. Check the plan again, lay out the pages (`plan_pages.py`: every line is broken with cautious letter widths, nothing is left out, a plan that needs more than 12 pages is refused), choose readable colours from the brand (`plan_look.py`), and take one picture of each page with `b-page-capture`. Nothing is saved before every page was drawn and checked. `pages.json` keeps a hash of the plan and the script |
+| `verify_outputs.py` | Step 4. The final check on `prior/*`: every save exists and passes, the pages are the pictures step 3 drew from this very plan and script and show every visual once, the word window in `shape.json` is at most 15 percent, the overlap limit is 6 (both recorded in `verify.json`), and the scene plan passes the block's validator |
 | `breakdown_schema.py`, `plan_schema.py`, `rp_common.py` | The fixed-keys checks for the two JSON files, and shared path, write and word helpers. `breakdown_schema.py` is a copy of the one in `b-reel-breakdown` (one line apart), kept so these scripts never import from a block; a test in the block checks the two have not drifted. `rp_common.py` is a copy of `r-inspired-reel/scripts/rs_common.py`, kept in sync by hand (a test checks it has not drifted) |
 
 ## Improve first
@@ -84,17 +90,23 @@ step 2 (a fresh folder: prior/breakdown.json, prior/script.md, the inputs)
    capture_pages --> saves/captures.json (+ saves/captures/*.png when the plan names pages)
         |
         v
-step 3 (a fresh folder: prior/ holds all nine earlier saves)
-   verify_outputs --> saves/verify.json
+step 3 (a fresh folder: prior/ holds the earlier saves)
+   draw_plan --> saves/page_1.png ... page_N.png + saves/pages.json
+   (b-qa-gate) check each page ; the bot opens each page and answers its questions ; finalize
+        |
+        v
+step 4 (a fresh folder: prior/ holds all the earlier saves)
+   verify_outputs --> saves/verify.json ; the pages are handed in, in order, with no captions
 ```
 
 1. `steps/01-breakdown-and-script.md`: take in the reference, transcribe it, find the shots, look at the frames, write the breakdown, write our script, check it, delete everything made from the reference.
 2. `steps/02-plan-our-version.md`: write the plan, then run `check_plan.py`. It reads only `prior/breakdown.json` and `prior/script.md`.
-3. `steps/03-final-checks.md`: verify every earlier save, read from `prior/`.
+3. `steps/03-draw-the-plan.md`: draw the plan as pages, measure them, look at them.
+4. `steps/04-final-checks.md`: verify every earlier save, read from `prior/`, and hand in the pages.
 
 `steps/_shared.md` holds the rules every step shares: the work folder layout, and the rules that make this a shape-not-content recipe.
 
-**The per-step folder contract** is the one `r-inspired-reel` uses. Each step starts in a fresh step work folder. It finds the order's inputs in `inputs/<inputId>/`, the brief in `brief.json`, and the earlier steps' saves in `prior/<saveId>.<ext>` (only the ones its file lists). It writes its own saves to `saves/<saveId>.<ext>`. `ref/` exists only in step 1, and step 1 deletes it. `work/` is scratch and is discarded when the step ends. Under CFW Social the runner moves saves to `prior/` by itself; by hand you copy them. The transcript is needed twice, to decide the beats and to check the script, so both happen in step 1, before the transcript is deleted. Steps 2 and 3 never see the transcript, the audio or the frames. This was not run under CFW Social's own runner.
+**The per-step folder contract** is the one `r-inspired-reel` uses. Each step starts in a fresh step work folder. It finds the order's inputs in `inputs/<inputId>/`, the brief in `brief.json`, and the earlier steps' saves in `prior/<saveId>.<ext>` (only the ones its file lists). It writes its own saves to `saves/<saveId>.<ext>`. `ref/` exists only in step 1, and step 1 deletes it. `work/` is scratch and is discarded when the step ends. Under CFW Social the runner moves saves to `prior/` by itself; by hand you copy them. The transcript is needed twice, to decide the beats and to check the script, so both happen in step 1, before the transcript is deleted. Steps 2 to 4 never see the transcript, the audio or the frames. This was not run under CFW Social's own runner.
 
 ### What the bot decides in step 1
 
@@ -125,9 +137,9 @@ Inputs (see `manifest.json`):
 | `cta` | no | The closing line |
 | `presenter` | no | `yes` or `no`: whether our version has a presenter on camera. Default `yes` |
 
-The brief supplies the brand's voice. The bot sets `WHISPER_VERSION`, `WHISPER_MODEL` (and optionally `WHISPER_BIN`, `WHISPER_MODEL_DIR`) for `b-audio`.
+The brief supplies the brand's voice, name and colours. The bot sets `WHISPER_VERSION`, `WHISPER_MODEL` (and optionally `WHISPER_BIN`, `WHISPER_MODEL_DIR`) for `b-audio`.
 
-Outputs (saves), by step: step 1 `breakdown`, `breakdown_report`, `script`, `overlap`, `shape`, `cleanup`; step 2 `remake_plan`, `plan`, `scene_plan`, `captures` (and the pictures under `saves/captures/`); step 3 `verify`. The reference transcript, audio, frames, storyboard and images are not saves and do not survive step 1.
+Outputs (saves), by step: step 1 `breakdown`, `breakdown_report`, `script`, `overlap`, `shape`, `cleanup`; step 2 `remake_plan`, `plan`, `scene_plan`, `captures` (and the pictures under `saves/captures/`); step 3 `page_1` to `page_12` (as many as the plan needs, never fewer than 2) and `pages`; step 4 `verify`. The result to hand in is the pages. The reference transcript, audio, frames, storyboard and images are not saves and do not survive step 1.
 
 ### What `breakdown.json` holds
 
@@ -135,40 +147,40 @@ Numbers and fixed labels only, with exact types. `video`: length, size, orientat
 
 ### What `remake_plan.json` holds
 
-`mirrors` (copied from the breakdown), `duration_s` (within 15 percent of the reference), `presenter`, and one row per visual: an id, start and end, the beat it mirrors, the shot type, where the media comes from (`own_footage` only with a presenter, `screen_capture`, `graphic_card`, `effect_sample`, `illustration`, `stock_licensed`, `none`), an effect id (it must be a folder under `effects/`), a number label (`One` to `Ten` and how many words the item's name has), and up to four caption cues made of 1 to 3 words from our own script. The visuals cover the whole length without a gap, follow the reference's beats in order, and each beat's length stays within 25 percent of the reference beat (40 percent for the hook and the close). For a split shot, `media_source` names where the media area comes from; the presenter card is implied by `shot_type`. There is no free-text field.
+`mirrors` (copied from the breakdown), `duration_s` (within 15 percent of the reference), `presenter`, and one row per visual: an id, start and end, the beat it mirrors, the shot type (the two with a presenter only when `presenter` is `yes`), where the media comes from (`own_footage` only with a presenter, `screen_capture`, `graphic_card`, `effect_sample`, `illustration`, `stock_licensed`, `none`), an effect id (it must be a folder under `effects/`), a number label (`One` to `Ten` and how many words the item's name has), and up to four caption cues made of 1 to 3 words from our own script. The visuals cover the whole length without a gap, follow the reference's beats in order, and each beat's length stays within 25 percent of the reference beat (40 percent for the hook and the close). For a split shot, `media_source` names where the media area comes from; the presenter card is implied by `shot_type`. So the shoot list names such a visual twice: once for the presenter, once for the media. There is no free-text field.
 
 ## 6. Network use
 
-The recipe's scripts open no network connection and read no key. They start no program except ffmpeg, ffprobe, node (the scene plan check) and, for the optional page capture, the block `b-page-capture`, which starts Chrome. Chrome loads only the public https pages that the plan's `pages` list names, and whatever those pages embed. With no pages, no browser starts. A capture is a copy of a public page; use it as media only as that page's own terms allow. `b-audio` makes no network call either, except when the person says yes to a model download (`--allow-download`, one host, `huggingface.co`; see the block's README). The reference file and its transcript are never sent anywhere. The tests make no network call (the capture tests use a stand-in block).
+The recipe's scripts call no other computer and read no key. In step 3 `draw_plan.py` shows its own pages to Chrome on `127.0.0.1` (this computer only) while the pictures are taken; the pages load nothing else. They start no program except ffmpeg, ffprobe, node (the scene plan check) and the block `b-page-capture`, which starts Chrome. In step 2 Chrome loads only the public https pages that the plan's `pages` list names, and whatever those pages embed. With no pages, step 2 starts no browser. A capture is a copy of a public page; use it as media only as that page's own terms allow. `b-audio` makes no network call either, except when the person says yes to a model download (`--allow-download`, one host, `huggingface.co`; see the block's README). The reference file and its transcript are never sent anywhere. The tests make no network call beyond this computer (the capture tests use a stand-in block, and the drawing tests read their pages on `127.0.0.1`).
 
 ## 7. Run the tests
 
 From the repository root. They need no key, no account and no network. A fake speech tool stands in for whisper.cpp.
 
 ```sh
-python3 -I -m unittest discover -s recipes/r-reel-remake-plan/test -v
+python3 -I -m unittest discover -s recipes/r-reel-remake-plan/test -v     # test_draw_plan.py uses Chrome when it is there
 python3 -I -m unittest discover -s blocks/b-reel-breakdown/test -v     # the breakdown scripts and report
 python3 tests/test_repo_rules.py
 ```
 
-`test_scripts.py` covers: the overlap check (six words refused, five accepted); the plan schema, including the optional `pages` list (https only, a login part, a bad id, more than 12, a visual id the plan does not have), and `check_plan.py` (beat mismatch, duration drift, a caption word not in `prior/script.md`, a missing effect, overlapping visuals, the three saves and nothing else, no partial saves when the plan or the validator fails, a validator time-out giving one plain line, the scene plan passing `validate-scene-plan.js` when node is present); the clean-up (removal, every image under `work/`, a leaked six-word run, a failed run staying failed, `--check-only`); `capture_pages.py` (no pages: no capture and a `none` receipt even without the block; a stand-in block that, like the real one, refuses any id that is not lower case, and that works, fails or captures one of two (a visual id such as V02 is sent as v02 and the receipt keeps V02; two ids that differ only by case are refused); a missing block is exit 3; the real block refusing a private address before any network call, skipped by name when the block is missing); `verify_outputs.py` (in a folder holding only `prior/`: a failed capture is a warning, a broken receipt is a FAIL; a validator FAIL is a FAIL, a missing node is printed and recorded); path safety for every recipe script (a path outside the work folder, a planted link); and hygiene (no shell, no network module, no environment read, no private path, the manifest matching the step files, the per-step folder contract in the step text). `test_end_to_end.py` runs the three step files' own bash blocks in three separate folders with `prior/` copies, with the real `b-audio` (fake speech tool), the real `b-reel-breakdown` scripts on a generated clip, answer files standing in for the bot's eyes, the real `b-broll-sync` validator, and checks that every save exists and `verify.json` says PASS; it also checks that a leaked run fails the clean-up and stays failed, and that a contact sheet is deleted. A test that needs ffmpeg or node is skipped, by name, when it is missing.
+`test_scripts.py` covers: the overlap check (six words refused, five accepted); the plan schema, including the optional `pages` list (https only, a login part, a bad id, more than 12, a visual id the plan does not have), and `check_plan.py` (beat mismatch, duration drift, a caption word not in `prior/script.md`, a missing effect, overlapping visuals, the three saves and nothing else, no partial saves when the plan or the validator fails, a validator time-out giving one plain line, the scene plan passing `validate-scene-plan.js` when node is present); the clean-up (removal, every image under `work/`, a leaked six-word run, a failed run staying failed, `--check-only`); `capture_pages.py` (no pages: no capture and a `none` receipt even without the block; a stand-in block that, like the real one, refuses any id that is not lower case, and that works, fails or captures one of two (a visual id such as V02 is sent as v02 and the receipt keeps V02; two ids that differ only by case are refused); a missing block is exit 3; the real block refusing a private address before any network call, skipped by name when the block is missing); `verify_outputs.py` (in a folder holding only `prior/`: a failed capture is a warning, a broken receipt is a FAIL; a changed, missing or wrong-size page is a FAIL, and so are pages of an older plan or script and a page list without every part and visual; a validator FAIL is a FAIL, a missing node is printed and recorded); path safety for every recipe script (a path outside the work folder, a planted link); and hygiene (no shell, no network module, no environment read, no private path, the manifest matching the step files, the per-step folder contract in the step text). `test_draw_plan.py` covers step 3 with a stand-in for `b-page-capture`: every word of the script and every visual is on a page, with the times, counts and names the plan gives them, brand text is shown and never run, a long word or a long page address is broken and not lost, a plan that needs more than 12 pages is refused, a failure leaves the last good pages as they were, a page that cannot be replaced costs no other page, no old page stays behind, a link in the place of a page is refused, only `127.0.0.1` is asked, 150 random plans fit their pages, and text can be read on 3,000 random brand palettes. One of its tests draws the sample with a real Chrome. `test_end_to_end.py` runs the four step files' own bash blocks in four separate folders with `prior/` copies, with the real `b-audio` (fake speech tool), a stand-in for the browser, the real `b-qa-gate` on the pages, the real `b-reel-breakdown` scripts on a generated clip, answer files standing in for the bot's eyes, the real `b-broll-sync` validator, and checks that every save exists and `verify.json` says PASS; it also checks that a leaked run fails the clean-up and stays failed, and that a contact sheet is deleted. A test that needs ffmpeg, node or Chrome is skipped, by name, when it is missing.
 
 ## 8. Sample
 
-[`examples/sample-run/`](examples/sample-run/) holds one real run on our own reel, as the three step folders: the breakdown, the plan, the script, the scene plan, the receipts and the storyboard. Its own README says what ran, the dates and the whisper version, that the answers were filled by the agent's own vision, and that the reference was on the same topic as our version, so it shows the pipeline and not topic separation.
+[`examples/sample-run/`](examples/sample-run/) holds one real run on our own reel, as separate step folders: the breakdown, the plan, the script, the scene plan, the receipts, the storyboard and the plan drawn as five pages. Its own README says what ran, the dates and the whisper version, that the answers were filled by the agent's own vision, and that the reference was on the same topic as our version, so it shows the pipeline and not topic separation.
 
 ## 9. Terms used by CFW Social
 
 These belong to CFW Social's order format. Outside CFW Social you can ignore them.
 
-- **`manifest.json`**: the order format listing inputs, steps, saves and checks. Its deliverable kind here is `document`, and the size and length it gives are those of the reel it plans.
+- **`manifest.json`**: the order format listing inputs, steps, saves and checks. Its deliverable kind here is `image`: the pages of the plan.
 - **Save**: a file a step writes to `saves/` under an id (`breakdown`, `plan`).
 - **Check ids** such as `words_found`, `script_shape`, `no_shared_run`, `plan_valid`, `reference_deleted`: labels under which the order records a result. Each step file says what to check.
 - **`canAsk` and `needs_input.json`**: how a step asks for a missing input.
 
 ## 10. Limits and known gaps
 
-- **What was run, once.** On macOS (Apple silicon), on 2026-11-28, as three separate step folders with `prior/` copies between them: the real whisper.cpp 1.8.4 with `ggml-base.en.bin` on our own 45.6 s reel (135 whisper entries), the real `measure_shots.py` (19 shots), answers filled by an agent's own vision, the real `check_plan.py` with the real `b-broll-sync` validator (node 25.9.0), the clean-up and `verify_outputs.py`. All printed PASS. Not run: a reel made by someone else, a real presenter on camera, Windows, Linux, any run under CFW Social, any bot other than the one that filled the sample, and a missed cut fixed with `split_at_s` on a real reel (it is covered by tests only).
+- **What was run, once.** On macOS (Apple silicon), on 2026-11-28, as three separate step folders with `prior/` copies between them (the step that draws the pages did not exist yet): the real whisper.cpp 1.8.4 with `ggml-base.en.bin` on our own 45.6 s reel (135 whisper entries), the real `measure_shots.py` (19 shots), answers filled by an agent's own vision, the real `check_plan.py` with the real `b-broll-sync` validator (node 25.9.0), the clean-up and `verify_outputs.py`. All printed PASS. On 2026-12-26 step 3 drew that plan with Google Chrome 158, the five pages passed `b-qa-gate`, and step 4 passed again. Not run: a reel made by someone else, a real presenter on camera, Windows, Linux, any run under CFW Social, any bot other than the one that filled the sample, and a missed cut fixed with `split_at_s` on a real reel (it is covered by tests only).
 - **The sample shows the pipeline, not topic separation.** Its reference is our own reel on the same topic as our version, so the plan and the script cover the same subject by design. The check that the script shares no six-word run with the transcript did run, and passed.
 - **On-screen text is not guarded by the overlap check.** The check compares what is said. The frames show the reference's captions, so the bot might echo a short caption word in the script or in a caption cue. The step tells it not to; nothing checks it. A person should read the plan and the script.
 - **Word counts differ by what is counted.** `breakdown.json` counts whisper entries (`video.word_count`, 135 in the sample). The overlap receipt and the script shape check count normalised tokens (the reference was 137, the script 134 in the sample), after punctuation and hyphens are dealt with.
@@ -181,8 +193,10 @@ These belong to CFW Social's order format. Outside CFW Social you can ignore the
 - **The six-word check can be beaten by typing tricks.** It still passes a space typed inside a word and digits typed in place of letters. A reworded copy of the reference's ideas, a translation, or a script that keeps the reference's jokes and order in new words passes it. A person should read the script.
 - **The clean-up scan sees UTF-8 text only.** An unreadable file outside `inputs/` fails the scan instead of passing, but the scan compares words, so a reference sentence turned into a picture would not be found. A file with a valid media header is not read inside.
 - **A failed clean-up cannot be repaired in place.** The reference is deleted even when the scan finds a leak, so the scan cannot run again. The step must be run again in a fresh folder.
-- **Nothing is rendered.** The plan is a document. `scene_plan.json` follows `b-broll-sync`'s format with an extra `media_source` key; it names no clip, so it holds no `broll` scene yet. A later recipe has to turn the plan into footage.
+- **No video is made.** `scene_plan.json` follows `b-broll-sync`'s format with an extra `media_source` key; it names no clip, so it holds no `broll` scene yet. A later recipe has to turn the plan into footage.
+- **CFW cannot tell a plan from a post.** For CFW the pages are a set of pictures. The name of the recipe, the line at the foot of every page and the test order keep a plan from being posted. An ordinary order would land in Reviews like any other set of pictures. An automation always places ordinary orders, so this recipe never goes into one.
+- **The pages were drawn on one Mac only.** They use the computer's own font, so they look a little different elsewhere. The line breaks are made for wide fonts, so text should not run off a page; the looks in step 3 are the check.
 - **Short graphic scenes are merged.** `b-broll-sync` refuses a graphic scene under 1 s, so `check_plan.py` merges such a visual into the scene before it. The plan keeps the visual; the scene plan does not.
 - **Latin script only, one language.** The word reader, the overlap check and the script check are built for English or another Latin-script language.
-- **Page capture is optional and was not run for real here.** The sample's plan names no page, so no Chrome ran. The capture step was tested with a stand-in block, and with the real block only for a refusal that happens before any network call. A capture needs Google Chrome or Chromium; without it the receipt says `failed` and the step still passes, with a warning. A capture is a copy of a public page: use it as media only as that page's own terms allow.
+- **The page capture of step 2 is optional and was not run for real here.** The sample's plan names no page. The capture step was tested with a stand-in block, and with the real block only for a refusal that happens before any network call. A capture needs Google Chrome or Chromium; without it the receipt says `failed` and the step still passes, with a warning. A capture is a copy of a public page: use it as media only as that page's own terms allow.
 - **The `pages` list is the bot's claim.** The schema checks that each address is a plain https address; it cannot check that the page exists or shows what the plan needs. The step tells the bot to name only pages it opened.

@@ -87,14 +87,33 @@ class TakeoverBrandTest(Tmp):
         self.assertEqual(fill["WORD"], "XQZ")
 
 
+# what the bot wrote for the person to film, as step 00 saves it
+FILMED = ("Most bakeries still plan the week by hand. Kalesto shows 3 orders at a glance, "
+          "and Anaya checks them before the shop opens.")
+# notes that hold no script: text is written as it is, any other value as JSON
+NO_SCRIPT = {"not JSON": "{oops", "nested too deep": "[" * 100000, "a list": [FILMED], "no script": {"from": "video"},
+             "a video and no script": {"script": None}, "an empty script": {"script": " \n "}, "not text": {"script": 7}}
+
+
+def heard(text):
+    return [{"text": t, "start": round(i * 0.3, 2), "end": round(i * 0.3 + 0.3, 2)} for i, t in enumerate(text.split())]
+
+
+def put_note(wd, note):
+    path = os.path.join(wd, "prior", "script_note.json")
+    write_text(path, note) if isinstance(note, str) else write_json(path, note)
+
+
 class ScriptAlignTest(Tmp):
-    def run_in(self, words, script=None, intent=None):
+    def run_in(self, words, script=None, intent=None, note=None):
         wd = self.path("wd")
         os.makedirs(os.path.join(wd, "work"), exist_ok=True)
         write_json(os.path.join(wd, "work", "words.json"), words)
         write_json(os.path.join(wd, "brief.json"), {"intent": intent or "an unrelated topic line"})
         if script:
             write_text(os.path.join(wd, "inputs", "script", "script.md"), script)
+        if note is not None:
+            put_note(wd, note)
         r = py("script_align.py", "work/words.json", cwd=wd)
         return r, load_json(os.path.join(wd, "work", "words.json"))
 
@@ -114,14 +133,54 @@ class ScriptAlignTest(Tmp):
         r, out = self.run_in(entries(), script="Completely different words about another subject entirely here")
         self.assertEqual(out, entries())
 
+    def test_names_are_spelled_as_in_the_script_the_bot_wrote(self):
+        words = heard(FILMED.replace("Kalesto", "Calesto").replace("Anaya", "Anya"))
+        # the order's text matches the speech too, with another spelling: the note comes first
+        r, out = self.run_in(words, note={"script": FILMED}, intent=FILMED.replace("Kalesto", "Calisto"))
+        self.assertIn("script check (note)", r.stdout, r.stdout + r.stderr)
+        self.assertEqual(out, heard(FILMED))
+
+    def test_a_person_who_said_something_else_keeps_their_own_words(self):
+        for name, said in {
+                "one other word": FILMED.replace("week", "month").replace("glance", "time"),
+                "words left out and put in": FILMED.replace("still ", "").replace("the shop opens.", "we open the little shop."),
+                "another talk": "Today I want to show you what my dog does when the oven bell rings at noon."}.items():
+            with self.subTest(name):
+                r, out = self.run_in(heard(said), note={"script": FILMED})
+                self.assertIn("script check (note)", r.stdout, r.stdout + r.stderr)
+                self.assertEqual(out, heard(said))
+        self.assertIn("the note is not the spoken script; words left as recognised", r.stdout)
+
+    def test_the_note_never_changes_a_number(self):
+        script = "We open at 9 with thirteen loaves and close when all of them are gone for the day."
+        said = script.replace("9", "8").replace("thirteen", "thirty")
+        r, out = self.run_in(heard(said), note={"script": script})
+        self.assertIn("script check (note)", r.stdout, r.stdout + r.stderr)
+        self.assertEqual(out, heard(said))
+
+    def test_a_script_file_still_comes_before_the_note(self):
+        r, out = self.run_in(heard(FILMED.replace("Kalesto", "Calesto")), script=FILMED, note={"script": FILMED.replace("Kalesto", "Calisto")})
+        self.assertIn("script check (script)", r.stdout, r.stdout + r.stderr)
+        self.assertEqual(out, heard(FILMED))
+
+    def test_a_note_with_no_script_leaves_the_order_text_in_use(self):
+        for name, note in dict(NO_SCRIPT, missing=None).items():
+            with self.subTest(name):
+                r, out = self.run_in(heard(FILMED.replace("Kalesto", "Calesto")), note=note, intent=FILMED)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn("script check (brief)", r.stdout)
+                self.assertEqual(out, heard(FILMED))
+
 
 class HintFileTest(Tmp):
-    def run_it(self, script, brand=None):
+    def run_it(self, script, brand=None, note=None):
         wd = self.path("wd")
         os.makedirs(os.path.join(wd, "work"), exist_ok=True)
         write_json(os.path.join(wd, "brief.json"), {"brand": {"name": brand}} if brand else {})
         if script is not None:
             write_text(os.path.join(wd, "inputs", "script", "script.md"), script)
+        if note is not None:
+            put_note(wd, note)
         return py("script_align.py", "--write-hint", "work/hint.txt", cwd=wd), os.path.join(wd, "work", "hint.txt")
 
     def read(self, path):
@@ -143,6 +202,20 @@ class HintFileTest(Tmp):
         text = self.read(hint)
         self.assertLessEqual(len(text), 300)
         self.assertNotIn("<", text)
+
+    def test_the_names_come_from_the_script_the_bot_wrote_when_there_is_no_script_file(self):
+        r, hint = self.run_it(None, brand="Sample Co", note={"script": FILMED})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.read(hint), "Sample Co, Anaya")
+        self.run_it("We use QuickBooks.", brand="Sample Co", note={"script": FILMED})
+        self.assertEqual(self.read(hint), "Sample Co, QuickBooks")
+
+    def test_a_note_with_no_script_leaves_only_the_brand(self):
+        for name, note in NO_SCRIPT.items():
+            with self.subTest(name):
+                r, hint = self.run_it(None, brand="Sample Co", note=note)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(self.read(hint), "Sample Co")
 
     def test_no_script_and_no_brand_means_no_hint_file(self):
         r, hint = self.run_it(None)

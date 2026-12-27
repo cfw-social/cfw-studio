@@ -28,9 +28,10 @@ Length 45.60 s, 19 visuals, presenter: yes. Built from `remake_plan.json`; our o
 
 ## Shoot list
 
-- own_footage: V03 (2.5 s), V19 (4.9 s)
-- screen_capture: V01 (4.3 s), V04 (1.0 s), V06 (2.9 s), V09 (2.6 s), V12 (2.7 s), V15 (2.0 s), V18 (2.9 s)
-- stock_licensed: none
+- Presenter on camera: V01 (4.3 s), V03 (2.5 s), V04 (1.0 s), V06 (2.9 s), V09 (2.6 s), V12 (2.7 s), V15 (2.0 s), V18 (2.9 s), V19 (4.9 s)
+- Other clips you film: none
+- Screen recordings or page pictures: V01 (4.3 s), V04 (1.0 s), V06 (2.9 s), V09 (2.6 s), V12 (2.7 s), V15 (2.0 s), V18 (2.9 s)
+- Stock clips with a licence: none
 
 ## Build list
 

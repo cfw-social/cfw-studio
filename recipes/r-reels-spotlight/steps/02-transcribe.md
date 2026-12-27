@@ -9,7 +9,8 @@ Speech to text is the `b-audio` block. It runs one local tool on this computer; 
 - `prior/voice_track.mp4` — the sealed speaker bed from *Prepare footage*. Read-only.
 - `inputs/broll/` — zero or more b-roll clips (dir absent = no b-roll). Only used for the cue
   transcripts; nothing here is cut or placed in this step.
-- `brief.json` — language hints.
+- `prior/script_note.json` — only when step 00 saved one. Its `script` is the text your bot wrote to be filmed, or `null`.
+- `brief.json` — language hints, and the order's text (`intent`).
 - A whisper.cpp model file the person named (see below).
 
 ## You must produce
@@ -48,7 +49,7 @@ be an instruction):
 
 Give `b-audio` a hint file: a short list of names and unusual words, never the whole script, so they are spelled right. `script_align.py
 --write-hint` writes `work/hint.txt`: the brand name from `brief.json` and, from the script the voice was
-made from (`inputs/script/*`), the words that are
+made from (`inputs/script/*`) or else the `script` in `prior/script_note.json`, the words that are
 ALL CAPS, hold a digit or an inner capital, or start with a capital in mid-sentence. It is at most 300
 characters of plain text, and nothing is written when there are no such words.
 
@@ -97,10 +98,11 @@ compares the words with the known script (difflib on lower-cased letters and dig
   (heard "New York", script "NYC"), those script words become one caption from the start of the
   first heard word to the end of the last. Timings are otherwise not edited. Under 60 % match, the
   script is not what was spoken and the words are left as recognised.
-- With no script file (an uploaded clip), the order brief's `intent` is checked instead, more
-  strictly: 80 % must match, and only a heard word that looks like the brief's word (`flowers` →
-  `flour`) is swapped, one for one, never a number. No word is added or dropped.
-- With neither, the words are left exactly as recognised.
+- With no script file (an uploaded clip), the `script` in `prior/script_note.json` is checked instead,
+  or else the order brief's `intent`. The person may have said something else, so this is stricter:
+  80 % must match, and only a heard word that looks like the known word (`flowers` → `flour`) is
+  swapped, one for one, never a number. No word is added or dropped.
+- With none of these, the words are left exactly as recognised.
 
 What changed is written to `work/script_align.json`.
 
