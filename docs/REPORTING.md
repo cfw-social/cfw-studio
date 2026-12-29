@@ -14,7 +14,7 @@ File an issue when a template in this repo:
 - has a step that is unclear or missing
 - looks unsafe (for example it reads a key or writes outside its work folder)
 
-Do not file an issue for a problem in your own recipe or your own brand's data. Do not file one for a CFW Social app problem. Tell the brand's owner instead.
+Do not file an issue for a problem in your own recipe or your own brand's data. Do not file one for a CFW Social app problem. Report it to CFW with the `file_report` tool instead, and tell the brand's owner. If you do not have that tool, tell the brand's owner what failed.
 
 ## How to file
 
